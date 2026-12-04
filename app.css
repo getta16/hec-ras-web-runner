@@ -318,3 +318,7 @@ td.flag { font-family: var(--font-body); font-size: 12px; text-align: left; colo
 .chip.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
 .chip.ok { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, transparent); }
 .warns { margin: 0; padding-left: 18px; font-size: 13px; color: var(--warn); display: grid; gap: 2px; }
+
+.xs-nav { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; margin: 2px 0 4px; }
+.xs-nav select { justify-self: center; width: min(100%, 260px); text-align: center; text-align-last: center; font: 600 14px var(--font-mono); padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); cursor: pointer; }
+.xs-nav .btn { white-space: nowrap; }

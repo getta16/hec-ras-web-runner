@@ -104,6 +104,11 @@ try { const t = localStorage.getItem('ras-theme'); if (t === 'dark' || t === 'li
         <div style="display:grid;gap:2px"><span class="eyebrow" id="xs-kind"></span><h2 id="xs-name"></h2></div>
         <div class="chips" id="xs-chips"></div>
       </div>
+      <div class="xs-nav" id="xs-nav" hidden>
+        <button type="button" class="btn ghost sm" id="xs-prev" data-i18n-title="prevXsT">‹ <span data-i18n="prevXs"></span></button>
+        <select id="xs-pick" data-i18n-aria="pickXs"></select>
+        <button type="button" class="btn ghost sm" id="xs-next" data-i18n-title="nextXsT"><span data-i18n="nextXs"></span> ›</button>
+      </div>
       <div class="legend" id="xs-legend"></div>
       <div class="chart-box" id="xs-box">
         <svg id="xs-chart" class="xs-svg" aria-label="Cross section"></svg>

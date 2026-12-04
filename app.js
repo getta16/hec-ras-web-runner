@@ -31,6 +31,7 @@
       listSearch: 'ค้นหา River Station…', listKind: 'กรองตาม reach', listAll: (n) => `ทุก reach (${n})`,
       listCount: (n, all, u) => `แสดง ${n} จาก ${all} หน้าตัด · ตัวเลข = ระดับน้ำ (${u})`, listNone: 'ไม่พบหน้าตัดที่ตรงกับคำค้น',
       zIn: 'ซูมเข้า', zOut: 'ซูมออก', zSel: 'ซูมไปที่หน้าตัดที่เลือก', zFit: 'ขยายแผนผัง', zShrink: 'ย่อแผนผังกลับขนาดเดิม',
+      prevXs: 'ก่อนหน้า', nextXs: 'ถัดไป', prevXsT: 'หน้าตัดก่อนหน้า (เหนือน้ำ) · ปุ่ม ←', nextXsT: 'หน้าตัดถัดไป (ท้ายน้ำ) · ปุ่ม →', pickXs: 'เลือกหน้าตัด', xsPos: (i, n) => `${i} / ${n}`,
       legXs: 'หน้าตัด', legSuper: 'Fr > 1', legCrit: 'ใช้ critical depth',
       xsKind: (r, rc) => `${r} · ${rc}`, xsName: (rs) => `River Sta ${rs}`,
       ground: 'ผิวดิน', ws: 'ระดับน้ำ', eg: 'Energy grade', crit: 'Critical WS', bank: 'ตลิ่ง (bank sta)', otherWs: 'ระดับน้ำ profile อื่น',
@@ -88,6 +89,7 @@
       listSearch: 'Search river station…', listKind: 'Filter by reach', listAll: (n) => `All reaches (${n})`,
       listCount: (n, all, u) => `Showing ${n} of ${all} sections · numbers = water surface (${u})`, listNone: 'No section matches the search',
       zIn: 'Zoom in', zOut: 'Zoom out', zSel: 'Zoom to the selected section', zFit: 'Enlarge the schematic', zShrink: 'Restore the schematic size',
+      prevXs: 'Previous', nextXs: 'Next', prevXsT: 'Previous cross section (upstream) · ← key', nextXsT: 'Next cross section (downstream) · → key', pickXs: 'Choose cross section', xsPos: (i, n) => `${i} / ${n}`,
       legXs: 'Cross section', legSuper: 'Fr > 1', legCrit: 'Critical depth used',
       xsKind: (r, rc) => `${r} · ${rc}`, xsName: (rs) => `River Sta ${rs}`,
       ground: 'Ground', ws: 'Water surface', eg: 'Energy grade', crit: 'Critical WS', bank: 'Bank station', otherWs: 'Other profiles',
@@ -633,8 +635,34 @@
 
   // ---------- cross section chart ----------
   let XSC = null;
+  const xsSeq = () => !S || !S.G ? [] : S.G.reaches.filter(r => r.xs.length).flatMap(r => { const k = R.key(r.river, r.reach); return r.xs.map((x, i) => ({ k, i })); });
+  function renderXsNav() {
+    const seq = xsSeq(), cur = sel ? seq.findIndex(s => s.k === sel.k && s.i === sel.i) : -1;
+    $('xs-nav').hidden = !seq.length;
+    if (!seq.length) return;
+    const multi = new Set(seq.map(s => s.k)).size > 1;
+    let o = '';
+    for (const r of S.G.reaches.filter(r => r.xs.length)) {
+      const k = R.key(r.river, r.reach), opts = r.xs.map((x, i) => `<option value="${seq.findIndex(s => s.k === k && s.i === i)}">RS ${esc(x.rs)}</option>`).join('');
+      o += multi ? `<optgroup label="${esc(r.river + ' · ' + r.reach)}">${opts}</optgroup>` : opts;
+    }
+    const pick = $('xs-pick'); pick.innerHTML = o; pick.value = String(cur);
+    pick.title = cur >= 0 ? t('xsPos', cur + 1, seq.length) : '';
+    $('xs-prev').disabled = cur <= 0; $('xs-next').disabled = cur < 0 || cur >= seq.length - 1;
+  }
+  function stepXS(d) { const seq = xsSeq(), cur = sel ? seq.findIndex(s => s.k === sel.k && s.i === sel.i) : -1, n = seq[cur + d]; if (n) select(n.k, n.i); }
+  $('xs-prev').addEventListener('click', () => stepXS(-1));
+  $('xs-next').addEventListener('click', () => stepXS(1));
+  $('xs-pick').addEventListener('change', (e) => { const n = xsSeq()[+e.target.value]; if (n) select(n.k, n.i); });
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    const el = document.activeElement; if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable || el.closest('#nl, #summary, .tabs'))) return;
+    if (!P || !S || !sel) return;
+    e.preventDefault(); stepXS(e.key === 'ArrowLeft' ? -1 : 1);
+  });
   function renderXS() {
     const svg = $('xs-chart'), x = selXS();
+    renderXsNav();
     if (!x) { svg.innerHTML = ''; $('xs-name').textContent = ''; $('xs-kind').textContent = ''; $('xs-chips').innerHTML = ''; $('xs-fit').hidden = true; return; }
     const r = reachOf(sel.k), res = resOf(sel.k, sel.i), u = UNITS[P.prj.units], p = S.prof;
     $('xs-kind').textContent = t('xsKind', r.river, r.reach);
