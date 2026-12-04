@@ -201,7 +201,7 @@
     setPlan(cur.ext);
     curFile = P.plans.find(p => p.ext === S.plan)?.file || Object.keys(P.files)[0];
     renderFilesList();
-    runModel();
+    needRun(true);
     return true;
   }
   function setPlan(ext) {
@@ -235,6 +235,13 @@
 
   function markChanged() { if (status !== 'pending') { status = 'pending'; renderStatus(); } renderKpis(); renderFile(); renderTabs(); }
 
+  // inputs changed without computing: drop old results when they no longer match (clear), otherwise keep them greyed out
+  function needRun(clear) {
+    if (clear) { OUT = null; runInfo = null; }
+    status = 'pending'; runError = null; showError('');
+    renderSetup(); renderAll(); renderStatus();
+  }
+
   // ---------- run ----------
   function runModel() {
     status = 'running'; renderStatus();
@@ -252,7 +259,7 @@
     if (status === 'running') el.innerHTML = `<span class="pend">${esc(t('running'))}</span>`;
     else if (status === 'ok') el.innerHTML = `<span class="ok">${esc(t('done', runInfo.ms, OUT.profiles.length, runInfo.n))}</span>`;
     else if (status === 'fail') el.innerHTML = `<span class="bad">${esc(t('failed'))}</span>`;
-    else if (status === 'pending') el.innerHTML = `<span class="pend">${esc(t('pending'))}</span>`;
+    else if (status === 'pending') el.innerHTML = `<span class="pend">${esc(t(OUT ? 'pending' : 'emptyRun'))}</span>`;
     else el.textContent = '';
     $('run').classList.toggle('attn', status === 'pending');
   }
@@ -262,7 +269,7 @@
     const keep = sel; setGeom(S.geomExt); setFlow(S.flowExt); S.scale = 1; $('q-scale').value = '100';
     const pl = P.plans.find(p => p.ext === S.plan); S.regime = pl ? pl.regime : 'sub';
     if (keep && reachOf(keep.k)) sel = keep;
-    runModel(); $('runlog').innerHTML += ` · ${esc(t('resetDone'))}`;
+    needRun(false); $('runlog').innerHTML += ` · ${esc(t('resetDone'))}`;
   });
 
   // ---------- setup panel ----------
@@ -280,10 +287,10 @@
     $('s-hint').textContent = P.name;
     renderFlows(); renderBCs();
   }
-  $('sel-plan').addEventListener('change', (e) => { setPlan(e.target.value); runModel(); });
-  $('sel-geom').addEventListener('change', (e) => { setGeom(e.target.value); runModel(); });
-  $('sel-flow').addEventListener('change', (e) => { setFlow(e.target.value); runModel(); });
-  $('sel-regime').addEventListener('change', (e) => { S.regime = e.target.value; runModel(); });
+  $('sel-plan').addEventListener('change', (e) => { setPlan(e.target.value); needRun(true); });
+  $('sel-geom').addEventListener('change', (e) => { setGeom(e.target.value); needRun(true); });
+  $('sel-flow').addEventListener('change', (e) => { setFlow(e.target.value); needRun(true); });
+  $('sel-regime').addEventListener('change', (e) => { S.regime = e.target.value; needRun(false); });
   $('sel-prof').addEventListener('change', (e) => { S.prof = +e.target.value; renderAll(); });
   $('q-scale').addEventListener('change', (e) => {
     const v = parseFloat(e.target.value);
