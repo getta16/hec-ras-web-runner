@@ -1,0 +1,899 @@
+(function () {
+  'use strict';
+  const R = window.MiniRAS;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const base = (p) => p.split(/[\\/]/).pop();
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const RAS_EXT = /\.(prj|[gfpu]\d\d)$/i;
+
+  // ---------- language ----------
+  const I18N = {
+    th: {
+      darkMode: 'โหมดมืด',
+      lede: 'อ่านไฟล์โปรเจกต์ HEC-RAS แบบข้อความ (.prj, geometry .g01, steady flow .f01 หรือ unsteady flow .u01, plan .p01) แล้วคำนวณระดับน้ำการไหลคงที่ 1 มิติ (steady flow) ด้วยวิธี standard step ในเบราว์เซอร์ ไฟล์ทั้งหมดอ่านในเครื่องของคุณ ไม่มีการส่งขึ้นเซิร์ฟเวอร์ เลือกโปรเจกต์ตัวอย่างจากเมนูด้านล่าง หรืออัปโหลดโปรเจกต์ของคุณเองทั้งโฟลเดอร์ หรือลากไฟล์มาวางในหน้านี้',
+      notice: '<b>ผลเป็นค่าประมาณ ไม่ใช่ HEC-RAS ตัวจริง</b> ตัวคำนวณเขียนขึ้นใหม่ด้วย JavaScript ตามสมการใน HEC-RAS Hydraulic Reference Manual (energy equation, Manning, ค่าสัมประสิทธิ์ขยาย/หดตัว, critical depth) ตรวจกับคำตอบเชิงวิเคราะห์ของ normal depth และ critical depth แล้ว ยังไม่รองรับสะพาน ท่อลอด ฝาย ineffective flow area และ levee (ส่วนเหล่านี้จะถูกข้ามและแจ้งเตือน) ควรตรวจผลกับ HEC-RAS ก่อนใช้งานจริง',
+      upFiles: '⭱ อัปโหลดไฟล์', upFilesTip: 'เลือกไฟล์ .prj .g01 .f01 .p01',
+      upFolder: '⭱ อัปโหลดโฟลเดอร์', upFolderTip: 'เลือกโฟลเดอร์โปรเจกต์ HEC-RAS ทั้งโฟลเดอร์',
+      run: '▶ คำนวณ', reset: 'คืนค่าตามไฟล์',
+      setupTitle: 'ตั้งค่าการคำนวณ', regime: 'Flow regime', profile: 'Profile ที่แสดง', qScale: 'ตัวคูณอัตราการไหล (%)',
+      regimes: { sub: 'Subcritical (ไหลช้า)', super: 'Supercritical (ไหลเร็ว)', mixed: 'Mixed (ผสม)' },
+      unitsInfo: (u, n, r) => `หน่วย ${u === 'SI' ? 'SI (m, m³/s)' : 'English (ft, cfs)'} · ${n} หน้าตัด · ${r} reach`,
+      flowTitle: 'อัตราการไหล (Steady Flow Data)', flowHint: 'ใช้ค่าที่จุดนี้ไปจนถึงจุดเปลี่ยนค่าถัดไปทางท้ายน้ำ',
+      bcTitle: 'เงื่อนไขขอบเขต (Boundary Conditions)', bcHintSub: 'Subcritical ใช้เฉพาะเงื่อนไขท้ายน้ำ', bcHintSup: 'Supercritical ใช้เงื่อนไขต้นน้ำ · Mixed ใช้ทั้งสองด้าน',
+      bcDn: 'ท้ายน้ำ (Downstream)', bcUp: 'ต้นน้ำ (Upstream)',
+      bcTypes: { none: '— ไม่กำหนด', known: 'Known WS', critical: 'Critical depth', normal: 'Normal depth (slope)' },
+      bcVal: { known: 'ระดับน้ำ', normal: 'ความลาดชัน' },
+      dropHere: 'ลากไฟล์หรือโฟลเดอร์โปรเจกต์ HEC-RAS มาวางที่นี่',
+      netTitle: 'แผนผังลำน้ำ', netHint: 'คลิกหน้าตัดเพื่อดูกราฟ · ล้อเมาส์/ลากเพื่อซูมและเลื่อน · ดับเบิลคลิกพื้นที่ว่างเพื่อดูทั้งหมด',
+      listView: 'แสดงเป็นรายการ', listHint: 'พิมพ์ RS เพื่อค้นหา · กรองตาม reach · คลิกหรือกด ↑ ↓ เพื่อดูกราฟ',
+      listSearch: 'ค้นหา River Station…', listKind: 'กรองตาม reach', listAll: (n) => `ทุก reach (${n})`,
+      listCount: (n, all, u) => `แสดง ${n} จาก ${all} หน้าตัด · ตัวเลข = ระดับน้ำ (${u})`, listNone: 'ไม่พบหน้าตัดที่ตรงกับคำค้น',
+      zIn: 'ซูมเข้า', zOut: 'ซูมออก', zSel: 'ซูมไปที่หน้าตัดที่เลือก', zFit: 'ขยายแผนผัง', zShrink: 'ย่อแผนผังกลับขนาดเดิม',
+      legXs: 'หน้าตัด', legSuper: 'Fr > 1', legCrit: 'ใช้ critical depth',
+      xsKind: (r, rc) => `${r} · ${rc}`, xsName: (rs) => `River Sta ${rs}`,
+      ground: 'ผิวดิน', ws: 'ระดับน้ำ', eg: 'Energy grade', crit: 'Critical WS', bank: 'ตลิ่ง (bank sta)', otherWs: 'ระดับน้ำ profile อื่น',
+      pfTitle: 'รูปตัดตามยาว (Profile)', pfHint: 'แกนนอน = ระยะตามลำน้ำจากท้าย reach · น้ำไหลจากขวาไปซ้าย · คลิกเพื่อเลือกหน้าตัด',
+      bed: 'ท้องน้ำ (Min Ch El)', lob: 'ตลิ่งซ้าย', rob: 'ตลิ่งขวา', jump: 'Hydraulic jump',
+      tipSta: 'Station', tipGround: 'ผิวดิน', tipDepth: 'ความลึก', tipDist: 'ระยะ',
+      paramsOf: (rs) => `ข้อมูลหน้าตัด · RS ${rs}`, paramsHint: (f) => `แก้ค่าในไฟล์ ${f} แล้วกด “คำนวณ”`,
+      lenL: 'ระยะถึงหน้าตัดถัดไป LOB', lenC: 'ระยะ Channel', lenR: 'ระยะ ROB', bankL: 'Left bank sta', bankR: 'Right bank sta', cnt: 'Contraction', exp: 'Expansion',
+      nAt: (s) => `n @ ${s}`, mannTitle: "ค่า Manning's n (เริ่มที่ station)", seTitle: 'Station / Elevation',
+      fileVal: (v) => `ค่าในไฟล์: ${v}`, badNum: (k) => `${k} ต้องเป็นตัวเลขที่ถูกต้อง`,
+      tblTitle: 'ผลสรุปทุกหน้าตัด (Profile Output Table)', tHint: (p) => `Profile: ${p} · คลิกแถวเพื่อเลือกหน้าตัด`, csv: '⭳ CSV',
+      thNotes: 'หมายเหตุ',
+      filesTitle: 'ไฟล์ของโปรเจกต์', filesHint: 'จุดสีบนแท็บ = มีค่าที่แก้ในหน้านี้ · ปุ่มดาวน์โหลดจะบันทึกไฟล์ที่แก้แล้ว',
+      fDerived: 'steady flow ที่สร้างจากไฟล์ unsteady (peak / mean / min ของ hydrograph ต้นน้ำ)', fromU: (f) => `อัตราการไหลจาก ${f}: peak / ค่าเฉลี่ย / ต่ำสุดของ flow hydrograph`,
+      copy: 'คัดลอก', download: 'ดาวน์โหลด', copied: 'คัดลอกแล้ว', fEdited: 'มีค่าที่แก้ในหน้านี้', fAsLoaded: 'ตามไฟล์ที่โหลด', fUnused: 'ไม่ได้ใช้ใน plan นี้',
+      methodsTitle: 'วิธีคำนวณ',
+      methods: `<div><b>Energy equation (standard step)</b>WS₂ + α₂V₂²/2g = WS₁ + α₁V₁²/2g + hₑ คำนวณทีละหน้าตัด หาคำตอบด้วย secant/regula falsi จนคลาดเคลื่อนน้อยกว่า 0.0003 m (0.001 ft)</div>
+        <div><b>Energy loss</b>hₑ = L·S̄f + C·|α₂V₂²/2g − α₁V₁²/2g| · L ถ่วงน้ำหนักด้วยอัตราการไหลใน LOB/Channel/ROB · S̄f = ((Q₁+Q₂)/(K₁+K₂))² (average conveyance)</div>
+        <div><b>Conveyance</b>K = (1/n)·A·R^⅔ (SI) หรือ 1.486/n (English) · แบ่ง overbank ตามจุดเปลี่ยนค่า n · channel ใช้ composite n = (ΣPᵢnᵢ^1.5/P)^⅔ · α จาก ΣKᵢ³/Aᵢ²</div>
+        <div><b>Critical depth</b>หาจุดต่ำสุดของ specific energy (scan + golden section) ถ้าหาคำตอบ subcritical ไม่ได้จะใช้ critical depth และแจ้งเตือน เหมือน HEC-RAS</div>
+        <div><b>Mixed flow</b>คำนวณ subcritical จากท้ายน้ำ และ supercritical จากต้นน้ำ ที่หน้าตัดที่ supercritical มี specific force มากกว่า จะใช้ผล supercritical ตำแหน่งที่เปลี่ยนกลับเป็น subcritical คือ hydraulic jump</div>
+        <div><b>Junction</b>Subcritical: reach ต้นน้ำใช้ระดับน้ำเท่ากับหน้าตัดแรกของ reach ท้ายน้ำ (ไม่คิด energy loss ที่ junction) · reach ที่ไม่มีข้อมูลการไหลจะใช้ผลรวมจาก reach ต้นน้ำ</div>`,
+      emptyRun: 'กด “คำนวณ” เพื่อดูผล', pending: 'มีค่าที่แก้ไข กด “คำนวณ” เพื่ออัปเดตผล',
+      running: 'กำลังคำนวณ…', done: (ms, p, n) => `✓ คำนวณเสร็จใน ${ms} ms · ${p} profile · ${n} หน้าตัด`, failed: '✕ คำนวณไม่สำเร็จ',
+      errTitle: 'เกิดข้อผิดพลาด:', noProject: 'ไม่พบไฟล์ geometry (.g##) ในไฟล์ที่เลือก', unsteady: (p) => `Plan ${p} เป็น unsteady flow ซึ่งยังไม่รองรับ จะใช้ steady flow file แรกแทน`, noFlow: 'ไม่พบไฟล์ steady flow (.f##)',
+      kUpWs: (rs) => `ระดับน้ำต้นน้ำสุด · RS ${rs}`, kUpS: (d, u) => `ลึก ${d} ${u} จากท้องน้ำ`,
+      kVmax: 'ความเร็วสูงสุดในลำน้ำ', kVmaxS: (rs, r) => `ที่ RS ${rs} · ${r}`,
+      kFr: 'Froude number', kFrS: (a, b) => `ต่ำสุด ${a} · สูงสุด ${b}`,
+      kWarn: 'คำเตือน', kWarnS: (c, j) => `ใช้ critical depth ${c} หน้าตัด${j ? ` · hydraulic jump ${j} จุด` : ''}`, kWarnNone: 'ไม่มีหน้าตัดที่ต้องใช้ critical depth',
+      kOver: 'น้ำล้นตลิ่ง', kOverS: (n, all) => `${n} จาก ${all} หน้าตัด ระดับน้ำสูงกว่าตลิ่ง`,
+      notes: { crit: 'ใช้ critical depth', jump: 'hydraulic jump', superCtl: 'supercritical', junction: (j) => `junction ${j}`, noBC: 'ไม่มี BC ท้ายน้ำ ใช้ critical', bc: (h) => `BC: ${h}` },
+      warnSkipped: (n, k) => `ข้ามโครงสร้าง ${n} รายการ (${k}) ซึ่งยังไม่รองรับ ผลบริเวณโครงสร้างจะต่างจาก HEC-RAS`,
+      warnIneff: 'บางหน้าตัดมี ineffective flow area, levee หรือ blocked obstruction ซึ่งยังไม่รองรับ (คำนวณเหมือนไม่มี)',
+      detail: 'ผลที่หน้าตัด', dQ: 'Q (LOB / Ch / ROB)', dA: 'Flow area (LOB / Ch / ROB)', dAlpha: 'Alpha', dHv: 'Vel head', dSf: 'E.G. slope', dTw: 'Top width', dVavg: 'Vel total', dK: 'Conveyance',
+      projTip: 'เลือกโปรเจกต์ตัวอย่าง', uploaded: (n) => `${n} (อัปโหลด)`, resetDone: 'คืนค่าตามไฟล์แล้ว', loadFail: (e) => `อ่านไฟล์ไม่ได้: ${e}`,
+    },
+    en: {
+      darkMode: 'Dark mode',
+      lede: 'Reads HEC-RAS text project files (.prj, geometry .g01, steady flow .f01 or unsteady flow .u01, plan .p01) and computes 1D steady water surface profiles with the standard step method, in the browser. Files are read on your computer and never uploaded. Pick a sample project from the menu below, or upload your own project folder or drag its files onto this page.',
+      notice: '<b>Results are approximate, not HEC-RAS itself.</b> The engine is a JavaScript re-implementation of the equations in the HEC-RAS Hydraulic Reference Manual (energy equation, Manning, expansion/contraction losses, critical depth), checked against analytic normal and critical depths. Bridges, culverts, weirs, ineffective flow areas and levees are not supported yet (they are skipped with a warning). Check results against HEC-RAS before relying on them.',
+      upFiles: '⭱ Upload files', upFilesTip: 'Choose .prj .g01 .f01 .p01 files',
+      upFolder: '⭱ Upload folder', upFolderTip: 'Choose a whole HEC-RAS project folder',
+      run: '▶ Compute', reset: 'Reset to files',
+      setupTitle: 'Run setup', regime: 'Flow regime', profile: 'Profile shown', qScale: 'Flow multiplier (%)',
+      regimes: { sub: 'Subcritical', super: 'Supercritical', mixed: 'Mixed' },
+      unitsInfo: (u, n, r) => `${u === 'SI' ? 'SI units (m, m³/s)' : 'English units (ft, cfs)'} · ${n} cross sections · ${r} reach${r > 1 ? 'es' : ''}`,
+      flowTitle: 'Steady flow data', flowHint: 'A flow applies from its station down to the next flow change',
+      bcTitle: 'Boundary conditions', bcHintSub: 'Subcritical uses downstream boundaries only', bcHintSup: 'Supercritical uses upstream boundaries · Mixed uses both',
+      bcDn: 'Downstream', bcUp: 'Upstream',
+      bcTypes: { none: '— none', known: 'Known WS', critical: 'Critical depth', normal: 'Normal depth (slope)' },
+      bcVal: { known: 'Water surface', normal: 'Slope' },
+      dropHere: 'Drag HEC-RAS project files or a folder here',
+      netTitle: 'River schematic', netHint: 'Click a cross section to see it · wheel/drag to zoom and pan · double-click empty space to fit',
+      listView: 'List view', listHint: 'Type an RS to search · filter by reach · click or press ↑ ↓ to see the section',
+      listSearch: 'Search river station…', listKind: 'Filter by reach', listAll: (n) => `All reaches (${n})`,
+      listCount: (n, all, u) => `Showing ${n} of ${all} sections · numbers = water surface (${u})`, listNone: 'No section matches the search',
+      zIn: 'Zoom in', zOut: 'Zoom out', zSel: 'Zoom to the selected section', zFit: 'Enlarge the schematic', zShrink: 'Restore the schematic size',
+      legXs: 'Cross section', legSuper: 'Fr > 1', legCrit: 'Critical depth used',
+      xsKind: (r, rc) => `${r} · ${rc}`, xsName: (rs) => `River Sta ${rs}`,
+      ground: 'Ground', ws: 'Water surface', eg: 'Energy grade', crit: 'Critical WS', bank: 'Bank station', otherWs: 'Other profiles',
+      pfTitle: 'Water surface profile', pfHint: 'x = main channel distance from the reach end · flow runs right to left · click to pick a section',
+      bed: 'Bed (Min Ch El)', lob: 'Left bank', rob: 'Right bank', jump: 'Hydraulic jump',
+      tipSta: 'Station', tipGround: 'Ground', tipDepth: 'Depth', tipDist: 'Distance',
+      paramsOf: (rs) => `Cross section data · RS ${rs}`, paramsHint: (f) => `Edits change ${f}; press “Compute”`,
+      lenL: 'Downstream length LOB', lenC: 'Length Channel', lenR: 'Length ROB', bankL: 'Left bank sta', bankR: 'Right bank sta', cnt: 'Contraction', exp: 'Expansion',
+      nAt: (s) => `n @ ${s}`, mannTitle: "Manning's n (starting station)", seTitle: 'Station / Elevation',
+      fileVal: (v) => `File value: ${v}`, badNum: (k) => `${k} must be a valid number`,
+      tblTitle: 'Profile output table', tHint: (p) => `Profile: ${p} · click a row to select the section`, csv: '⭳ CSV',
+      thNotes: 'Notes',
+      filesTitle: 'Project files', filesHint: 'A dot on a tab = edited on this page · Download saves the edited file',
+      fDerived: 'Steady flow built from the unsteady file (peak / mean / min of the inflow hydrograph)', fromU: (f) => `flows from ${f}: peak / mean / min of the flow hydrograph`,
+      copy: 'Copy', download: 'Download', copied: 'Copied', fEdited: 'Edited on this page', fAsLoaded: 'As loaded', fUnused: 'Not used by this plan',
+      methodsTitle: 'Methods',
+      methods: `<div><b>Energy equation (standard step)</b>WS₂ + α₂V₂²/2g = WS₁ + α₁V₁²/2g + hₑ, section by section, solved with secant/regula falsi to 0.0003 m (0.001 ft).</div>
+        <div><b>Energy loss</b>hₑ = L·S̄f + C·|α₂V₂²/2g − α₁V₁²/2g| · L weighted by the LOB/channel/ROB flows · S̄f = ((Q₁+Q₂)/(K₁+K₂))² (average conveyance).</div>
+        <div><b>Conveyance</b>K = (1/n)·A·R^⅔ (SI) or 1.486/n (English) · overbanks split at n-value breaks · channel uses composite n = (ΣPᵢnᵢ^1.5/P)^⅔ · α from ΣKᵢ³/Aᵢ².</div>
+        <div><b>Critical depth</b>Minimum specific energy (scan + golden section). When no subcritical answer exists the section defaults to critical depth with a warning, as HEC-RAS does.</div>
+        <div><b>Mixed flow</b>Subcritical from downstream and supercritical from upstream; where the supercritical solution carries more specific force it controls. The section where it turns subcritical again marks a hydraulic jump.</div>
+        <div><b>Junctions</b>Subcritical: upstream reaches start at the water surface of the first section of the downstream reach (no junction loss). Reaches without flow data take the sum of the reaches flowing in.</div>`,
+      emptyRun: 'Press “Compute” to see results', pending: 'Inputs changed. Press “Compute” to update',
+      running: 'Computing…', done: (ms, p, n) => `✓ Computed in ${ms} ms · ${p} profile${p > 1 ? 's' : ''} · ${n} sections`, failed: '✕ Computation failed',
+      errTitle: 'Error:', noProject: 'No geometry file (.g##) among the chosen files', unsteady: (p) => `Plan ${p} is an unsteady flow plan, which is not supported; the first steady flow file is used instead`, noFlow: 'No steady flow file (.f##) found',
+      kUpWs: (rs) => `Upstream water surface · RS ${rs}`, kUpS: (d, u) => `${d} ${u} above the bed`,
+      kVmax: 'Max channel velocity', kVmaxS: (rs, r) => `at RS ${rs} · ${r}`,
+      kFr: 'Froude number', kFrS: (a, b) => `min ${a} · max ${b}`,
+      kWarn: 'Warnings', kWarnS: (c, j) => `critical depth at ${c} section${c === 1 ? '' : 's'}${j ? ` · ${j} hydraulic jump${j > 1 ? 's' : ''}` : ''}`, kWarnNone: 'No section defaulted to critical depth',
+      kOver: 'Overbank flow', kOverS: (n, all) => `${n} of ${all} sections above a bank`,
+      notes: { crit: 'critical depth', jump: 'hydraulic jump', superCtl: 'supercritical', junction: (j) => `junction ${j}`, noBC: 'no downstream BC, critical used', bc: (h) => `BC: ${h}` },
+      warnSkipped: (n, k) => `${n} structure${n > 1 ? 's' : ''} skipped (${k}), not supported yet; results near them will differ from HEC-RAS`,
+      warnIneff: 'Some sections have ineffective flow areas, levees or blocked obstructions, which are not supported yet (computed as if absent)',
+      detail: 'Section output', dQ: 'Q (LOB / Ch / ROB)', dA: 'Flow area (LOB / Ch / ROB)', dAlpha: 'Alpha', dHv: 'Vel head', dSf: 'E.G. slope', dTw: 'Top width', dVavg: 'Vel total', dK: 'Conveyance',
+      projTip: 'Choose a sample project', uploaded: (n) => `${n} (uploaded)`, resetDone: 'Reset to files', loadFail: (e) => `Could not read files: ${e}`,
+    },
+  };
+  let LANG = store.get('ras-lang') === 'en' ? 'en' : 'th';
+  const t = (k, ...a) => { const v = I18N[LANG][k] ?? I18N.en[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
+
+  function applyStatic() {
+    document.documentElement.lang = LANG;
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+    $('lang-th').setAttribute('aria-pressed', LANG === 'th');
+    $('lang-en').setAttribute('aria-pressed', LANG === 'en');
+    syncNetMode();
+  }
+  function setLang(l) { LANG = l; store.set('ras-lang', l); applyStatic(); renderProjects(); if (P) { renderSetup(); renderAll(); renderStatus(); } }
+  $('lang-th').addEventListener('click', () => setLang('th'));
+  $('lang-en').addEventListener('click', () => setLang('en'));
+
+  // ---------- theme ----------
+  const isDark = () => { const d = document.documentElement.dataset.theme; return d ? d === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+  const syncTheme = () => $('theme').setAttribute('aria-checked', isDark());
+  $('theme').addEventListener('click', () => { const next = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = next; store.set('ras-theme', next); syncTheme(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
+  syncTheme();
+
+  // ---------- number formatting ----------
+  const fx = (v, d = 2) => Number.isFinite(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
+  const fAuto = (v) => !Number.isFinite(v) ? '—' : v === 0 ? '0' : Math.abs(v) >= 1000 ? fx(v, 0) : Math.abs(v) >= 100 ? fx(v, 1) : Math.abs(v) >= 1 ? fx(v, 2) : fx(v, 3);
+  const fSlope = (v) => Number.isFinite(v) ? v.toExponential(2).replace('e', 'E') : '—';
+  const UNITS = { SI: { len: 'm', q: 'm³/s', v: 'm/s', a: 'm²', k: 'm³/s' }, EN: { len: 'ft', q: 'cfs', v: 'ft/s', a: 'ft²', k: 'cfs' } };
+
+  // ---------- state ----------
+  let P = null;          // loaded project: { name, files, prj, plans, geoms, flows }
+  let S = null;          // scenario: { plan, geomExt, flowExt, regime, G, F, prof, scale }
+  let OUT = null;        // results of the last computation
+  let status = 'idle', runInfo = null, runError = null;
+  let sel = null;        // { k: reach key, i: section index }
+  let curFile = null;
+
+  function showError(msg) { const e = $('err'); if (!msg) { e.hidden = true; return; } e.innerHTML = `<span>✕</span><span><b>${esc(t('errTitle'))}</b> ${esc(msg)}</span>`; e.hidden = false; }
+
+  // ---------- project loading ----------
+  function buildProject(files, name) {
+    const names = Object.keys(files);
+    // a folder may hold GIS projection .prj files too: the RAS one has "Proj Title="
+    const prjName = names.find(n => /\.prj$/i.test(n) && /^Proj Title=/m.test(files[n]));
+    const prj = prjName ? R.readPrj(files[prjName]) : { title: name, units: 'SI', geoms: [], flows: [], plans: [], currentPlan: null };
+    const stem = prjName ? prjName.replace(/\.prj$/i, '') : null;
+    const byExt = {};
+    for (const n of names) {
+      const e = R.extOf(n); if (!e) continue;
+      const own = stem && n.replace(/\.[a-z]\d\d$/i, '') === stem;
+      if (!byExt[e] || own) byExt[e] = n;
+    }
+    const exts = Object.keys(byExt).sort();
+    const geoms = exts.filter(e => e[0] === 'g').map(e => ({ ext: e, file: byExt[e], title: (/^Geom Title=(.*)$/m.exec(files[byExt[e]]) || [])[1] || e }));
+    const flows = exts.filter(e => e[0] === 'f' || e[0] === 'u').map(e => ({ ext: e, file: byExt[e], unsteady: e[0] === 'u', title: ((/^Flow Title=(.*)$/m.exec(files[byExt[e]]) || [])[1] || e) + (e[0] === 'u' ? ' (unsteady → steady)' : '') }));
+    let plans = exts.filter(e => e[0] === 'p').map(e => Object.assign(R.readPlan(files[byExt[e]]), { ext: e, file: byExt[e] }));
+    if (!geoms.length) throw new Error(t('noProject'));
+    if (!flows.length) throw new Error(t('noFlow'));
+    if (!plans.length) plans = [{ ext: '(auto)', file: null, title: 'Steady', short: 'auto', geom: geoms[0].ext, flow: flows[0].ext, regime: 'sub' }];
+    if (!prjName) prj.units = guessUnits(files[geoms[0].file]);
+    return { name: prj.title || name, files, prjName, prj, plans, geoms, flows };
+  }
+  // without a .prj file: guess the unit system from typical channel elevations and lengths
+  function guessUnits(text) { const m = /^Type RM Length L Ch R = 1 ,[^,]*,([^,]*),([^,]*)/m.exec(text); return m && +m[2] > 1500 ? 'EN' : 'SI'; }
+
+  function openProject(files, name) {
+    try { P = buildProject(files, name); } catch (e) { showError(e.message); return false; }
+    showError('');
+    const cur = P.plans.find(p => p.ext === P.prj.currentPlan) || P.plans[0];
+    setPlan(cur.ext);
+    curFile = P.plans.find(p => p.ext === S.plan)?.file || Object.keys(P.files)[0];
+    renderFilesList();
+    runModel();
+    return true;
+  }
+  function setPlan(ext) {
+    const pl = P.plans.find(p => p.ext === ext) || P.plans[0];
+    let flowExt = pl.flow;
+    if (!P.flows.some(f => f.ext === flowExt)) flowExt = P.flows[0].ext;
+    const geomExt = P.geoms.some(g => g.ext === pl.geom) ? pl.geom : P.geoms[0].ext;
+    S = { plan: pl.ext, start: pl.start, regime: pl.regime || 'sub', prof: S ? S.prof : 0, scale: 1, geomExt: null, flowExt: null };
+    setGeom(geomExt); setFlow(flowExt);
+  }
+  function setGeom(ext) {
+    S.geomExt = ext;
+    S.G = R.readGeom(P.files[P.geoms.find(g => g.ext === ext).file]);
+    const r = S.G.reaches.find(r => r.xs.length);
+    sel = r ? { k: R.key(r.river, r.reach), i: 0 } : null;
+    NV.fit = true;
+  }
+  function setFlow(ext) {
+    S.flowExt = ext;
+    const fl = P.flows.find(f => f.ext === ext), text = P.files[fl.file];
+    S.F = fl.unsteady ? R.readUnsteady(text, S.start) : R.readFlow(text); S.F0 = JSON.stringify(S.F);
+    S.prof = Math.min(S.prof || 0, Math.max(0, S.F.profiles.length - 1));
+  }
+  const reachOf = (k) => S.G.reaches.find(r => R.key(r.river, r.reach) === k);
+  const selXS = () => sel && reachOf(sel.k) ? reachOf(sel.k).xs[sel.i] : null;
+  const resOf = (k, i) => { if (!OUT) return null; const o = OUT.reaches.find(o => o.key === k); return o && o.res[i] ? o.res[i] : null; };
+  const geomFile = () => P.geoms.find(g => g.ext === S.geomExt).file;
+  const flowFile = () => P.flows.find(f => f.ext === S.flowExt).file;
+  const geomEdited = () => S.G.reaches.some(r => r.xs.some(R.xsEdited));
+  const flowEdited = () => JSON.stringify(S.F) !== S.F0;
+
+  function markChanged() { if (status !== 'pending') { status = 'pending'; renderStatus(); } renderKpis(); renderFile(); renderTabs(); }
+
+  // ---------- run ----------
+  function runModel() {
+    status = 'running'; renderStatus();
+    const t0 = performance.now();
+    try {
+      OUT = R.compute(S.G, S.F, { units: P.prj.units, regime: S.regime, flowScale: S.scale });
+      runInfo = { ms: Math.max(1, Math.round(performance.now() - t0)), n: OUT.reaches.reduce((a, r) => a + r.res.length, 0) };
+      status = 'ok'; runError = null;
+    } catch (e) { console.error(e); OUT = null; status = 'fail'; runError = e.message; }
+    showError(runError || '');
+    renderSetup(); renderAll(); renderStatus();
+  }
+  function renderStatus() {
+    const el = $('runlog');
+    if (status === 'running') el.innerHTML = `<span class="pend">${esc(t('running'))}</span>`;
+    else if (status === 'ok') el.innerHTML = `<span class="ok">${esc(t('done', runInfo.ms, OUT.profiles.length, runInfo.n))}</span>`;
+    else if (status === 'fail') el.innerHTML = `<span class="bad">${esc(t('failed'))}</span>`;
+    else if (status === 'pending') el.innerHTML = `<span class="pend">${esc(t('pending'))}</span>`;
+    else el.textContent = '';
+    $('run').classList.toggle('attn', status === 'pending');
+  }
+  $('run').addEventListener('click', () => { if (P) runModel(); });
+  $('reset').addEventListener('click', () => {
+    if (!P) return;
+    const keep = sel; setGeom(S.geomExt); setFlow(S.flowExt); S.scale = 1; $('q-scale').value = '100';
+    const pl = P.plans.find(p => p.ext === S.plan); S.regime = pl ? pl.regime : 'sub';
+    if (keep && reachOf(keep.k)) sel = keep;
+    runModel(); $('runlog').innerHTML += ` · ${esc(t('resetDone'))}`;
+  });
+
+  // ---------- setup panel ----------
+  function opts(el, list, cur) { el.innerHTML = list.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join(''); }
+  function renderSetup() {
+    if (!P) return;
+    opts($('sel-plan'), P.plans.map(p => [p.ext, `${p.ext} · ${p.title || p.short}`]), S.plan);
+    opts($('sel-geom'), P.geoms.map(g => [g.ext, `${g.ext} · ${g.title}`]), S.geomExt);
+    opts($('sel-flow'), P.flows.map(f => [f.ext, `${f.ext} · ${f.title}`]), S.flowExt);
+    opts($('sel-regime'), ['sub', 'super', 'mixed'].map(r => [r, t('regimes')[r]]), S.regime);
+    opts($('sel-prof'), S.F.profiles.map((p, i) => [String(i), p]), String(S.prof));
+    $('q-scale').classList.toggle('changed', S.scale !== 1);
+    const nxs = S.G.reaches.reduce((a, r) => a + r.xs.length, 0);
+    $('units-info').textContent = t('unitsInfo', P.prj.units, nxs, S.G.reaches.filter(r => r.xs.length).length) + (S.F.fromUnsteady ? ' · ' + t('fromU', flowFile()) : '');
+    $('s-hint').textContent = P.name;
+    renderFlows(); renderBCs();
+  }
+  $('sel-plan').addEventListener('change', (e) => { setPlan(e.target.value); runModel(); });
+  $('sel-geom').addEventListener('change', (e) => { setGeom(e.target.value); runModel(); });
+  $('sel-flow').addEventListener('change', (e) => { setFlow(e.target.value); runModel(); });
+  $('sel-regime').addEventListener('change', (e) => { S.regime = e.target.value; runModel(); });
+  $('sel-prof').addEventListener('change', (e) => { S.prof = +e.target.value; renderAll(); });
+  $('q-scale').addEventListener('change', (e) => {
+    const v = parseFloat(e.target.value);
+    if (!(v >= 0)) { e.target.setAttribute('aria-invalid', 'true'); return; }
+    e.target.removeAttribute('aria-invalid'); S.scale = v / 100; e.target.classList.toggle('changed', S.scale !== 1); markChanged();
+  });
+
+  function renderFlows() {
+    const u = UNITS[P.prj.units], F = S.F, F0 = JSON.parse(S.F0);
+    let h = `<thead><tr><th>River Sta</th><th>River · Reach</th>${F.profiles.map(p => `<th>${esc(p)} <span class="u">(${u.q})</span></th>`).join('')}</tr></thead><tbody>`;
+    F.changes.forEach((c, i) => {
+      h += `<tr><td>${esc(c.rs)}</td><td>${esc(c.river)} · ${esc(c.reach)}</td>${c.q.map((q, p) => {
+        const o = F0.changes[i] && F0.changes[i].q[p];
+        return `<td><input data-c="${i}" data-p="${p}" inputmode="decimal" value="${q}" class="${q !== o ? 'changed' : ''}" title="${esc(t('fileVal', o))}"></td>`;
+      }).join('')}</tr>`;
+    });
+    $('flows').innerHTML = h + '</tbody>';
+  }
+  $('flows').addEventListener('change', (e) => {
+    const el = e.target; if (!el.dataset.c) return;
+    const v = parseFloat(el.value);
+    if (!(v >= 0)) { el.setAttribute('aria-invalid', 'true'); return; }
+    el.removeAttribute('aria-invalid');
+    S.F.changes[+el.dataset.c].q[+el.dataset.p] = v;
+    el.classList.toggle('changed', v !== JSON.parse(S.F0).changes[+el.dataset.c].q[+el.dataset.p]);
+    markChanged();
+  });
+
+  // reaches with an outside boundary at each end
+  function boundaryEnds() {
+    const ups = new Set(), dns = new Set();
+    for (const j of S.G.junctions) { j.up.forEach(k => dns.add(k)); j.dn.forEach(k => ups.add(k)); }
+    const out = [];
+    for (const r of S.G.reaches) {
+      if (!r.xs.length) continue;
+      const k = R.key(r.river, r.reach);
+      if (!dns.has(k)) out.push({ r, k, end: 'dn' });
+      if (!ups.has(k)) out.push({ r, k, end: 'up' });
+    }
+    return out;
+  }
+  function boundFor(r, p, create) {
+    let b = S.F.bounds.find(b => b.river === r.river && b.reach === r.reach && b.prof === p);
+    if (!b && create) { b = { river: r.river, reach: r.reach, prof: p, up: { type: 'none', value: NaN }, dn: { type: 'none', value: NaN } }; S.F.bounds.push(b); }
+    return b;
+  }
+  function renderBCs() {
+    const ends = boundaryEnds(), F0 = JSON.parse(S.F0), u = UNITS[P.prj.units];
+    $('bc-hint').textContent = S.regime === 'sub' ? t('bcHintSub') : t('bcHintSup');
+    let h = '';
+    for (const { r, end } of ends) {
+      const used = end === 'dn' ? S.regime !== 'super' : S.regime !== 'sub';
+      h += `<div class="bc-card"${used ? '' : ' style="opacity:.55"'}><div class="t">${esc(r.river)} · ${esc(r.reach)}<small>${esc(end === 'dn' ? t('bcDn') : t('bcUp'))} · RS ${esc(end === 'dn' ? r.xs[r.xs.length - 1].rs : r.xs[0].rs)}</small></div>`;
+      S.F.profiles.forEach((pn, p) => {
+        const b = boundFor(r, p) || { up: { type: 'none' }, dn: { type: 'none' } }, s = b[end];
+        const b0 = F0.bounds.find(x => x.river === r.river && x.reach === r.reach && x.prof === p), s0 = b0 ? b0[end] : { type: 'none', value: null };
+        const types = ['none', 'known', 'critical', 'normal'];
+        const needV = s.type === 'known' || s.type === 'normal';
+        const ch = s.type !== s0.type ? ' changed' : '';
+        const chv = needV && String(s.value) !== String(s0.value) ? ' changed' : '';
+        h += `<div class="bc-row"><span>${esc(pn)}</span><select data-r="${esc(R.key(r.river, r.reach))}" data-p="${p}" data-e="${end}" data-f="type" class="${ch}">${types.map(ty => `<option value="${ty}"${ty === s.type ? ' selected' : ''}>${esc(t('bcTypes')[ty])}</option>`).join('')}</select>` +
+          `<input data-r="${esc(R.key(r.river, r.reach))}" data-p="${p}" data-e="${end}" data-f="value" inputmode="decimal" class="${chv}" value="${needV && Number.isFinite(s.value) ? s.value : ''}" ${needV ? '' : 'disabled'} placeholder="${needV ? esc(t('bcVal')[s.type]) + (s.type === 'known' ? ` (${u.len})` : '') : ''}"></div>`;
+      });
+      h += '</div>';
+    }
+    $('bcs').innerHTML = h;
+  }
+  $('bcs').addEventListener('change', (e) => {
+    const el = e.target; if (!el.dataset.r) return;
+    const r = reachOf(el.dataset.r), b = boundFor(r, +el.dataset.p, true), s = b[el.dataset.e];
+    if (el.dataset.f === 'type') { s.type = el.value; if (s.type === 'normal' && !(s.value > 0)) s.value = 0.001; if (s.type === 'known' && !Number.isFinite(s.value)) s.value = +R.minEl(el.dataset.e === 'dn' ? r.xs[r.xs.length - 1] : r.xs[0]).toFixed(2) + 1; }
+    else { const v = parseFloat(el.value); if (!Number.isFinite(v)) { el.setAttribute('aria-invalid', 'true'); return; } s.value = v; }
+    renderBCs(); markChanged();
+  });
+
+  // ---------- file upload / drop ----------
+  function renderFilesList() {
+    $('filelist').innerHTML = P ? Object.keys(P.files).sort().map(n => `<span class="chip mono">${esc(n)}</span>`).join('') : '';
+  }
+  async function readList(list) {
+    const files = {};
+    for (const f of list) {
+      const n = base(f.webkitRelativePath || f.name);
+      if (!RAS_EXT.test(n)) continue;
+      files[n] = await f.text();
+    }
+    return files;
+  }
+  async function loadUploads(list, name) {
+    try {
+      const files = await readList(list);
+      if (!Object.keys(files).length) { showError(t('noProject')); return; }
+      const nm = name || (Object.keys(files).find(n => /\.prj$/i.test(n)) || Object.keys(files)[0]).replace(/\.[^.]+$/, '');
+      if (openProject(files, nm)) { UPLOADED = t('uploaded', P.name); renderProjects('__up'); }
+    } catch (e) { showError(t('loadFail', e.message)); }
+  }
+  $('up-files').addEventListener('click', () => $('in-files').click());
+  $('up-folder').addEventListener('click', () => $('in-folder').click());
+  $('in-files').addEventListener('change', (e) => { loadUploads([...e.target.files]); e.target.value = ''; });
+  $('in-folder').addEventListener('change', (e) => { const l = [...e.target.files]; const root = (l[0] && l[0].webkitRelativePath || '').split('/')[0]; loadUploads(l, root); e.target.value = ''; });
+  async function entriesToFiles(items) {
+    const out = [];
+    const walk = async (en) => {
+      if (!en) return;
+      if (en.isFile) out.push(await new Promise((res, rej) => en.file(res, rej)));
+      else if (en.isDirectory) {
+        const rd = en.createReader();
+        let batch;
+        do { batch = await new Promise((res, rej) => rd.readEntries(res, rej)); for (const c of batch) await walk(c); } while (batch.length);
+      }
+    };
+    for (const it of items) await walk(it.webkitGetAsEntry && it.webkitGetAsEntry());
+    return out;
+  }
+  ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, (e) => { e.preventDefault(); $('drop').classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, (e) => { e.preventDefault(); if (ev === 'drop' || !e.relatedTarget) $('drop').classList.remove('over'); }));
+  document.addEventListener('drop', async (e) => {
+    const items = [...(e.dataTransfer.items || [])];
+    const files = items.length && items[0].webkitGetAsEntry ? await entriesToFiles(items) : [...e.dataTransfer.files];
+    loadUploads(files);
+  });
+
+  // ---------- projects menu ----------
+  const SAMPLES = window.RAS_SAMPLES || [];
+  let UPLOADED = null;
+  function renderProjects(cur) {
+    const el = $('sel-proj');
+    const v = cur || el.value || store.get('ras-proj') || (SAMPLES[0] && SAMPLES[0].id);
+    el.innerHTML = (UPLOADED ? `<option value="__up">${esc(UPLOADED)}</option>` : '') + SAMPLES.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+    el.value = v;
+  }
+  $('sel-proj').addEventListener('change', (e) => {
+    const s = SAMPLES.find(s => s.id === e.target.value);
+    if (s) { store.set('ras-proj', s.id); S = null; openProject(s.files, s.name); }
+  });
+
+  // ---------- KPIs ----------
+  function renderKpis() {
+    const box = $('kpis');
+    box.classList.toggle('stale', !!OUT && status === 'pending');
+    if (!OUT) { box.innerHTML = P ? `<div class="empty">${esc(status === 'fail' ? t('failed') : t('emptyRun'))}</div>` : ''; return; }
+    const u = UNITS[OUT.units], p = S.prof;
+    const all = OUT.reaches.flatMap(o => o.res.map(r => ({ o, r, s: r.p[p] })));
+    // most upstream section of the first reach without inflowing reaches
+    const top = OUT.reaches[0].res[0], ts = top.p[p];
+    let vmax = all[0]; for (const a of all) if (a.s.vch > vmax.s.vch) vmax = a;
+    const frs = all.map(a => a.s.fr);
+    const nCrit = all.filter(a => a.s.notes.some(n => n.code === 'crit')).length, nJump = all.filter(a => a.s.notes.some(n => n.code === 'jump')).length;
+    const over = all.filter(a => { const x = a.r.x, el = (s) => groundAt(x, s); return a.s.ws > Math.min(el(x.bankL), el(x.bankR)); }).length;
+    let h = `
+      <div class="kpi"><span class="eyebrow">${esc(t('kUpWs', top.rs))}</span><span class="v num">${fx(ts.ws, 2)}<small>${u.len}</small></span><span class="s">${esc(t('kUpS', fx(ts.ws - ts.minEl, 2), u.len))} · Q ${fAuto(ts.Q)} ${u.q}</span></div>
+      <div class="kpi"><span class="eyebrow">${esc(t('kVmax'))}</span><span class="v num">${fx(vmax.s.vch, 2)}<small>${u.v}</small></span><span class="s">${esc(t('kVmaxS', vmax.r.rs, vmax.o.reach))}</span></div>
+      <div class="kpi"><span class="eyebrow">${esc(t('kFr'))}</span><span class="v num">${fx(Math.max(...frs), 2)}<small>max</small></span><span class="s">${esc(t('kFrS', fx(Math.min(...frs), 2), fx(Math.max(...frs), 2)))}</span></div>
+      <div class="kpi"><span class="eyebrow">${esc(t('kOver'))}</span><span class="v num">${over}<small>/ ${all.length}</small></span><span class="s">${esc(t('kOverS', over, all.length))}</span></div>
+      <div class="kpi"><span class="eyebrow">${esc(t('kWarn'))}</span><span class="v num${nCrit ? ' up' : ''}">${nCrit + nJump + OUT.warnings.length}</span><span class="s">${esc(nCrit || nJump ? t('kWarnS', nCrit, nJump) : t('kWarnNone'))}</span></div>`;
+    if (OUT.warnings.length) h += `<div class="empty" style="text-align:left"><ul class="warns">${OUT.warnings.map(w => `<li>${esc(w.code === 'skipped' ? t('warnSkipped', w.n, w.kinds) : t('warnIneff'))}</li>`).join('')}</ul></div>`;
+    if (status === 'pending') h += `<div class="empty">${esc(t('pending'))}</div>`;
+    box.innerHTML = h;
+  }
+  function groundAt(x, s) {
+    const S_ = x.sta, Z = x.elev;
+    if (s <= S_[0]) return Z[0]; if (s >= S_[S_.length - 1]) return Z[Z.length - 1];
+    for (let i = 1; i < S_.length; i++) if (s <= S_[i]) { const f = (s - S_[i - 1]) / ((S_[i] - S_[i - 1]) || 1); return Z[i - 1] + f * (Z[i] - Z[i - 1]); }
+    return Z[Z.length - 1];
+  }
+
+  function renderAll() { renderKpis(); renderNet(); renderList(); renderXS(); renderProfile(); renderParams(); renderTable(); renderTabs(); renderFile(); }
+  function select(k, i) { sel = { k, i }; renderNet(); renderList(); renderXS(); renderProfile(); renderParams(); renderTable(); }
+
+  // ---------- schematic ----------
+  const NV = { k: 1, cx: 0, cy: 0, fit: true, W: 400, H: 340, world: null };
+  function worldGeom() {
+    // reach polylines and section lines in map coordinates
+    const reaches = [];
+    for (const r of S.G.reaches) {
+      if (!r.xs.length) continue;
+      let xy = r.xy.length >= 2 ? r.xy : null;
+      reaches.push({ r, k: R.key(r.river, r.reach), xy });
+    }
+    // reaches without coordinates: lay them out in a row
+    let off = 0;
+    for (const w of reaches) if (!w.xy) { const L = w.r.xs.reduce((a, x) => a + x.lenC, 0) || 1000; w.xy = [[off, 0], [off + L, 0]]; off += L * 1.2; }
+    for (const w of reaches) {
+      const cum = [0]; for (let i = 1; i < w.xy.length; i++) cum.push(cum[i - 1] + Math.hypot(w.xy[i][0] - w.xy[i - 1][0], w.xy[i][1] - w.xy[i - 1][1]));
+      const tot = cum[cum.length - 1] || 1;
+      const chain = w.r.xs.slice(0, -1).reduce((a, x) => a + x.lenC, 0) || 1;
+      let up = 0;
+      w.lines = w.r.xs.map((x) => {
+        const s = up / chain * tot; up += x.lenC;
+        let i = 1; while (i < cum.length - 1 && cum[i] < s) i++;
+        const f = (s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1);
+        const px = w.xy[i - 1][0] + f * (w.xy[i][0] - w.xy[i - 1][0]), py = w.xy[i - 1][1] + f * (w.xy[i][1] - w.xy[i - 1][1]);
+        if (x.cut.length >= 2) return { a: x.cut[0], b: x.cut[x.cut.length - 1], c: [px, py] };
+        const L = Math.hypot(w.xy[i][0] - w.xy[i - 1][0], w.xy[i][1] - w.xy[i - 1][1]) || 1;
+        const nx = -(w.xy[i][1] - w.xy[i - 1][1]) / L, ny = (w.xy[i][0] - w.xy[i - 1][0]) / L, h = (x.sta[x.sta.length - 1] - x.sta[0]) / 2 || tot * 0.03;
+        return { a: [px + nx * h, py + ny * h], b: [px - nx * h, py - ny * h], c: [px, py] };
+      });
+    }
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const ext = (p) => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); };
+    reaches.forEach(w => { w.xy.forEach(ext); w.lines.forEach(l => { ext(l.a); ext(l.b); }); });
+    return { reaches, box: [x0, y0, x1, y1] };
+  }
+  function fitView() {
+    const [x0, y0, x1, y1] = NV.world.box;
+    const pad = 36, sx = (NV.W - 2 * pad) / ((x1 - x0) || 1), sy = (NV.H - 2 * pad) / ((y1 - y0) || 1);
+    NV.k = Math.min(sx, sy); NV.cx = (x0 + x1) / 2; NV.cy = (y0 + y1) / 2; NV.k0 = NV.k;
+  }
+  const toScr = (p) => [NV.W / 2 + (p[0] - NV.cx) * NV.k, NV.H / 2 - (p[1] - NV.cy) * NV.k];
+  function renderNet() {
+    const svg = $('net');
+    if (!P || !S) { svg.innerHTML = ''; return; }
+    const r = $('net-box').getBoundingClientRect();
+    NV.W = Math.max(200, r.width); NV.H = Math.max(200, r.height);
+    svg.setAttribute('viewBox', `0 0 ${NV.W} ${NV.H}`);
+    NV.world = worldGeom();
+    if (NV.fit) { fitView(); NV.fit = false; }
+    const p = S.prof;
+    let h = '';
+    for (const w of NV.world.reaches) {
+      const pts = w.xy.map(toScr);
+      h += `<path class="reach" d="M${pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join('L')}"/>`;
+      // flow arrow at the middle
+      const m = Math.floor(pts.length / 2), a = pts[Math.max(0, m - 1)], b = pts[Math.min(pts.length - 1, m)];
+      const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+      h += `<path class="flowarrow" d="M-6,-5L6,0L-6,5z" transform="translate(${((a[0] + b[0]) / 2).toFixed(1)},${((a[1] + b[1]) / 2).toFixed(1)}) rotate(${ang.toFixed(1)})"/>`;
+    }
+    for (const j of S.G.junctions) {
+      const w = NV.world.reaches.find(w => j.dn.includes(w.k));
+      if (w) { const q = toScr(w.xy[0]); h += `<circle class="jn" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="6"><title>${esc(j.name)}</title></circle>`; }
+    }
+    let lastLbl = [];
+    for (const w of NV.world.reaches) {
+      w.lines.forEach((l, i) => {
+        const a = toScr(l.a), b = toScr(l.b), res = resOf(w.k, i);
+        const st = res && res.p[p];
+        const cls = ['xs'];
+        if (st && st.notes.some(n => n.code === 'crit')) cls.push('crit'); else if (st && st.fr > 1) cls.push('super');
+        const isSel = sel && sel.k === w.k && sel.i === i; if (isSel) cls.push('sel');
+        const d = `M${a[0].toFixed(1)},${a[1].toFixed(1)}L${b[0].toFixed(1)},${b[1].toFixed(1)}`;
+        h += `<g data-k="${esc(w.k)}" data-i="${i}"><path class="${cls.join(' ')}" d="${d}"/><path class="xs-hit" d="${d}"><title>RS ${esc(w.r.xs[i].rs)}${st ? ` · WS ${fx(st.ws, 2)}` : ''}</title></path></g>`;
+        // labels where there is room
+        const lp = a[1] < b[1] ? a : b;
+        if (isSel || lastLbl.every(q => Math.hypot(q[0] - lp[0], q[1] - lp[1]) > 46)) { lastLbl.push(lp); h += `<text class="xlbl" x="${(lp[0] + 4).toFixed(1)}" y="${(lp[1] - 4).toFixed(1)}">${esc(w.r.xs[i].rs)}</text>`; }
+      });
+      const mid = toScr(w.xy[Math.floor(w.xy.length / 2)]);
+      h += `<text class="rlbl" x="${(mid[0] + 10).toFixed(1)}" y="${(mid[1] + 18).toFixed(1)}">${esc(w.r.river)} · ${esc(w.r.reach)}</text>`;
+    }
+    svg.innerHTML = h;
+    $('z-lvl').textContent = NV.k0 ? `${Math.round(NV.k / NV.k0 * 100)}%` : '';
+    $('net-hint').textContent = netList ? t('listHint') : t('netHint');
+  }
+  $('net').addEventListener('click', (e) => {
+    if (NV.dragged) return;
+    const g = e.target.closest('g[data-k]'); if (g) select(g.dataset.k, +g.dataset.i);
+  });
+  function zoomAt(f, mx = NV.W / 2, my = NV.H / 2) {
+    const wx = NV.cx + (mx - NV.W / 2) / NV.k, wy = NV.cy - (my - NV.H / 2) / NV.k;
+    NV.k *= f; NV.cx = wx - (mx - NV.W / 2) / NV.k; NV.cy = wy + (my - NV.H / 2) / NV.k;
+    renderNet();
+  }
+  const svgPt = (ev) => { const r = $('net').getBoundingClientRect(); return [(ev.clientX - r.left) * NV.W / (r.width || 1), (ev.clientY - r.top) * NV.H / (r.height || 1)]; };
+  $('net').addEventListener('wheel', (e) => { e.preventDefault(); const [mx, my] = svgPt(e); zoomAt(Math.exp(-e.deltaY * 0.0015), mx, my); }, { passive: false });
+  $('net').addEventListener('pointerdown', (e) => {
+    const start = svgPt(e), c0 = [NV.cx, NV.cy]; NV.dragged = false;
+    const mv = (ev) => { const q = svgPt(ev); if (Math.hypot(q[0] - start[0], q[1] - start[1]) > 3) { NV.dragged = true; $('net').classList.add('drag'); } NV.cx = c0[0] - (q[0] - start[0]) / NV.k; NV.cy = c0[1] + (q[1] - start[1]) / NV.k; if (NV.dragged) renderNet(); };
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); $('net').classList.remove('drag'); setTimeout(() => { NV.dragged = false; }, 0); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  });
+  $('net').addEventListener('dblclick', (e) => { if (!e.target.closest('g[data-k]')) { NV.fit = true; renderNet(); } });
+  $('z-in').addEventListener('click', () => zoomAt(1.4));
+  $('z-out').addEventListener('click', () => zoomAt(1 / 1.4));
+  $('z-sel').addEventListener('click', () => {
+    if (!sel || !NV.world) return;
+    const w = NV.world.reaches.find(w => w.k === sel.k); if (!w) return;
+    const l = w.lines[sel.i]; NV.cx = l.c[0]; NV.cy = l.c[1]; NV.k = Math.max(NV.k, (NV.k0 || NV.k) * 4); renderNet();
+  });
+  $('z-fit').addEventListener('click', () => {
+    const big = $('main').classList.toggle('net-big');
+    $('z-fit').setAttribute('aria-pressed', big); $('z-fit').title = big ? t('zShrink') : t('zFit');
+    requestAnimationFrame(() => { NV.fit = true; renderNet(); renderXS(); });
+  });
+
+  // ---------- list view ----------
+  let netList = store.get('ras-netlist') === '1';
+  function syncNetMode() {
+    $('net-mode').setAttribute('aria-checked', netList);
+    $('net-panel').classList.toggle('as-list', netList);
+    $('net-list').hidden = !netList;
+    $('net-hint').textContent = netList ? t('listHint') : t('netHint');
+  }
+  $('net-mode').addEventListener('click', () => { netList = !netList; store.set('ras-netlist', netList ? '1' : '0'); syncNetMode(); renderList(); });
+  function listItems() {
+    const q = $('nl-q').value.trim().toLowerCase(), kf = $('nl-kind').value;
+    const items = [];
+    for (const r of S.G.reaches) {
+      const k = R.key(r.river, r.reach);
+      r.xs.forEach((x, i) => { if ((!kf || kf === k) && (!q || x.rs.toLowerCase().includes(q) || (x.desc || '').toLowerCase().includes(q))) items.push({ r, k, x, i }); });
+    }
+    return items;
+  }
+  function renderList() {
+    if (!P || !S) return;
+    const reaches = S.G.reaches.filter(r => r.xs.length);
+    const kf = $('nl-kind').value;
+    $('nl-kind').innerHTML = `<option value="">${esc(t('listAll', reaches.length))}</option>` + reaches.map(r => { const k = R.key(r.river, r.reach); return `<option value="${esc(k)}"${k === kf ? ' selected' : ''}>${esc(r.river)} · ${esc(r.reach)}</option>`; }).join('');
+    $('nl-search').classList.toggle('on', !!$('nl-kind').value);
+    if (!netList) return;
+    const items = listItems(), u = UNITS[P.prj.units], q = $('nl-q').value.trim();
+    const mark = (s) => { if (!q) return esc(s); const i = s.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
+    $('nl').innerHTML = items.length ? items.map(it => {
+      const res = resOf(it.k, it.i), st = res && res.p[S.prof];
+      const isSel = sel && sel.k === it.k && sel.i === it.i;
+      return `<div class="nl-row${isSel ? ' sel' : ''}" role="option" aria-selected="${isSel}" data-k="${esc(it.k)}" data-i="${it.i}"><span class="n">RS ${mark(it.x.rs)}</span><span class="p">${st ? fx(st.ws, 2) : '—'}<small>${u.len}</small></span><span class="k">${esc(it.r.river)} · ${esc(it.r.reach)}${it.x.desc ? ' · ' + esc(it.x.desc) : ''}</span><span class="k" style="grid-area:spark;text-align:right">${st ? `Fr ${fx(st.fr, 2)} · V ${fx(st.vch, 2)}` : ''}</span></div>`;
+    }).join('') : `<div class="nl-empty">${esc(t('listNone'))}</div>`;
+    $('nl-count').textContent = t('listCount', items.length, S.G.reaches.reduce((a, r) => a + r.xs.length, 0), u.len);
+    const row = $('nl').querySelector('.sel'); if (row) { const box = $('nl'); if (row.offsetTop < box.scrollTop || row.offsetTop + row.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = row.offsetTop - box.clientHeight / 2; }
+  }
+  $('nl-q').addEventListener('input', renderList);
+  $('nl-kind').addEventListener('change', renderList);
+  $('nl').addEventListener('click', (e) => { const r = e.target.closest('.nl-row'); if (r) select(r.dataset.k, +r.dataset.i); });
+  $('nl').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const items = listItems(); if (!items.length) return;
+    let i = items.findIndex(it => sel && it.k === sel.k && it.i === sel.i);
+    i = Math.max(0, Math.min(items.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+    select(items[i].k, items[i].i);
+  });
+
+  // ---------- charts: shared helpers ----------
+  function niceTicks(a, b, n = 6) {
+    const span = b - a || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || 10 * mag;
+    const out = []; for (let v = Math.ceil(a / step) * step; v <= b + step * 1e-6; v += step) out.push(+v.toFixed(10));
+    return out;
+  }
+  function axes(W, H, m, xs, ys, xLab, yLab) {
+    let h = '<g class="axis">';
+    for (const v of ys.ticks) { const y = ys(v); h += `<line class="g" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/><text x="${m.l - 6}" y="${y + 3.5}" text-anchor="end">${fAuto(v)}</text>`; }
+    for (const v of xs.ticks) { const x = xs(v); h += `<line class="g" x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}"/><text x="${x}" y="${H - m.b + 15}" text-anchor="middle">${fAuto(v)}</text>`; }
+    h += `<line class="base" x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/>`;
+    h += `<text class="ttl" x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">${esc(xLab)}</text>`;
+    h += `<text class="ttl" transform="translate(12,${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${esc(yLab)}</text>`;
+    return h + '</g>';
+  }
+  const scale = (d0, d1, r0, r1) => { const f = (v) => +(r0 + (v - d0) / ((d1 - d0) || 1) * (r1 - r0)).toFixed(2); f.inv = (p) => d0 + (p - r0) / ((r1 - r0) || 1) * (d1 - d0); return f; };
+  const profColors = ['var(--s-ws)', 'var(--s-ref)', 'var(--s-base)', 'var(--fill)', '#8a5cd6', '#c2417a'];
+
+  // ---------- cross section chart ----------
+  let XSC = null;
+  function renderXS() {
+    const svg = $('xs-chart'), x = selXS();
+    if (!x) { svg.innerHTML = ''; $('xs-name').textContent = ''; $('xs-kind').textContent = ''; $('xs-chips').innerHTML = ''; $('xs-fit').hidden = true; return; }
+    const r = reachOf(sel.k), res = resOf(sel.k, sel.i), u = UNITS[P.prj.units], p = S.prof;
+    $('xs-kind').textContent = t('xsKind', r.river, r.reach);
+    $('xs-name').textContent = t('xsName', x.rs);
+    const st = res && res.p[p];
+    $('xs-chips').innerHTML = st ? [
+      `<span class="chip mono">${esc(OUT.profiles[p])}</span>`,
+      `<span class="chip mono">Q ${fAuto(st.Q)} ${u.q}</span>`,
+      `<span class="chip mono">WS ${fx(st.ws, 2)}</span>`,
+      `<span class="chip mono">V ${fx(st.vch, 2)} ${u.v}</span>`,
+      `<span class="chip mono ${st.fr > 1 ? 'warn' : ''}">Fr ${fx(st.fr, 2)}</span>`,
+      ...st.notes.filter(n => n.code === 'crit' || n.code === 'jump').map(n => `<span class="chip bad">${esc(noteText(n))}</span>`),
+    ].join('') : '';
+    const W = Math.max(320, $('xs-box').clientWidth), H = Math.round(Math.min(380, Math.max(260, W * 0.46)));
+    const m = { l: 56, r: 14, t: 22, b: 36 };
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const sx0 = x.sta[0], sx1 = x.sta[x.sta.length - 1];
+    let z0 = Math.min(...x.elev), z1 = Math.max(...x.elev);
+    if (res) for (const s of res.p) z1 = Math.max(z1, s.eg);
+    const padz = (z1 - z0) * 0.08 || 1; z0 -= padz; z1 += padz;
+    const X = scale(sx0, sx1, m.l, W - m.r), Y = scale(z0, z1, H - m.b, m.t);
+    X.ticks = niceTicks(sx0, sx1, Math.max(3, Math.floor(W / 90))); Y.ticks = niceTicks(z0, z1, 5);
+    X.ticks = X.ticks.filter(v => v >= sx0 && v <= sx1); Y.ticks = Y.ticks.filter(v => v >= z0 && v <= z1);
+    let h = axes(W, H, m, X, Y, `${t('tipSta')} (${u.len})`, `Elevation (${u.len})`);
+    const gpath = x.sta.map((s, i) => `${X(s)},${Y(x.elev[i])}`).join('L');
+    if (st) {
+      h += `<rect class="water" x="${X(sx0)}" y="${Y(st.ws)}" width="${X(sx1) - X(sx0)}" height="${Math.max(0, Y(z0) - Y(st.ws))}"/>`;
+      res.p.forEach((o, q) => { if (q !== p) h += `<line class="ws other" x1="${X(sx0)}" x2="${X(sx1)}" y1="${Y(o.ws)}" y2="${Y(o.ws)}" style="stroke:${profColors[q % profColors.length]}"/>`; });
+      h += `<line class="eg" x1="${X(sx0)}" x2="${X(sx1)}" y1="${Y(st.eg)}" y2="${Y(st.eg)}"/>`;
+      h += `<line class="crit" x1="${X(sx0)}" x2="${X(sx1)}" y1="${Y(st.crit)}" y2="${Y(st.crit)}"/>`;
+      h += `<line class="ws" x1="${X(sx0)}" x2="${X(sx1)}" y1="${Y(st.ws)}" y2="${Y(st.ws)}"/>`;
+    }
+    h += `<path class="ground" d="M${X(sx0)},${Y(z0)}L${gpath}L${X(sx1)},${Y(z0)}Z"/>`;
+    // Manning regions
+    x.mann.forEach(([s, n], i) => {
+      const e = i + 1 < x.mann.length ? x.mann[i + 1][0] : sx1;
+      if (i > 0) h += `<line class="nsep" x1="${X(s)}" x2="${X(s)}" y1="${m.t - 6}" y2="${H - m.b}"/>`;
+      if (X(e) - X(s) > 34) h += `<text class="nlbl" x="${(X(s) + X(e)) / 2}" y="${m.t - 8}" text-anchor="middle">n ${n}</text>`;
+    });
+    for (const b of [x.bankL, x.bankR]) h += `<circle class="bankm" cx="${X(b)}" cy="${Y(groundAt(x, b))}" r="4.5"><title>${esc(t('bank'))} ${b}</title></circle>`;
+    h += `<line class="hair" id="xs-hair" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`;
+    svg.innerHTML = h;
+    XSC = { X, Y, x, st, m, W, H };
+    // legend
+    let lg = `<span><span class="swatch" style="background:var(--ground-fill);border:1px solid var(--ground)"></span>${esc(t('ground'))}</span>`;
+    if (st) lg += `<span><span class="lkey" style="border-color:var(--s-ws)"></span>${esc(t('ws'))} ${esc(OUT.profiles[p])}</span><span><span class="lkey dash" style="border-color:var(--s-eg)"></span>${esc(t('eg'))}</span><span><span class="lkey dash" style="border-color:var(--s-crit)"></span>${esc(t('crit'))}</span>`;
+    if (res && res.p.length > 1) lg += `<span><span class="lkey dash" style="border-color:var(--muted)"></span>${esc(t('otherWs'))}</span>`;
+    lg += `<span><span class="swatch" style="background:var(--bank);border-radius:50%"></span>${esc(t('bank'))}</span>`;
+    $('xs-legend').innerHTML = lg;
+    // detail grid
+    if (st) {
+      const g = (k, v, un) => `<div><span class="k">${esc(k)}</span><span class="v">${v}${un ? `<small>${un}</small>` : ''}</span></div>`;
+      $('xs-fit').innerHTML = `<div class="fit-head"><h3>${esc(t('detail'))}</h3><span class="hint">${esc(st.notes.map(noteText).join(' · '))}</span></div><div class="fit-grid">` +
+        g('E.G. Elev', fx(st.eg, 3), u.len) + g('W.S. Elev', fx(st.ws, 3), u.len) + g('Crit W.S.', fx(st.crit, 3), u.len) + g(t('dHv'), fx(st.hv, 3), u.len) +
+        g(t('dSf'), fSlope(st.sf)) + g(t('dTw'), fAuto(st.T), u.len) + g(t('dVavg'), fx(st.vavg, 2), u.v) + g(t('dAlpha'), fx(st.alpha, 3)) +
+        g(t('dQ'), st.q.map(fAuto).join(' / '), u.q) + g(t('dA'), st.Az.map(fAuto).join(' / '), u.a) + g('Max Chl Dpth', fx(st.ws - st.minEl, 2), u.len) + g(t('dK'), fAuto(st.K), u.k) +
+        '</div>';
+      $('xs-fit').hidden = false;
+    } else $('xs-fit').hidden = true;
+  }
+  $('xs-chart').addEventListener('pointermove', (e) => {
+    if (!XSC) return;
+    const r = $('xs-chart').getBoundingClientRect(), px = (e.clientX - r.left) * XSC.W / r.width;
+    const s = XSC.X.inv(px), x = XSC.x;
+    const tip = $('xs-tip'), hair = $('xs-hair');
+    if (s < x.sta[0] || s > x.sta[x.sta.length - 1]) { tip.hidden = true; if (hair) hair.setAttribute('visibility', 'hidden'); return; }
+    const z = groundAt(x, s), u = UNITS[P.prj.units];
+    hair.setAttribute('x1', XSC.X(s)); hair.setAttribute('x2', XSC.X(s)); hair.setAttribute('visibility', 'visible');
+    tip.innerHTML = `<span class="t">${esc(t('tipSta'))} ${fx(s, 1)} ${u.len}</span><span class="r">${esc(t('tipGround'))}<b>${fx(z, 2)}</b></span>` +
+      (XSC.st ? `<span class="r">${esc(t('ws'))}<b>${fx(XSC.st.ws, 2)}</b></span><span class="r">${esc(t('tipDepth'))}<b>${fx(Math.max(0, XSC.st.ws - z), 2)}</b></span>` : '');
+    tip.hidden = false;
+    const bx = (e.clientX - r.left) + 14, w = tip.offsetWidth;
+    tip.style.left = (bx + w > r.width ? bx - w - 28 : bx) + 'px'; tip.style.top = Math.max(0, e.clientY - r.top - 20) + 'px';
+  });
+  $('xs-chart').addEventListener('pointerleave', () => { $('xs-tip').hidden = true; const h = $('xs-hair'); if (h) h.setAttribute('visibility', 'hidden'); });
+  const noteText = (n) => { const v = t('notes')[n.code]; return typeof v === 'function' ? v(n.j || n.how) : v || n.code; };
+
+  // ---------- profile chart ----------
+  let PFC = null;
+  function renderProfile() {
+    const svg = $('pf-chart');
+    if (!P || !S) { svg.innerHTML = ''; return; }
+    const reaches = S.G.reaches.filter(r => r.xs.length);
+    const k = sel ? sel.k : R.key(reaches[0].river, reaches[0].reach);
+    $('pf-reach').innerHTML = reaches.map(r => { const kk = R.key(r.river, r.reach); return `<option value="${esc(kk)}"${kk === k ? ' selected' : ''}>${esc(r.river)} · ${esc(r.reach)}</option>`; }).join('');
+    $('pf-reach').hidden = reaches.length < 2;
+    $('pf-hint').textContent = t('pfHint');
+    const r = reachOf(k), o = OUT && OUT.reaches.find(o => o.key === k), u = UNITS[P.prj.units], p = S.prof;
+    // distances from the downstream end
+    const N = r.xs.length, dist = new Array(N); let d = 0;
+    for (let i = N - 1; i >= 0; i--) { dist[i] = d; if (i > 0) d += r.xs[i - 1].lenC; }
+    const bed = r.xs.map(R.minEl), lb = r.xs.map(x => groundAt(x, x.bankL)), rb = r.xs.map(x => groundAt(x, x.bankR));
+    let z0 = Math.min(...bed), z1 = Math.max(...lb, ...rb);
+    if (o) for (const s of o.res) for (const q of s.p) z1 = Math.max(z1, q.eg);
+    const padz = (z1 - z0) * 0.06 || 1; z0 -= padz; z1 += padz;
+    const W = Math.max(320, $('pf-box').clientWidth), H = Math.round(Math.min(380, Math.max(240, W * 0.3)));
+    const m = { l: 56, r: 14, t: 14, b: 36 };
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const dmax = d || 1;
+    const X = scale(0, dmax, m.l, W - m.r), Y = scale(z0, z1, H - m.b, m.t);
+    X.ticks = niceTicks(0, dmax, Math.max(3, Math.floor(W / 100))).filter(v => v <= dmax); Y.ticks = niceTicks(z0, z1, 5).filter(v => v >= z0 && v <= z1);
+    let h = axes(W, H, m, X, Y, `Main channel distance (${u.len})`, `Elevation (${u.len})`);
+    const line = (arr) => arr.map((v, i) => `${X(dist[i])},${Y(v)}`).join('L');
+    if (o) {
+      const ws = o.res.map(s => s.p[p].ws);
+      h += `<path class="water" d="M${line(ws)}L${[...bed].reverse().map((v, j) => `${X(dist[N - 1 - j])},${Y(v)}`).join('L')}Z"/>`;
+    }
+    h += `<path class="bed" d="M${X(dist[0])},${Y(z0)}L${line(bed)}L${X(dist[N - 1])},${Y(z0)}Z"/>`;
+    h += `<path class="bankl" d="M${line(lb)}"/><path class="bankl" d="M${line(rb)}" style="stroke-dasharray:1 3"/>`;
+    for (let i = 0; i < N; i++) h += `<line class="xsm${sel && sel.k === k && sel.i === i ? ' sel' : ''}" x1="${X(dist[i])}" x2="${X(dist[i])}" y1="${Y(bed[i])}" y2="${m.t}"/>`;
+    if (o) {
+      o.profiles = OUT.profiles;
+      OUT.profiles.forEach((_, q) => { if (q !== p) h += `<path class="ws other" d="M${line(o.res.map(s => s.p[q].ws))}" style="stroke:${profColors[q % profColors.length]}"/>`; });
+      h += `<path class="crit" d="M${line(o.res.map(s => s.p[p].crit))}"/>`;
+      h += `<path class="eg" d="M${line(o.res.map(s => s.p[p].eg))}"/>`;
+      h += `<path class="ws" d="M${line(o.res.map(s => s.p[p].ws))}" style="stroke:${profColors[p % profColors.length]}"/>`;
+      o.res.forEach((s, i) => { if (s.p[p].notes.some(n => n.code === 'jump')) h += `<path class="jump" d="M${X(dist[i])},${Y(s.p[p].ws) - 12}l-5,-8h10z"><title>${esc(t('jump'))}</title></path>`; });
+    }
+    h += `<line class="hair" id="pf-hair" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`;
+    h += `<rect class="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/>`;
+    svg.innerHTML = h;
+    PFC = { X, Y, W, H, dist, k, o, r };
+    let lg = `<span><span class="swatch" style="background:var(--ground-fill);border:1px solid var(--ground)"></span>${esc(t('bed'))}</span><span><span class="lkey dash" style="border-color:var(--ground)"></span>${esc(t('lob'))} / ${esc(t('rob'))}</span>`;
+    if (o) {
+      OUT.profiles.forEach((pn, q) => { lg += `<span><span class="lkey" style="border-color:${profColors[q % profColors.length]};${q === p ? 'border-top-width:3px' : 'opacity:.6'}"></span>WS ${esc(pn)}</span>`; });
+      lg += `<span><span class="lkey dash" style="border-color:var(--s-eg)"></span>EG ${esc(OUT.profiles[p])}</span><span><span class="lkey dash" style="border-color:var(--s-crit)"></span>Crit ${esc(OUT.profiles[p])}</span>`;
+      if (o.res.some(s => s.p[p].notes.some(n => n.code === 'jump'))) lg += `<span><span style="color:var(--fill)">▼</span>${esc(t('jump'))}</span>`;
+    }
+    $('pf-legend').innerHTML = lg;
+  }
+  $('pf-reach').addEventListener('change', (e) => select(e.target.value, 0));
+  function pfNearest(e) {
+    const r = $('pf-chart').getBoundingClientRect(), px = (e.clientX - r.left) * PFC.W / r.width, dv = PFC.X.inv(px);
+    let bi = 0; PFC.dist.forEach((d, i) => { if (Math.abs(d - dv) < Math.abs(PFC.dist[bi] - dv)) bi = i; });
+    return { i: bi, r };
+  }
+  $('pf-chart').addEventListener('pointermove', (e) => {
+    if (!PFC) return;
+    const { i, r } = pfNearest(e), x = PFC.r.xs[i], u = UNITS[P.prj.units], tip = $('pf-tip'), hair = $('pf-hair');
+    const s = PFC.o && PFC.o.res[i].p[S.prof];
+    hair.setAttribute('x1', PFC.X(PFC.dist[i])); hair.setAttribute('x2', PFC.X(PFC.dist[i])); hair.setAttribute('visibility', 'visible');
+    tip.innerHTML = `<span class="t">RS ${esc(x.rs)} · ${esc(t('tipDist'))} ${fAuto(PFC.dist[i])} ${u.len}</span><span class="r">Min Ch El<b>${fx(R.minEl(x), 2)}</b></span>` +
+      (s ? `<span class="r">W.S. Elev<b>${fx(s.ws, 2)}</b></span><span class="r">E.G. Elev<b>${fx(s.eg, 2)}</b></span><span class="r">Crit W.S.<b>${fx(s.crit, 2)}</b></span><span class="r">Vel Chnl<b>${fx(s.vch, 2)} ${u.v}</b></span><span class="r">Froude<b>${fx(s.fr, 2)}</b></span>` : '');
+    tip.hidden = false;
+    const bx = (e.clientX - r.left) + 14, w = tip.offsetWidth;
+    tip.style.left = (bx + w > r.width ? bx - w - 28 : bx) + 'px'; tip.style.top = Math.max(0, e.clientY - r.top - 40) + 'px';
+  });
+  $('pf-chart').addEventListener('pointerleave', () => { $('pf-tip').hidden = true; const h = $('pf-hair'); if (h) h.setAttribute('visibility', 'hidden'); });
+  $('pf-chart').addEventListener('click', (e) => { if (PFC) select(PFC.k, pfNearest(e).i); });
+
+  // ---------- cross section editor ----------
+  function renderParams() {
+    const x = selXS();
+    if (!x) { $('params').innerHTML = ''; $('p-title').textContent = ''; return; }
+    const u = UNITS[P.prj.units], o = JSON.parse(x.orig);
+    $('p-title').textContent = t('paramsOf', x.rs);
+    $('p-hint').textContent = t('paramsHint', geomFile());
+    const fld = (id, lab, v, v0, un) => `<div class="field"><label for="xp-${id}">${esc(lab)}${un ? `<span class="u">${un}</span>` : ''}</label><input id="xp-${id}" data-f="${id}" inputmode="decimal" value="${v}" class="${v !== v0 ? 'changed' : ''}" title="${esc(t('fileVal', v0))}"></div>`;
+    let h = '';
+    if (x.desc) h += `<div class="uh" style="white-space:normal">${esc(x.desc)}</div>`;
+    h += fld('lenL', t('lenL'), x.lenL, o[0], u.len) + fld('lenC', t('lenC'), x.lenC, o[1], u.len) + fld('lenR', t('lenR'), x.lenR, o[2], u.len);
+    h += fld('bankL', t('bankL'), x.bankL, o[4], u.len) + fld('bankR', t('bankR'), x.bankR, o[5], u.len);
+    h += fld('cnt', t('cnt'), x.cnt, o[7]) + fld('exp', t('exp'), x.exp, o[6]);
+    h += `<div class="group-title">${esc(t('mannTitle'))}</div><div class="n-grid">` + x.mann.map(([s, n], i) => {
+      const n0 = o[3][i] ? o[3][i][1] : null;
+      return `<div class="field"><label for="xp-n${i}">${esc(t('nAt', s))}</label><input id="xp-n${i}" data-n="${i}" inputmode="decimal" value="${n}" class="${n !== n0 ? 'changed' : ''}" title="${esc(t('fileVal', n0))}"></div>`;
+    }).join('') + '</div>';
+    h += `<div class="group-title">${esc(t('seTitle'))} · ${x.sta.length}</div><div class="se"><table><tbody><tr><th>Sta</th>${x.sta.map(s => `<td class="${s === x.bankL || s === x.bankR ? 'bank' : ''}">${s}</td>`).join('')}</tr><tr><th>Elev</th>${x.elev.map(z => `<td>${z}</td>`).join('')}</tr></tbody></table></div>`;
+    $('params').innerHTML = h;
+  }
+  $('params').addEventListener('change', (e) => {
+    const el = e.target, x = selXS(); if (!x) return;
+    const v = parseFloat(el.value);
+    const label = el.closest('.field') ? el.closest('.field').querySelector('label').textContent : '';
+    const bad = !Number.isFinite(v) || (el.dataset.n != null && !(v > 0)) || (el.dataset.f && el.dataset.f.startsWith('len') && v < 0);
+    if (bad) { el.setAttribute('aria-invalid', 'true'); showError(t('badNum', label)); return; }
+    el.removeAttribute('aria-invalid'); showError('');
+    if (el.dataset.n != null) x.mann[+el.dataset.n][1] = v; else x[el.dataset.f] = v;
+    renderParams(); renderXS(); markChanged();
+  });
+
+  // ---------- summary table ----------
+  const COLS = [
+    ['Q Total', 'q', (s) => fAuto(s.Q)], ['Min Ch El', 'len', (s) => fx(s.minEl, 2)], ['W.S. Elev', 'len', (s) => fx(s.ws, 2)], ['Crit W.S.', 'len', (s) => fx(s.crit, 2)],
+    ['E.G. Elev', 'len', (s) => fx(s.eg, 2)], ['E.G. Slope', '', (s) => fSlope(s.sf)], ['Vel Chnl', 'v', (s) => fx(s.vch, 2)], ['Flow Area', 'a', (s) => fAuto(s.A)],
+    ['Top Width', 'len', (s) => fAuto(s.T)], ['Froude # Chl', '', (s) => fx(s.fr, 2)],
+  ];
+  function renderTable() {
+    const tb = $('summary');
+    if (!OUT) { tb.innerHTML = ''; $('t-hint').textContent = ''; return; }
+    const u = UNITS[OUT.units], p = S.prof;
+    $('t-hint').textContent = t('tHint', OUT.profiles[p]);
+    let h = `<thead><tr><th>River Sta</th><th>River · Reach</th>${COLS.map(c => `<th>${esc(c[0])}${c[1] ? `<br>(${u[c[1]]})` : ''}</th>`).join('')}<th style="text-align:left">${esc(t('thNotes'))}</th></tr></thead><tbody>`;
+    for (const o of OUT.reaches) o.res.forEach((r, i) => {
+      const s = r.p[p], isSel = sel && sel.k === o.key && sel.i === i;
+      const notes = s.notes.filter(n => n.code !== 'superCtl').map(noteText).join(', ');
+      h += `<tr tabindex="0" data-k="${esc(o.key)}" data-i="${i}" class="${isSel ? 'sel' : ''}"><td>${esc(r.rs)}</td><td>${esc(o.river)} · ${esc(o.reach)}</td>${COLS.map(c => `<td${c[0] === 'Froude # Chl' && s.fr > 1 ? ' class="err-mid"' : ''}>${c[2](s)}</td>`).join('')}<td class="flag">${esc(notes)}</td></tr>`;
+    });
+    tb.innerHTML = h + '</tbody>';
+  }
+  $('summary').addEventListener('click', (e) => { const r = e.target.closest('tr[data-k]'); if (r) select(r.dataset.k, +r.dataset.i); });
+  $('summary').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const r = e.target.closest('tr[data-k]'); if (r) select(r.dataset.k, +r.dataset.i); } });
+  function saveAs(name, text, type = 'text/plain') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  $('t-csv').addEventListener('click', () => {
+    if (!OUT) return;
+    const u = UNITS[OUT.units];
+    const head = ['River', 'Reach', 'River Sta', 'Profile', ...COLS.map(c => c[0] + (c[1] ? ` (${u[c[1]]})` : '')), 'Q Left', 'Q Channel', 'Q Right', 'Notes'];
+    const rows = [head];
+    for (const o of OUT.reaches) for (const r of o.res) r.p.forEach((s, q) => rows.push([o.river, o.reach, r.rs, OUT.profiles[q], s.Q, s.minEl, s.ws, s.crit, s.eg, s.sf, s.vch, s.A, s.T, s.fr, ...s.q, s.notes.map(noteText).join('; ')]
+      .map(v => typeof v === 'number' ? +v.toPrecision(7) : v)));
+    const csv = rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(',')).join('\r\n');
+    saveAs(`${(P.name || 'ras').replace(/[^\w\-]+/g, '_')}_profile_output.csv`, '﻿' + csv, 'text/csv');
+  });
+
+  // ---------- project files ----------
+  const flowUnsteady = () => S && P.flows.find(f => f.ext === S.flowExt).unsteady;
+  const steadyName = () => flowFile().replace(/\.u(\d\d)$/i, '.f$1') + ' (steady)';
+  function fileText(n) {
+    if (S && flowUnsteady() && n === steadyName()) return R.writeFlow(S.F);
+    if (S && n === geomFile() && geomEdited()) return R.writeGeom(S.G);
+    if (S && n === flowFile() && flowEdited() && !flowUnsteady()) return R.writeFlow(S.F);
+    return P.files[n];
+  }
+  const isEdited = (n) => S && ((n === geomFile() && geomEdited()) || (flowEdited() && n === (flowUnsteady() ? steadyName() : flowFile())));
+  function renderTabs() {
+    if (!P) { $('tabs').innerHTML = ''; return; }
+    const names = Object.keys(P.files).sort((a, b) => (/\.prj$/i.test(b) - /\.prj$/i.test(a)) || a.localeCompare(b));
+    if (S && flowUnsteady()) names.splice(names.indexOf(flowFile()) + 1, 0, steadyName());
+    if (!names.includes(curFile)) curFile = names[0];
+    $('tabs').innerHTML = names.map(n => `<button class="tab" role="tab" aria-selected="${n === curFile}" data-n="${esc(n)}">${esc(n)}${isEdited(n) ? '<span class="dot"></span>' : ''}</button>`).join('');
+  }
+  $('tabs').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) { curFile = b.dataset.n; renderTabs(); renderFile(); } });
+  function renderFile() {
+    if (!P || !curFile) { $('file').textContent = ''; return; }
+    const txt = fileText(curFile) || '';
+    const used = [geomFile(), flowFile(), P.prjName, (P.plans.find(p => p.ext === S.plan) || {}).file];
+    $('file-desc').textContent = `${curFile} · ${txt.split(/\r?\n/).length} lines · ${S && flowUnsteady() && curFile === steadyName() ? t('fDerived') : isEdited(curFile) ? t('fEdited') : used.includes(curFile) ? t('fAsLoaded') : t('fUnused')}`;
+    const lines = txt.split(/\r?\n/).slice(0, 4000);
+    $('file').innerHTML = lines.map(l => {
+      const i = l.indexOf('=');
+      if (i > 0 && !/^\s/.test(l)) { const k = l.slice(0, i); return `<span class="k">${esc(k)}</span>=${/^(Type RM|River Reach|Junct Name|River Rch|Boundary for)/.test(k) ? `<span class="b">${esc(l.slice(i + 1))}</span>` : esc(l.slice(i + 1))}`; }
+      return esc(l);
+    }).join('\n') + (txt.split(/\r?\n/).length > 4000 ? '\n…' : '');
+  }
+  $('copy').addEventListener('click', async () => { if (!P) return; try { await navigator.clipboard.writeText(fileText(curFile)); $('copy').textContent = t('copied'); setTimeout(() => { $('copy').textContent = t('copy'); }, 1200); } catch (_) {} });
+  $('download').addEventListener('click', () => { if (P) saveAs(curFile.replace(' (steady)', ''), fileText(curFile)); });
+
+  // ---------- resize ----------
+  let rz = 0;
+  new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (P && S) { renderNet(); renderXS(); renderProfile(); } }); }).observe(document.body);
+
+  // ---------- boot ----------
+  applyStatic();
+  renderProjects();
+  const first = SAMPLES.find(s => s.id === $('sel-proj').value) || SAMPLES[0];
+  if (first) openProject(first.files, first.name);
+})();

@@ -1,0 +1,14 @@
+Plan Title=Subcritical only
+Program Version=6.50
+Short Identifier=Sub
+Simulation Date=,,,
+Geom File=g01
+Flow File=f01
+Subcritical Flow
+Run HTab= 1 
+Run UNet= 0 
+Run Sediment= 0 
+Run PostProcess= 0 
+Run WQNet= 0 
+UNET Use Existing IB Tables=-1 
+PS Cores=-1

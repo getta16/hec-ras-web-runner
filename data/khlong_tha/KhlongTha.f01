@@ -1,0 +1,28 @@
+Flow Title=Design floods
+Program Version=6.50
+Number of Profiles= 3 
+Profile Names=Q2,Q10,Q100
+River Rch & RM=Khlong Tha      ,Main            ,4000
+     120     260     520
+River Rch & RM=Khlong Tha      ,Main            ,2000
+     140     300     600
+Boundary for River Rch & Prof#=Khlong Tha      ,Main            , 1 
+Up Type= 0 
+Dn Type= 3 
+Dn Slope=0.0008
+Boundary for River Rch & Prof#=Khlong Tha      ,Main            , 2 
+Up Type= 0 
+Dn Type= 3 
+Dn Slope=0.0008
+Boundary for River Rch & Prof#=Khlong Tha      ,Main            , 3 
+Up Type= 0 
+Dn Type= 3 
+Dn Slope=0.0008
+DSS Import StartDate=
+DSS Import StartTime=
+DSS Import EndDate=
+DSS Import EndTime=
+DSS Import GetInterval= 0 
+DSS Import Interval=
+DSS Import GetPeak= 0 
+DSS Import FillOption= 0 

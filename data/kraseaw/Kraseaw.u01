@@ -1,0 +1,139 @@
+Flow Title=Unsteady Flow 01
+Program Version=6.60
+Use Restart= 0 
+Boundary Location=Kraseaw         ,R1              ,70000   ,        ,                ,                ,                ,                                ,                                
+Interval=1DAY
+Flow Hydrograph= 365 
+    .694    .694    .694    .694    .694    .694    .694    .694    .694    .694
+    .694    .694    .694    .694    .694    .694    .694    .694    .694    .694
+    .694    .694    .694    .694    .694    .694    .694    .694    .694    .694
+    .694    .694    .694    .694    .694    .694    .694    .694    .694    .694
+    .694    .694    .694    .694    .694    .694    .694    .694    .694    .694
+    .694    .694    .694    .694    .694  16.435   19.56  19.444  19.444  19.444
+  19.444  19.329  19.329  19.329  21.412  21.412  21.296  18.287  18.287  18.171
+  18.171  18.171  16.088  13.079  13.079  10.069  10.069  10.069  10.069  13.079
+  13.079  12.963  12.963  12.963  15.046  14.931  14.931   17.13   17.13   17.13
+   17.13   17.13  17.014  17.014  20.139  20.139  20.023  20.023  20.023  20.023
+   9.954   9.954   9.954   9.954   5.324   5.324   5.324   5.324   5.324   5.324
+  10.185  14.931  14.931  14.931  14.931  14.931  14.815  20.023  20.023  20.023
+  20.023  19.907  19.907  19.792  19.792  19.792  15.162  15.162  15.162  15.162
+  10.185  10.301   7.292    .694    .694    .694    .694    .694    .694    .694
+    .694    .694    .694  15.278  10.185   5.093   5.093   5.093   5.093   5.093
+   5.093    .694    .694    .694    .694  15.394  15.394  15.394  15.394  15.394
+  15.394  15.394  15.394  15.394  15.394  15.394  15.278  15.278  15.278  15.278
+  10.185  10.185  10.185  10.185  10.185  10.185  10.185  10.185  10.185  10.185
+  10.185   7.755   4.167   4.167   4.167   2.199   2.199   2.199   2.199   4.977
+   7.755    .694    .694    .694    .694    .694    .694    .694    .694    .694
+    .694    .694    .694    .694    .694    .694    .694    .694    .694    .694
+    .694    .694  16.435  22.569  22.569  22.569  22.454  22.454  22.454  22.338
+  20.602  10.301  12.731  12.731  10.764  10.764  10.764  10.764   6.597   6.597
+   3.472   3.472   3.472   3.472    .694    .694    .694    .694    .694    .694
+  14.931  14.931  14.815  14.815  14.815  14.815  14.815  14.815  14.352    4.63
+    .694    .694    .694    .694    .694    .694    .694    .694    .694    .694
+    .694    .694   5.671   5.671  12.616  12.616  12.616  15.509  15.509  18.634
+  18.576  18.519  15.625  15.625   11.69   9.375   9.375    .694    .694    .694
+    .694  15.509  15.509  15.509  10.185   3.588   3.588   3.588    .694    .694
+    .694    .694    .694  12.616  12.616  14.931  15.509  15.509  21.528  21.528
+  21.412  15.972  15.972    4.63    4.63    .694    .694    .694    .694    .694
+    .694    .694    .694    .694    .694    .694    .694    .694    .694    .694
+    .694   10.88   10.88   10.88   10.88   10.88   13.31   13.31   13.31   13.31
+   10.88   4.861   4.861   4.861   4.861   4.861   4.861   4.861   4.861   4.861
+   2.894   2.894   2.894   2.894    .694    .694    .694    .694    .694    .694
+    .694    .694    .694    .694    .694    .694    .694    .694    .694    .694
+    .694    .694    .694    .694    .694
+Stage Hydrograph TW Check=0
+Flow Hydrograph Slope= 0.0008 
+DSS Path=
+Use DSS=False
+Use Fixed Start Time=False
+Fixed Start Date/Time=,
+Is Critical Boundary=False
+Critical Boundary Flow=
+Boundary Location=Kraseaw         ,R1              ,0       ,        ,                ,                ,                ,                                ,                                
+Friction Slope=0.0008,0
+Met Point Raster Parameters=,,,,
+Precipitation Mode=Disable
+Wind Mode=No Wind Forces
+Air Density Mode=
+Wave Mode=No Wave Forcing
+Met BC=Precipitation|Expanded View=0
+Met BC=Precipitation|Point Interpolation=Nearest
+Met BC=Precipitation|Gridded Source=DSS
+Met BC=Precipitation|Gridded Interpolation=
+Met BC=Evapotranspiration|Expanded View=0
+Met BC=Evapotranspiration|Point Interpolation=Nearest
+Met BC=Evapotranspiration|Gridded Source=DSS
+Met BC=Evapotranspiration|Gridded Interpolation=
+Met BC=Wind Speed|Expanded View=0
+Met BC=Wind Speed|Point Interpolation=Nearest
+Met BC=Wind Speed|Gridded Source=DSS
+Met BC=Wind Speed|Gridded Interpolation=
+Met BC=Wind Direction|Expanded View=0
+Met BC=Wind Direction|Point Interpolation=Nearest
+Met BC=Wind Direction|Gridded Source=DSS
+Met BC=Wind Direction|Gridded Interpolation=
+Met BC=Wind Velocity X|Expanded View=0
+Met BC=Wind Velocity X|Point Interpolation=Nearest
+Met BC=Wind Velocity X|Gridded Source=DSS
+Met BC=Wind Velocity X|Gridded Interpolation=
+Met BC=Wind Velocity Y|Expanded View=0
+Met BC=Wind Velocity Y|Point Interpolation=Nearest
+Met BC=Wind Velocity Y|Gridded Source=DSS
+Met BC=Wind Velocity Y|Gridded Interpolation=
+Met BC=Wave Forcing X|Expanded View=0
+Met BC=Wave Forcing X|Point Interpolation=Nearest
+Met BC=Wave Forcing X|Gridded Source=DSS
+Met BC=Wave Forcing X|Gridded Interpolation=
+Met BC=Wave Forcing Y|Expanded View=0
+Met BC=Wave Forcing Y|Point Interpolation=Nearest
+Met BC=Wave Forcing Y|Gridded Source=DSS
+Met BC=Wave Forcing Y|Gridded Interpolation=
+Met BC=Air Density|Mode=Constant
+Met BC=Air Density|Expanded View=0
+Met BC=Air Density|Constant Value=1.225
+Met BC=Air Density|Constant Units=kg/m3
+Met BC=Air Density|Point Interpolation=Nearest
+Met BC=Air Density|Gridded Source=DSS
+Met BC=Air Density|Gridded Interpolation=
+Met BC=Air Temperature|Expanded View=0
+Met BC=Air Temperature|Point Interpolation=Nearest
+Met BC=Air Temperature|Gridded Source=DSS
+Met BC=Air Temperature|Gridded Interpolation=
+Met BC=Humidity|Expanded View=0
+Met BC=Humidity|Point Interpolation=Nearest
+Met BC=Humidity|Gridded Source=DSS
+Met BC=Humidity|Gridded Interpolation=
+Met BC=Air Pressure|Mode=Constant
+Met BC=Air Pressure|Expanded View=0
+Met BC=Air Pressure|Constant Value=1013.2
+Met BC=Air Pressure|Constant Units=mb
+Met BC=Air Pressure|Point Interpolation=Inv Distance
+Met BC=Air Pressure|Gridded Source=DSS
+Met BC=Air Pressure|Gridded Interpolation=
+Non-Newtonian Method= 0 ,    
+Non-Newtonian Constant Vol Conc=0
+Non-Newtonian Yield Method= 0 ,    
+Non-Newtonian Yield Coef=0, 0
+User Yeild=   0
+Non-Newtonian Sed Visc= 0 ,    
+Non-Newtonian Obrian B=0
+User Viscosity=0
+User Viscosity Ratio=0
+Herschel-Bulkley Coef=0, 0
+Clastic Method= 0 ,    
+Coulomb Phi=0
+Voellmy X=0
+Non-Newtonian Hindered FV= 0 
+Non-Newtonian FV K=0
+Non-Newtonian ds=0
+Non-Newtonian Max Cv=0
+Non-Newtonian Bulking Method= 0 , 
+Non-Newtonian High C Transport= 0 , 
+Lava Activation= 0 
+Temperature=1300,15,,15,14,980
+Heat Ballance=1,1200,0.5,1,70,0.95
+Viscosity=1000,,,
+Yield Strength=,,,
+Consistency Factor=,,,
+Profile Coefficient=4,1.3,
+Lava Param=,2500,

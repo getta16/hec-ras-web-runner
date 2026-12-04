@@ -1,0 +1,763 @@
+Geom Title=Confluence 2026
+Program Version=6.50
+Viewing Rectangle= 0 , 1 , 1 , 0 
+
+Junct Name=Sai Junction    
+Junct Desc=, 0 , 0 ,-1 ,0
+Junct X Y & Text X Y=3000,3000,3000,3000
+Up River,Reach=Mae Nam Sai     ,Upper           
+Up River,Reach=Khlong Lek      ,Tributary       
+Dn River,Reach=Mae Nam Sai     ,Lower           
+Junc L&A=0,0
+Junc L&A=0,0
+Junc Method= 0 ,0 ,0
+
+River Reach=Mae Nam Sai     ,Upper           
+Reach XY= 41 
+             500            4200         584.355            4170
+         667.112            4140         747.851            4110
+         826.227            4080         901.965            4050
+         974.874            4020        1044.844            3990
+        1111.845            3960        1175.928            3930
+        1237.218            3900        1295.909            3870
+        1352.254            3840        1406.557            3810
+        1459.163            3780        1510.444            3750
+        1560.792            3720          1610.6            3690
+        1660.259            3660        1710.139            3630
+        1760.584            3600        1811.901            3570
+        1864.352            3540        1918.149            3510
+        1973.449            3480         2030.35            3450
+        2088.892            3420        2149.059            3390
+        2210.779            3360        2273.929            3330
+        2338.343            3300        2403.816            3270
+        2470.115            3240        2536.988            3210
+        2604.169            3180        2671.395            3150
+        2738.409            3120        2804.971            3090
+         2870.87            3060        2935.926            3030
+            3000            3000
+Rch Text X Y=1760.58400060449,3600
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,6000    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+         559.108        4366.202         440.892        4033.798
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    29.8      45    27.6   127.5      27     150    26.8   156.4    23.6
+   196.4    23.6   202.8    26.8   225.3   26.95   307.8    27.7   352.8    29.8
+#Mann= 3 , 0 , 0 
+       0    0.07       0     150   0.033       0   202.8    0.07       0
+Bank Sta=150,202.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=23.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,5750    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+         824.059        4269.711          697.94        3940.224
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0   29.65      45   27.45   127.5   26.85     150   26.65   156.4   23.45
+   196.4   23.45   202.8   26.65   225.3    26.8   307.8   27.55   352.8   29.65
+#Mann= 3 , 0 , 0 
+       0    0.07       0     150   0.033       0   202.8    0.07       0
+Bank Sta=150,202.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=23.75,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,5500    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        1088.157        4163.359         949.131        3839.107
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    29.5      45    27.3   127.5    26.7     150    26.5   156.4    23.3
+   196.4    23.3   202.8    26.5   225.3   26.65   307.8    27.4   352.8    29.5
+#Mann= 3 , 0 , 0 
+       0    0.07       0     150   0.033       0   202.8    0.07       0
+Bank Sta=150,202.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=23.60,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,5250    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        1350.322        4040.295        1189.749        3726.155
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0   29.35      45   27.15   127.5   26.55     150   26.35   156.4   23.15
+   196.4   23.15   202.8   26.35   225.3    26.5   307.8   27.25   352.8   29.35
+#Mann= 3 , 0 , 0 
+       0    0.07       0     150   0.033       0   202.8    0.07       0
+Bank Sta=150,202.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=23.45,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,5000    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        1603.203         3900.07        1422.612        3596.994
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    29.2      45      27   127.5    26.4     150    26.2   156.4      23
+   196.4      23   202.8    26.2   225.3   26.35   307.8    27.1   352.8    29.2
+#Mann= 3 , 0 , 0 
+       0    0.07       0     150   0.033       0   202.8    0.07       0
+Bank Sta=150,202.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=23.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,4750    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        1841.269        3757.254        1660.936        3454.024
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0   29.05      45   26.85   127.5   26.25     150   26.05   156.4   22.85
+   196.4   22.85   202.8   26.05   225.3    26.2   307.8   26.95   352.8   29.05
+#Mann= 3 , 0 , 0 
+       0    0.07       0     150   0.033       0   202.8    0.07       0
+Bank Sta=150,202.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=23.15,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,4500    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2075.498        3625.612        1910.959        3313.531
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    28.9      45    26.7   127.5    26.1     150    25.9   156.4    22.7
+   196.4    22.7   202.8    25.9   225.3   26.05   307.8    26.8   352.8    28.9
+#Mann= 3 , 0 , 0 
+       0    0.07       0     150   0.033       0   202.8    0.07       0
+Bank Sta=150,202.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=23.00,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,4250    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2317.334        3504.673        2165.947        3186.004
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0   28.75      45   26.55   127.5   25.95     150   25.75   156.4   22.55
+   196.4   22.55   202.8   25.75   225.3    25.9   307.8   26.65   352.8   28.75
+#Mann= 3 , 0 , 0 
+       0    0.07       0     150   0.033       0   202.8    0.07       0
+Bank Sta=150,202.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=22.85,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,4000    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+          2566.2        3390.232        2421.794         3068.34
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    28.6      45    26.4   127.5    25.8     150    25.6   156.4    22.4
+   196.4    22.4   202.8    25.6   225.3   25.75   307.8    26.5   352.8    28.6
+#Mann= 3 , 0 , 0 
+       0    0.07       0     150   0.033       0   202.8    0.07       0
+Bank Sta=150,202.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=22.70,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,3750    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2820.042        3276.696        2675.077        2955.055
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0   28.45      45   26.25   127.5   25.65     150   25.45   156.4   22.25
+   196.4   22.25   202.8   25.45   225.3    25.6   307.8   26.35   352.8   28.45
+#Mann= 3 , 0 , 0 
+       0    0.07       0     150   0.033       0   202.8    0.07       0
+Bank Sta=150,202.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=22.55,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,3500    ,0,0,0
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        3074.799        3159.756        2925.201        2840.244
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    28.3      45    26.1   127.5    25.5     150    25.3   156.4    22.1
+   196.4    22.1   202.8    25.3   225.3   25.45   307.8    26.2   352.8    28.3
+#Mann= 3 , 0 , 0 
+       0    0.07       0     150   0.033       0   202.8    0.07       0
+Bank Sta=150,202.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=22.40,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Khlong Lek      ,Tributary       
+Reach XY= 41 
+            3000             500        3029.201           562.5
+        3056.621             625        3082.007           687.5
+        3105.143             750        3125.849           812.5
+        3143.984             875        3159.444           937.5
+        3172.165            1000        3182.124          1062.5
+        3189.331            1125        3193.838          1187.5
+        3195.728            1250        3195.121          1312.5
+        3192.163            1375         3187.03          1437.5
+        3179.923            1500        3171.062          1562.5
+        3160.685            1625        3149.042          1687.5
+        3136.395            1750        3123.007          1812.5
+        3109.147            1875        3095.077          1937.5
+        3081.056            2000        3067.328          2062.5
+        3054.128            2125         3041.67          2187.5
+        3030.149            2250        3019.738          2312.5
+        3010.584            2375        3002.807          2437.5
+        2996.498            2500        2991.718          2562.5
+        2988.501            2625        2986.846          2687.5
+        2986.724            2750        2988.079          2812.5
+        2990.822            2875        2994.842          2937.5
+            3000            3000
+Rch Text X Y=3136.3946140238522,1750
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,2500    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2913.568         540.383        3086.432         459.617
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    31.3      24    29.1      68    28.5      80    28.3    86.4    25.1
+   104.4    25.1   110.8    28.3   122.8   28.45   166.8    29.2   190.8    31.3
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.04       0   110.8    0.07       0
+Bank Sta=80,110.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=25.40,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,2250    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        3010.023         767.848        3188.957         701.611
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0      31      24    28.8      68    28.2      80      28    86.4    24.8
+   104.4    24.8   110.8      28   122.8   28.15   166.8    28.9   190.8      31
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.04       0   110.8    0.07       0
+Bank Sta=80,110.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=25.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,2000    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        3074.631         999.126        3261.598         961.069
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    30.7      24    28.5      68    27.9      80    27.7    86.4    24.5
+   104.4    24.5   110.8    27.7   122.8   27.85   166.8    28.6   190.8    30.7
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.04       0   110.8    0.07       0
+Bank Sta=80,110.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=24.80,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1750    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        3099.868        1236.244        3290.581        1230.475
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    30.4      24    28.2      68    27.6      80    27.4    86.4    24.2
+   104.4    24.2   110.8    27.4   122.8   27.55   166.8    28.3   190.8    30.4
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.04       0   110.8    0.07       0
+Bank Sta=80,110.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=24.50,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1500    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        3086.521        1477.022          3276.1         1498.58
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    30.1      24    27.9      68    27.3      80    27.1    86.4    23.9
+   104.4    23.9   110.8    27.1   122.8   27.25   166.8      28   190.8    30.1
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.04       0   110.8    0.07       0
+Bank Sta=80,110.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=24.20,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1250    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        3045.081        1720.253         3232.09        1758.097
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    29.8      24    27.6      68      27      80    26.8    86.4    23.6
+   104.4    23.6   110.8    26.8   122.8   26.95   166.8    27.7   190.8    29.8
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.04       0   110.8    0.07       0
+Bank Sta=80,110.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=23.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1000    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2990.606        1967.366        3176.778        2009.134
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    29.5      24    27.3      68    26.7      80    26.5    86.4    23.3
+   104.4    23.3   110.8    26.5   122.8   26.65   166.8    27.4   190.8    29.5
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.04       0   110.8    0.07       0
+Bank Sta=80,110.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=23.60,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,750     ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+         2938.53         2220.77        3126.169        2255.358
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    29.2      24      27      68    26.4      80    26.2    86.4      23
+   104.4      23   110.8    26.2   122.8   26.35   166.8    27.1   190.8    29.2
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.04       0   110.8    0.07       0
+Bank Sta=80,110.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=23.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2902.525        2481.057         3092.36        2500.221
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    28.9      24    26.7      68    26.1      80    25.9    86.4    22.7
+   104.4    22.7   110.8    25.9   122.8   26.05   166.8    26.8   190.8    28.9
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.04       0   110.8    0.07       0
+Bank Sta=80,110.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=23.00,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,250     ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2891.334        2745.175        3082.133        2745.545
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    28.6      24    26.4      68    25.8      80    25.6    86.4    22.4
+   104.4    22.4   110.8    25.6   122.8   25.75   166.8    26.5   190.8    28.6
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.04       0   110.8    0.07       0
+Bank Sta=80,110.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=22.70,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,0       ,0,0,0
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2904.923        3007.847        3095.077        2992.153
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    28.3      24    26.1      68    25.5      80    25.3    86.4    22.1
+   104.4    22.1   110.8    25.3   122.8   25.45   166.8    26.2   190.8    28.3
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.04       0   110.8    0.07       0
+Bank Sta=80,110.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=22.40,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Mae Nam Sai     ,Lower           
+Reach XY= 41 
+            3000            3000          3087.5         3049.87
+            3175        3098.962          3262.5        3146.509
+            3350         3191.77          3437.5        3234.039
+            3525        3272.656          3612.5        3307.017
+            3700        3336.588          3787.5        3360.907
+            3875        3379.594          3962.5        3392.357
+            4050        3398.998          4137.5        3399.413
+            4225        3393.594          4312.5        3381.634
+            4400        3363.719          4487.5        3340.128
+            4575        3311.229          4662.5        3277.474
+            4750        3239.389          4837.5        3197.568
+            4925        3152.664          5012.5        3105.378
+            5100        3056.448          5187.5        3006.637
+            5275        2956.722          5362.5        2907.482
+            5450        2859.687          5537.5         2814.08
+            5625        2771.375          5712.5        2732.238
+            5800        2697.279          5887.5        2667.044
+            5975        2642.004          6062.5        2622.551
+            6150        2608.988          6237.5        2601.526
+            6325        2600.283          6412.5        2605.277
+            6500         2616.43
+Rch Text X Y=4750,3239.3888576415825
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,3500    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2894.084        3185.836        3105.916        2814.164
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    28.3      54    26.1     153    25.5     180    25.3   186.4    22.1
+   241.4    22.1   247.8    25.3   274.8   25.45   373.8    26.2   427.8    28.3
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=22.40,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,3250    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        3131.905        3318.985        3336.162        2943.096
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0   28.15      54   25.95     153   25.35     180   25.15   186.4   21.95
+   241.4   21.95   247.8   25.15   274.8    25.3   373.8   26.05   427.8   28.15
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=22.25,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,3000    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        3387.864        3445.938        3560.592        3054.559
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0      28      54    25.8     153    25.2     180      25   186.4    21.8
+   241.4    21.8   247.8      25   274.8   25.15   373.8    25.9   427.8      28
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=22.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,2750    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        3668.127        3549.738        3782.682         3137.56
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0   27.85      54   25.65     153   25.05     180   24.85   186.4   21.65
+   241.4   21.65   247.8   24.85   274.8      25   373.8   25.75   427.8   27.85
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=21.95,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,2500    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        3972.121        3607.603        4004.496        3181.029
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    27.7      54    25.5     153    24.9     180    24.7   186.4    21.5
+   241.4    21.5   247.8    24.7   274.8   24.85   373.8    25.6   427.8    27.7
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=21.80,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,2250    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        4284.849        3601.303        4226.913        3177.444
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0   27.55      54   25.35     153   24.75     180   24.55   186.4   21.35
+   241.4   21.35   247.8   24.55   274.8    24.7   373.8   25.45   427.8   27.55
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=21.65,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,2000    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        4584.156         3533.47        4449.994        3127.251
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    27.4      54    25.2     153    24.6     180    24.4   186.4    21.2
+   241.4    21.2   247.8    24.4   274.8   24.55   373.8    25.3   427.8    27.4
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=21.50,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1750    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        4858.493        3424.611        4674.013        3038.631
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0   27.25      54   25.05     153   24.45     180   24.25   186.4   21.05
+   241.4   21.05   247.8   24.25   274.8    24.4   373.8   25.15   427.8   27.25
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=21.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1500    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        5106.677         3297.62        4903.289        2921.261
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    27.1      54    24.9     153    24.3     180    24.1   186.4    20.9
+   241.4    20.9   247.8    24.1   274.8   24.25   373.8      25   427.8    27.1
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=21.20,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1250    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        5344.518        3163.321        5132.543        2791.731
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0   26.95      54   24.75     153   24.15     180   23.95   186.4   20.75
+   241.4   20.75   247.8   23.95   274.8    24.1   373.8   24.85   427.8   26.95
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=21.05,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1000    ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        5572.044        3037.287        5374.315        2657.924
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    26.8      54    24.6     153      24     180    23.8   186.4    20.6
+   241.4    20.6   247.8    23.8   274.8   23.95   373.8    24.7   427.8    26.8
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,750     ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        5794.162        2929.952        5635.442        2532.685
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0   26.65      54   24.45     153   23.85     180   23.65   186.4   20.45
+   241.4   20.45   247.8   23.65   274.8    23.8   373.8   24.55   427.8   26.65
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.75,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        6027.019        2849.604        5909.321        2438.313
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    26.5      54    24.3     153    23.7     180    23.5   186.4    20.3
+   241.4    20.3   247.8    23.5   274.8   23.65   373.8    24.4   427.8    26.5
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.60,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,250     ,262.5,250,237.5
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+         6250.82        2815.067        6214.471        2388.814
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0   26.35      54   24.15     153   23.55     180   23.35   186.4   20.15
+   241.4   20.15   247.8   23.35   274.8    23.5   373.8   24.25   427.8   26.35
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.45,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,0       ,0,0,0
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        6472.953        2828.613        6527.047        2404.247
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 10 
+       0    26.2      54      24     153    23.4     180    23.2   186.4      20
+   241.4      20   247.8    23.2   274.8   23.35   373.8    24.1   427.8    26.2
+#Mann= 3 , 0 , 0 
+       0    0.07       0     180   0.032       0   247.8    0.07       0
+Bank Sta=180,247.8
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+LCMann Time=Dec/30/1899 00:00:00
+Chan Stop Cuts=-1
+
+Use User Specified Reach Order=0
+GIS Ratio Cuts To Invert=-1

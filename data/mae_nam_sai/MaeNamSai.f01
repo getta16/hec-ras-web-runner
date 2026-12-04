@@ -1,0 +1,30 @@
+Flow Title=Flood 2011 and design
+Program Version=6.50
+Number of Profiles= 3 
+Profile Names=Q25,Q100,Flood2011
+River Rch & RM=Mae Nam Sai     ,Upper           ,6000
+     380     560     640
+River Rch & RM=Khlong Lek      ,Tributary       ,2500
+     110     170     230
+River Rch & RM=Mae Nam Sai     ,Lower           ,3500
+     490     730     870
+Boundary for River Rch & Prof#=Mae Nam Sai     ,Lower           , 1 
+Up Type= 0 
+Dn Type= 1 
+Dn Known WS=24.2
+Boundary for River Rch & Prof#=Mae Nam Sai     ,Lower           , 2 
+Up Type= 0 
+Dn Type= 1 
+Dn Known WS=25.1
+Boundary for River Rch & Prof#=Mae Nam Sai     ,Lower           , 3 
+Up Type= 0 
+Dn Type= 1 
+Dn Known WS=25.6
+DSS Import StartDate=
+DSS Import StartTime=
+DSS Import EndDate=
+DSS Import EndTime=
+DSS Import GetInterval= 0 
+DSS Import Interval=
+DSS Import GetPeak= 0 
+DSS Import FillOption= 0 

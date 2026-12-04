@@ -1,0 +1,26 @@
+Flow Title=Spillway flows
+Program Version=6.50
+Number of Profiles= 3 
+Profile Names=Low,Design,PMF
+River Rch & RM=Huai Chan       ,Gorge           ,2400
+      40     150     320
+Boundary for River Rch & Prof#=Huai Chan       ,Gorge           , 1 
+Up Type= 2 
+Dn Type= 3 
+Dn Slope=0.0015
+Boundary for River Rch & Prof#=Huai Chan       ,Gorge           , 2 
+Up Type= 2 
+Dn Type= 3 
+Dn Slope=0.0015
+Boundary for River Rch & Prof#=Huai Chan       ,Gorge           , 3 
+Up Type= 2 
+Dn Type= 3 
+Dn Slope=0.0015
+DSS Import StartDate=
+DSS Import StartTime=
+DSS Import EndDate=
+DSS Import EndTime=
+DSS Import GetInterval= 0 
+DSS Import Interval=
+DSS Import GetPeak= 0 
+DSS Import FillOption= 0 

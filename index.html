@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HEC-RAS Web Runner</title>
+<script>
+// apply saved theme before first paint
+try { const t = localStorage.getItem('ras-theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (_) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="toprow">
+      <span class="eyebrow" id="eyebrow">HEC-RAS 6.x · steady flow · web runner</span>
+      <div class="prefs">
+        <div class="seg" role="group" aria-label="Language / ภาษา">
+          <button id="lang-th" aria-pressed="true" lang="th">ไทย</button>
+          <button id="lang-en" aria-pressed="false" lang="en">EN</button>
+        </div>
+        <button class="switch" id="theme" role="switch" aria-checked="false"><span class="track"></span><span data-i18n="darkMode"></span></button>
+      </div>
+    </div>
+    <h1>HEC-RAS Web Runner</h1>
+    <p class="lede" data-i18n-html="lede"></p>
+    <div class="notice" role="note"><span>⚠</span><span data-i18n-html="notice"></span></div>
+    <div class="notice err" role="alert" id="err" hidden></div>
+  </header>
+
+  <div class="runbar">
+    <div class="runbar-inner">
+      <select class="proj" id="sel-proj" data-i18n-title="projTip"></select>
+      <button class="btn ghost" id="up-files" data-i18n="upFiles" data-i18n-title="upFilesTip"></button>
+      <button class="btn ghost" id="up-folder" data-i18n="upFolder" data-i18n-title="upFolderTip"></button>
+      <input type="file" id="in-files" multiple hidden>
+      <input type="file" id="in-folder" webkitdirectory multiple hidden>
+      <button class="btn" id="run" data-i18n="run"></button>
+      <button class="btn ghost" id="reset" data-i18n="reset"></button>
+      <span class="runlog" id="runlog" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <section class="panel" aria-labelledby="s-title">
+    <div class="panel-head"><h2 id="s-title" data-i18n="setupTitle"></h2><span class="hint" id="s-hint"></span></div>
+    <div class="setup">
+      <div class="field"><label for="sel-plan">Plan</label><select id="sel-plan"></select></div>
+      <div class="field"><label for="sel-geom">Geometry</label><select id="sel-geom"></select></div>
+      <div class="field"><label for="sel-flow">Steady Flow</label><select id="sel-flow"></select></div>
+      <div class="field"><label for="sel-regime" data-i18n="regime"></label><select id="sel-regime"></select></div>
+      <div class="field"><label for="sel-prof" data-i18n="profile"></label><select id="sel-prof"></select></div>
+      <div class="field"><label for="q-scale" data-i18n="qScale"></label><input id="q-scale" inputmode="decimal" value="100"></div>
+      <div class="field"><span class="note" id="units-info"></span></div>
+    </div>
+    <div class="bc">
+      <div class="panel-head"><h3 data-i18n="flowTitle"></h3><span class="hint" data-i18n="flowHint"></span></div>
+      <div class="flows"><table id="flows"></table></div>
+    </div>
+    <div class="bc">
+      <div class="panel-head"><h3 data-i18n="bcTitle"></h3><span class="hint" id="bc-hint"></span></div>
+      <div class="bc-grid" id="bcs"></div>
+    </div>
+    <div class="drop" id="drop">
+      <span data-i18n="dropHere"></span>
+      <div class="filelist" id="filelist"></div>
+    </div>
+  </section>
+
+  <section class="kpis" id="kpis" aria-label="Summary"></section>
+
+  <section class="main" id="main">
+    <div class="panel net-panel" id="net-panel">
+      <div class="panel-head net-head"><h2 data-i18n="netTitle"></h2><button type="button" class="switch" id="net-mode" role="switch" aria-checked="false"><span class="track"></span><span data-i18n="listView"></span></button><span class="hint" id="net-hint"></span></div>
+      <div class="net-box" id="net-box">
+        <svg id="net" role="img" aria-label="River schematic"></svg>
+        <div class="zoom-ctl">
+          <button type="button" id="z-in" data-i18n-title="zIn" aria-label="Zoom in">+</button>
+          <button type="button" id="z-out" data-i18n-title="zOut" aria-label="Zoom out">−</button>
+          <button type="button" id="z-sel" data-i18n-title="zSel" aria-label="Zoom to section">◎</button>
+          <button type="button" id="z-fit" data-i18n-title="zFit" aria-pressed="false">⤢</button>
+        </div>
+        <span class="zoom-lvl" id="z-lvl"></span>
+      </div>
+      <div class="net-list" id="net-list" hidden>
+        <div class="list-tools">
+          <div class="nl-search" id="nl-search">
+            <input type="search" id="nl-q" data-i18n-ph="listSearch" data-i18n-aria="listSearch" autocomplete="off" spellcheck="false">
+            <span class="nl-filter" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 3h12l-4.6 5.4V13l-2.8 1.2V8.4z"/></svg></span>
+            <select id="nl-kind" data-i18n-aria="listKind"></select>
+          </div>
+        </div>
+        <div class="list-box"><div class="nl" id="nl" role="listbox" tabindex="-1"></div></div>
+        <span class="hint" id="nl-count"></span>
+      </div>
+      <div class="legend" id="net-legend"><span><span class="lkey" style="border-color:var(--s-ws);border-top-width:3px"></span>Reach</span><span><span class="lkey" style="border-color:var(--ink-2);width:3px;height:12px;border-top:0;border-left:2px solid var(--ink-2)"></span><span data-i18n="legXs"></span></span><span><span class="lkey" style="width:3px;height:12px;border-top:0;border-left:2px solid var(--fill)"></span><span data-i18n="legSuper"></span></span><span><span class="lkey" style="width:3px;height:12px;border-top:0;border-left:2px solid var(--bad)"></span><span data-i18n="legCrit"></span></span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div style="display:grid;gap:2px"><span class="eyebrow" id="xs-kind"></span><h2 id="xs-name"></h2></div>
+        <div class="chips" id="xs-chips"></div>
+      </div>
+      <div class="legend" id="xs-legend"></div>
+      <div class="chart-box" id="xs-box">
+        <svg id="xs-chart" class="xs-svg" aria-label="Cross section"></svg>
+        <div class="empty" id="xs-empty" hidden></div>
+        <div class="tip" id="xs-tip" hidden></div>
+      </div>
+      <div class="fit" id="xs-fit" hidden></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="pf-title">
+    <div class="pf-head"><h2 id="pf-title" data-i18n="pfTitle"></h2><select id="pf-reach" aria-label="Reach"></select><span class="hint" id="pf-hint"></span></div>
+    <div class="legend" id="pf-legend"></div>
+    <div class="chart-box" id="pf-box">
+      <svg id="pf-chart" class="pf-svg" aria-label="Water surface profile"></svg>
+      <div class="tip" id="pf-tip" hidden></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="p-title">
+    <div class="panel-head"><h2 id="p-title"></h2><span class="hint" id="p-hint"></span></div>
+    <div class="xs-data" id="params"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="t-title">
+    <div class="panel-head"><h2 id="t-title" data-i18n="tblTitle"></h2><span class="hint" id="t-hint"></span><button class="btn ghost sm" id="t-csv" data-i18n="csv"></button></div>
+    <div class="tbl-wrap"><table id="summary"></table></div>
+  </section>
+
+  <section class="panel" aria-labelledby="f-title">
+    <div class="panel-head"><h2 id="f-title" data-i18n="filesTitle"></h2><span class="hint" data-i18n="filesHint"></span></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="file-meta"><span class="hint" id="file-desc"></span><span style="display:flex;gap:8px"><button class="btn ghost" id="copy" data-i18n="copy"></button><button class="btn ghost" id="download" data-i18n="download"></button></span></div>
+    <pre class="file" id="file" tabindex="0"></pre>
+  </section>
+
+  <section class="panel" aria-labelledby="m-title">
+    <h2 id="m-title" data-i18n="methodsTitle"></h2>
+    <div class="methods" data-i18n-html="methods"></div>
+  </section>
+</div>
+
+<script src="engine.js"></script>
+<script src="data/samples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

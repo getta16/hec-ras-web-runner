@@ -1,0 +1,485 @@
+Geom Title=Chute and outlet channel
+Program Version=6.50
+Viewing Rectangle= 0 , 1 , 1 , 0 
+
+River Reach=Huai Chan       ,Gorge           
+Reach XY= 41 
+             500            2000             560        1985.014
+             620        1970.112             680        1955.379
+             740        1940.896             800        1926.745
+             860        1913.007             920        1899.757
+             980        1887.072            1040        1875.021
+            1100        1863.672            1160         1853.09
+            1220        1843.335            1280         1834.46
+            1340        1826.515            1400        1819.546
+            1460        1813.592            1520        1808.686
+            1580        1804.855            1640        1802.122
+            1700        1800.501            1760        1800.002
+            1820        1800.627            1880        1802.373
+            1940         1805.23            2000        1809.183
+            2060        1814.208            2120        1820.278
+            2180        1827.358            2240        1835.409
+            2300        1844.385            2360        1854.237
+            2420        1864.907            2480        1876.338
+            2540        1888.463            2600        1901.216
+            2660        1914.524            2720        1928.313
+            2780        1942.504            2840        1957.019
+            2900        1971.776
+Rch Text X Y=1700,1800.501002679189
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,2400    ,100,100,100
+BEGIN DESCRIPTION:
+Steep concrete-lined chute
+END DESCRIPTION:
+XS GIS Cut Line=2
+          507.27        2029.106          492.73        1970.894
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   131.8      10   130.8      18   126.2      20   125.8      40   125.8
+      42   126.2      50   130.8      60   131.8
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=126.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,2300    ,100,100,100
+BEGIN DESCRIPTION:
+Steep concrete-lined chute
+END DESCRIPTION:
+XS GIS Cut Line=2
+         605.692        2004.577          591.23        1946.346
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   129.8      10   128.8      18   124.2      20   123.8      40   123.8
+      42   124.2      50   128.8      60   129.8
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=124.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,2200    ,100,100,100
+BEGIN DESCRIPTION:
+Steep concrete-lined chute
+END DESCRIPTION:
+XS GIS Cut Line=2
+         704.047        1980.436         689.969        1922.111
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   127.8      10   126.8      18   122.2      20   121.8      40   121.8
+      42   122.2      50   126.8      60   127.8
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=122.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,2100    ,100,100,100
+BEGIN DESCRIPTION:
+Steep concrete-lined chute
+END DESCRIPTION:
+XS GIS Cut Line=2
+         802.604        1956.954         788.831        1898.557
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   125.8      10   124.8      18   120.2      20   119.8      40   119.8
+      42   120.2      50   124.8      60   125.8
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=120.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,2000    ,100,100,100
+BEGIN DESCRIPTION:
+Steep concrete-lined chute
+END DESCRIPTION:
+XS GIS Cut Line=2
+         901.153        1934.642         888.215        1876.054
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   123.8      10   122.8      18   118.2      20   117.8      40   117.8
+      42   118.2      50   122.8      60   123.8
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=118.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1900    ,100,100,100
+BEGIN DESCRIPTION:
+Steep concrete-lined chute
+END DESCRIPTION:
+XS GIS Cut Line=2
+         999.849        1913.684         988.034        1854.859
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   121.8      10   120.8      18   116.2      20   115.8      40   115.8
+      42   116.2      50   120.8      60   121.8
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=116.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1800    ,100,100,100
+BEGIN DESCRIPTION:
+Steep concrete-lined chute
+END DESCRIPTION:
+XS GIS Cut Line=2
+         1099.12        1894.371         1087.97        1835.416
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   119.8      10   118.8      18   114.2      20   113.8      40   113.8
+      42   114.2      50   118.8      60   119.8
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=114.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1700    ,100,100,100
+BEGIN DESCRIPTION:
+Steep concrete-lined chute
+END DESCRIPTION:
+XS GIS Cut Line=2
+        1198.351        1877.249        1188.722        1818.026
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   117.8      10   116.8      18   112.2      20   111.8      40   111.8
+      42   112.2      50   116.8      60   117.8
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=112.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1600    ,100,100,100
+BEGIN DESCRIPTION:
+Steep concrete-lined chute
+END DESCRIPTION:
+XS GIS Cut Line=2
+        1297.825        1862.361         1289.95         1802.88
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   115.8      10   114.8      18   110.2      20   109.8      40   109.8
+      42   110.2      50   114.8      60   115.8
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=110.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1500    ,100,100,100
+BEGIN DESCRIPTION:
+Steep concrete-lined chute
+END DESCRIPTION:
+XS GIS Cut Line=2
+        1398.052        1849.974        1391.129        1790.375
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   113.8      10   112.8      18   108.2      20   107.8      40   107.8
+      42   108.2      50   112.8      60   113.8
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=108.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1400    ,100,100,100
+BEGIN DESCRIPTION:
+Steep concrete-lined chute
+END DESCRIPTION:
+XS GIS Cut Line=2
+        1498.058         1840.58        1493.168         1780.78
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   111.8      10   110.8      18   106.2      20   105.8      40   105.8
+      42   106.2      50   110.8      60   111.8
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=106.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1300    ,100,100,100
+BEGIN DESCRIPTION:
+Steep concrete-lined chute
+END DESCRIPTION:
+XS GIS Cut Line=2
+         1598.23        1834.056        1595.499        1774.118
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   109.8      10   108.8      18   104.2      20   103.8      40   103.8
+      42   104.2      50   108.8      60   109.8
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=104.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1200    ,100,100,100
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        1699.081        1830.537        1697.461        1770.559
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   107.8      10   106.8      18   102.2      20   101.8      40   101.8
+      42   102.2      50   106.8      60   107.8
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=102.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1100    ,100,100,100
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        1799.426        1830.414        1800.051        1770.417
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0  107.65      10  106.65      18  102.05      20  101.65      40  101.65
+      42  102.05      50  106.65      60  107.65
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=101.95,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1000    ,100,100,100
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        1899.734        1833.347        1902.588        1773.415
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   107.5      10   106.5      18   101.9      20   101.5      40   101.5
+      42   101.9      50   106.5      60   107.5
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=101.80,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,900     ,100,100,100
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        1999.947        1839.283        2004.954        1779.493
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0  107.35      10  106.35      18  101.75      20  101.35      40  101.35
+      42  101.75      50  106.35      60  107.35
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=101.65,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,800     ,100,100,100
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+         2100.48        1848.456        2106.519        1788.761
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   107.2      10   106.2      18   101.6      20   101.2      40   101.2
+      42   101.6      50   106.2      60   107.2
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=101.50,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,700     ,100,100,100
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2200.265        1860.346        2208.244        1800.879
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0  107.05      10  106.05      18  101.45      20  101.05      40  101.05
+      42  101.45      50  106.05      60  107.05
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=101.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,600     ,100,100,100
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2299.815        1874.757        2309.537        1815.549
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   106.9      10   105.9      18   101.3      20   100.9      40   100.9
+      42   101.3      50   105.9      60   106.9
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=101.20,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,100,100,100
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2399.453        1891.724        2409.959        1832.651
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0  106.75      10  105.75      18  101.15      20  100.75      40  100.75
+      42  101.15      50  105.75      60  106.75
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=101.05,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,400     ,100,100,100
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2498.424        1910.668         2510.31        1851.857
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   106.6      10   105.6      18     101      20   100.6      40   100.6
+      42     101      50   105.6      60   106.6
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=100.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,100,100,100
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2597.193        1931.322        2610.185        1872.746
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0  106.45      10  105.45      18  100.85      20  100.45      40  100.45
+      42  100.85      50  105.45      60  106.45
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=100.75,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,100,100,100
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2695.962         1953.57          2709.4        1895.095
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0   106.3      10   105.3      18   100.7      20   100.3      40   100.3
+      42   100.7      50   105.3      60   106.3
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=100.60,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,100,100,100
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2794.374        1976.847        2808.482        1918.529
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0  106.15      10  105.15      18  100.55      20  100.15      40  100.15
+      42  100.55      50  105.15      60  106.15
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=100.45,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,0       ,0,0,0
+BEGIN DESCRIPTION:
+
+END DESCRIPTION:
+XS GIS Cut Line=2
+        2892.835        2000.908        2907.165        1942.644
+Node Last Edited Time=Dec/04/2026 09:00:00
+#Sta/Elev= 8 
+       0     106      10     105      18   100.4      20     100      40     100
+      42   100.4      50     105      60     106
+#Mann= 3 , 0 , 0 
+       0    0.05       0      10    0.03       0      50    0.05       0
+Bank Sta=10,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=100.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+LCMann Time=Dec/30/1899 00:00:00
+Chan Stop Cuts=-1
+
+Use User Specified Reach Order=0
+GIS Ratio Cuts To Invert=-1
