@@ -54,6 +54,7 @@ try { const t = localStorage.getItem('ras-theme'); if (t === 'dark' || t === 'li
       <div class="field"><label for="sel-flow">Steady Flow</label><select id="sel-flow"></select></div>
       <div class="field"><label for="sel-regime" data-i18n="regime"></label><select id="sel-regime"></select></div>
       <div class="field"><label for="sel-prof" data-i18n="profile"></label><select id="sel-prof"></select></div>
+      <div class="field" id="date-field" hidden><label for="sel-date" data-i18n="dateLbl"></label><input id="sel-date" type="date"><span class="note" id="sim-info"></span></div>
       <div class="field"><label for="q-scale" data-i18n="qScale"></label><input id="q-scale" inputmode="decimal" value="100"></div>
       <div class="field"><span class="note" id="units-info"></span></div>
     </div>

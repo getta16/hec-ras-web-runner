@@ -18,6 +18,8 @@
       upFolder: '⭱ อัปโหลดโฟลเดอร์', upFolderTip: 'เลือกโฟลเดอร์โปรเจกต์ HEC-RAS ทั้งโฟลเดอร์',
       run: '▶ คำนวณ', reset: 'คืนค่าตามไฟล์',
       setupTitle: 'ตั้งค่าการคำนวณ', regime: 'Flow regime', profile: 'Profile ที่แสดง', qScale: 'ตัวคูณอัตราการไหล (%)',
+      dateLbl: 'เลือกวันที่ต้องการดู Profile',
+      simInfo: (a, b, n, iv, c, d) => `ช่วงจำลอง (Simulation) ${a} – ${b} · hydrograph ${n} ค่า ทุก ${iv} (${c} – ${d})`,
       regimes: { sub: 'Subcritical (ไหลช้า)', super: 'Supercritical (ไหลเร็ว)', mixed: 'Mixed (ผสม)' },
       unitsInfo: (u, n, r) => `หน่วย ${u === 'SI' ? 'SI (m, m³/s)' : 'English (ft, cfs)'} · ${n} หน้าตัด · ${r} reach`,
       flowTitle: 'อัตราการไหล (Steady Flow Data)', flowHint: 'ใช้ค่าที่จุดนี้ไปจนถึงจุดเปลี่ยนค่าถัดไปทางท้ายน้ำ',
@@ -76,6 +78,8 @@
       upFolder: '⭱ Upload folder', upFolderTip: 'Choose a whole HEC-RAS project folder',
       run: '▶ Compute', reset: 'Reset to files',
       setupTitle: 'Run setup', regime: 'Flow regime', profile: 'Profile shown', qScale: 'Flow multiplier (%)',
+      dateLbl: 'Profile at a chosen date',
+      simInfo: (a, b, n, iv, c, d) => `Simulation window ${a} – ${b} · hydrograph of ${n} values every ${iv} (${c} – ${d})`,
       regimes: { sub: 'Subcritical', super: 'Supercritical', mixed: 'Mixed' },
       unitsInfo: (u, n, r) => `${u === 'SI' ? 'SI units (m, m³/s)' : 'English units (ft, cfs)'} · ${n} cross sections · ${r} reach${r > 1 ? 'es' : ''}`,
       flowTitle: 'Steady flow data', flowHint: 'A flow applies from its station down to the next flow change',
@@ -285,8 +289,30 @@
     const nxs = S.G.reaches.reduce((a, r) => a + r.xs.length, 0);
     $('units-info').textContent = t('unitsInfo', P.prj.units, nxs, S.G.reaches.filter(r => r.xs.length).length) + (S.F.fromUnsteady ? ' · ' + t('fromU', flowFile()) : '');
     $('s-hint').textContent = P.name;
-    renderFlows(); renderBCs();
+    renderDate(); renderFlows(); renderBCs();
   }
+  // date picker for unsteady flow: a profile read from the hydrographs at the chosen day (or hour)
+  const ivLabel = (ms) => ms % 86400e3 === 0 ? `${ms / 86400e3}DAY` : ms % 3600e3 === 0 ? `${ms / 3600e3}HOUR` : `${ms / 60e3}MIN`;
+  function dateRange(H) { return { a: H.t0, b: H.t1 != null ? Math.min(H.t1 - 1, H.tEnd) : H.tEnd }; }
+  function renderDate() {
+    const H = S.F.fromUnsteady && S.F.hydro, on = !!(H && H.t0 != null);
+    $('date-field').hidden = !on; if (!on) return;
+    const el = $('sel-date'), daily = H.interval % 86400e3 === 0, { a, b } = dateRange(H);
+    const iso = (t) => new Date(t).toISOString().slice(0, daily ? 10 : 16);
+    el.type = daily ? 'date' : 'datetime-local'; el.step = daily ? 1 : H.interval / 1000;
+    el.min = iso(a); el.max = iso(b);
+    el.value = H.dateT != null ? iso(H.dateT) : '';
+    $('sim-info').textContent = t('simInfo', H.sim.from, H.sim.to || '?', H.q.length, ivLabel(H.interval), R.rasLabel(H.t0), R.rasLabel(H.tEnd));
+  }
+  $('sel-date').addEventListener('change', (e) => {
+    const H = S.F.hydro, v = e.target.value; if (!H || !v) return;
+    const tm = Date.parse(v.length <= 10 ? v + 'T00:00:00Z' : v + ':00Z'), { a, b } = dateRange(H);
+    if (!Number.isFinite(tm) || tm < a || tm > b) { e.target.setAttribute('aria-invalid', 'true'); return; }
+    e.target.removeAttribute('aria-invalid');
+    S.prof = R.setDateProfile(S.F, tm);
+    const F0 = JSON.parse(S.F0); R.setDateProfile(F0, tm); S.F0 = JSON.stringify(F0); // the date profile counts as from the file, not an edit
+    needRun(true);
+  });
   $('sel-plan').addEventListener('change', (e) => { setPlan(e.target.value); needRun(true); });
   $('sel-geom').addEventListener('change', (e) => { setGeom(e.target.value); needRun(true); });
   $('sel-flow').addEventListener('change', (e) => { setFlow(e.target.value); needRun(true); });

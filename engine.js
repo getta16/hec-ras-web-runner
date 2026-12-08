@@ -56,7 +56,7 @@
       const val = v.trim();
       if (k === 'Plan Title') p.title = val;
       else if (k === 'Short Identifier') p.short = val;
-      else if (k === 'Simulation Date') p.start = val.split(',')[0].trim();
+      else if (k === 'Simulation Date') { p.start = val; p.sim = simWindow(val); }
       else if (k === 'Geom File') p.geom = val.toLowerCase();
       else if (k === 'Flow File') p.flow = val.toLowerCase();
       else if (k === 'Unsteady File') { p.flow = val.toLowerCase(); p.unsteady = true; }
@@ -238,6 +238,20 @@
   // so a steady run gives the envelope-type water surface that the unsteady boundary data imply.
   const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
   function rasDate(s) { const m = /^(\d{1,2})([A-Z]{3})(\d{4})/i.exec((s || '').trim()); if (!m) return null; const mo = MON.indexOf(m[2].toUpperCase()); return mo < 0 ? null : Date.UTC(+m[3], mo, +m[1]); }
+  // "01JAN2025,0000,26DEC2025,2400" → { t0, t1 } in ms (UTC); times (HHMM) are optional, a missing end time means end of day
+  function hhmm(s) { const m = /^(\d{1,2})(\d{2})$/.exec((s || '').trim()); return m ? (+m[1] * 60 + +m[2]) * 60e3 : null; }
+  function simWindow(val) {
+    const f = (val || '').split(',').map(x => x.trim());
+    const a = rasDate(f[0]), b = rasDate(f[2]);
+    if (a == null) return null;
+    const ta = hhmm(f[1]), tb = hhmm(f[3]);
+    return { t0: a + (ta || 0), t1: b == null ? null : b + (tb == null ? 86400e3 : tb), from: [f[0], f[1]].filter(Boolean).join(' ').toUpperCase(), to: [f[2], f[3]].filter(Boolean).join(' ').toUpperCase() };
+  }
+  // RAS-style date label: 15AUG2025, plus " 1300" when not at midnight
+  function rasLabel(t) {
+    const d = new Date(t), hm = d.getUTCHours() * 100 + d.getUTCMinutes();
+    return `${String(d.getUTCDate()).padStart(2, '0')}${MON[d.getUTCMonth()]}${d.getUTCFullYear()}` + (hm ? ` ${String(hm).padStart(4, '0')}` : '');
+  }
   function intervalMs(s) {
     const m = /^(\d+)\s*(MIN|HOUR|DAY|WEEK|MON|YEAR)/i.exec((s || '').trim()); if (!m) return 86400000;
     return +m[1] * { MIN: 60e3, HOUR: 3600e3, DAY: 86400e3, WEEK: 7 * 86400e3, MON: 30 * 86400e3, YEAR: 365 * 86400e3 }[m[2].toUpperCase()];
@@ -265,15 +279,16 @@
     const inflows = U.locs.filter(l => l.kind === 'Flow Hydrograph' && l.vals.length);
     const main = inflows[0];
     if (!main) throw new Error('unsteady flow file has no flow hydrograph');
-    const t0 = rasDate(startDate);
-    const when = (i) => { if (t0 == null) return `#${i + 1}`; const d = new Date(t0 + i * main.interval); return `${String(d.getUTCDate()).padStart(2, '0')}${MON[d.getUTCMonth()]}${d.getUTCFullYear()}`; };
+    const sim = simWindow(startDate), t0 = sim ? sim.t0 : null;
+    const when = (i) => t0 == null ? `#${i + 1}` : rasLabel(t0 + i * main.interval);
     const q = main.vals;
     let ip = 0, im = 0; q.forEach((v, i) => { if (v > q[ip]) ip = i; if (v < q[im]) im = i; });
     const mean = q.reduce((a, b) => a + b, 0) / q.length;
     const pick = (vals) => [vals[Math.min(ip, vals.length - 1)], vals.reduce((a, b) => a + b, 0) / vals.length, vals[Math.min(im, vals.length - 1)]];
     const F = { title: `Steady from ${U.title || 'unsteady flow'} · peak ${when(ip)}`, version: '6.00',
       profiles: [`Peak ${when(ip)}`, 'Mean', `Min ${when(im)}`], changes: [], bounds: [], extra: [], fromUnsteady: true,
-      hydro: { q, interval: main.interval, t0, peak: ip, mean } };
+      hydro: { q, interval: main.interval, t0, t1: sim ? sim.t1 : null, sim, tEnd: t0 == null ? null : t0 + (q.length - 1) * main.interval,
+        peak: ip, min: im, mean, inflows: [], stages: [], dateProf: -1 } };
     // inflows and lateral inflows become flow change locations (accumulated downstream within a reach)
     const byReach = new Map();
     for (const l of U.locs) {
@@ -281,6 +296,7 @@
       const kk = key(l.river, l.reach);
       if (!byReach.has(kk)) byReach.set(kk, []);
       byReach.get(kk).push({ rs: l.rs, rsN: rsNum(l.rs), add: pick(l.vals), river: l.river, reach: l.reach });
+      F.hydro.inflows.push({ river: l.river, reach: l.reach, rsN: rsNum(l.rs), vals: l.vals, interval: l.interval });
     }
     for (const list of byReach.values()) {
       list.sort((a, b) => b.rsN - a.rsN);
@@ -290,6 +306,7 @@
     // downstream boundaries
     for (const l of U.locs) {
       if (!l.reach || /Flow Hydrograph|Lateral/.test(l.kind || '')) continue;
+      if (l.kind === 'Stage Hydrograph' && l.vals.length) F.hydro.stages.push({ river: l.river, reach: l.reach, vals: l.vals, interval: l.interval });
       for (let p = 0; p < 3; p++) {
         const dn = l.kind === 'Friction Slope' && l.slope > 0 ? { type: 'normal', value: l.slope }
           : l.kind === 'Stage Hydrograph' && l.vals.length ? { type: 'known', value: pick(l.vals)[p] }
@@ -298,6 +315,33 @@
       }
     }
     return F;
+  }
+  // value of a hydrograph at time t: linear between ordinates, held at the ends
+  function valAt(vals, interval, t0, t) {
+    const x = Math.max(0, Math.min(vals.length - 1, (t - t0) / interval)), i = Math.floor(x), f = x - i;
+    return i + 1 < vals.length ? vals[i] + f * (vals[i + 1] - vals[i]) : vals[i];
+  }
+  // add (or replace) the profile read from the hydrographs at time t; returns its index
+  function setDateProfile(F, t) {
+    const H = F.hydro; if (!H || H.t0 == null) return -1;
+    let p = H.dateProf;
+    if (p < 0) { p = F.profiles.length; H.dateProf = p; F.profiles.push(''); }
+    F.profiles[p] = rasLabel(t); H.dateT = t;
+    // flow changes: inflows accumulate downstream within a reach, as in readUnsteady
+    for (const c of F.changes) {
+      let q = 0;
+      for (const l of H.inflows) if (l.river === c.river && l.reach === c.reach && l.rsN >= c.rsN - 1e-9) q += valAt(l.vals, l.interval, H.t0, t);
+      c.q[p] = +q.toFixed(4);
+    }
+    // boundaries: same as the first profile, stage hydrographs read at t
+    for (const b of F.bounds.filter(b => b.prof === 0)) {
+      const st = H.stages.find(s => s.river === b.river && s.reach === b.reach);
+      const dn = st && b.dn.type === 'known' ? { type: 'known', value: +valAt(st.vals, st.interval, H.t0, t).toFixed(3) } : { ...b.dn };
+      const nb = { river: b.river, reach: b.reach, prof: p, up: { ...b.up }, dn };
+      const k = F.bounds.findIndex(x => x.river === b.river && x.reach === b.reach && x.prof === p);
+      if (k >= 0) F.bounds[k] = nb; else F.bounds.push(nb);
+    }
+    return p;
   }
 
   // ---------- section hydraulics ----------
@@ -616,5 +660,5 @@
     return out;
   }
 
-  root.MiniRAS = { readPrj, readPlan, readGeom, writeGeom, readFlow, writeFlow, readUnsteady, compute, sectionProps, critWS, normalWS, minEl, extOf, rsNum, key, xsEdited, snapXS };
+  root.MiniRAS = { setDateProfile, rasLabel, readPrj, readPlan, readGeom, writeGeom, readFlow, writeFlow, readUnsteady, compute, sectionProps, critWS, normalWS, minEl, extOf, rsNum, key, xsEdited, snapXS };
 })(typeof window !== 'undefined' ? window : globalThis);
