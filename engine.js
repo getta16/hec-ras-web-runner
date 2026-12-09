@@ -60,6 +60,10 @@
       else if (k === 'Geom File') p.geom = val.toLowerCase();
       else if (k === 'Flow File') p.flow = val.toLowerCase();
       else if (k === 'Unsteady File') { p.flow = val.toLowerCase(); p.unsteady = true; }
+      else if (k === 'Std Step Tol') p.stepTol = num(val);
+      else if (k === 'Critical Tol') p.critTol = num(val);
+      else if (k === 'Num of Std Step Trials') p.maxTrials = parseInt(val, 10);
+      else if (k === 'Max Error Tol') p.maxErr = num(val);
       else if (/^Subcritical Flow$/i.test(line)) p.regime = 'sub';
       else if (/^Supercritical Flow$/i.test(line)) p.regime = 'super';
       else if (/^Mixed Flow$/i.test(line)) p.regime = 'mixed';
@@ -98,7 +102,11 @@
         for (let q = 0; q + 1 < r.vals.length; q += 2) reach.xy.push([r.vals[q], r.vals[q + 1]]);
         i = r.end - 1;
       } else if (k === 'Junct Name') {
-        jn = { name: v.trim(), up: [], dn: [] }; G.junctions.push(jn); reach = null; xs = null;
+        jn = { name: v.trim(), up: [], dn: [], len: [], method: 'energy' }; G.junctions.push(jn); reach = null; xs = null;
+      } else if (jn && k === 'Junc L&A') {
+        jn.len.push(num(v.split(',')[0]) || 0);
+      } else if (jn && k === 'Junc Method') {
+        jn.method = parseInt(v, 10) === 1 ? 'momentum' : 'energy';
       } else if (jn && (k === 'Up River,Reach' || k === 'Dn River,Reach')) {
         const [river, rch] = v.split(',');
         jn[k[0] === 'U' ? 'up' : 'dn'].push(key((river || '').trim(), (rch || '').trim()));
@@ -107,7 +115,7 @@
         const type = parseInt(f[0], 10);
         if (type !== 1) { G.skipped.push({ river: reach.river, reach: reach.reach, rs: (f[1] || '').trim(), type: XS_TYPES[type] || String(type) }); xs = null; continue; }
         xs = { rs: (f[1] || '').trim(), lenL: num(f[2]) || 0, lenC: num(f[3]) || 0, lenR: num(f[4]) || 0,
-          sta: [], elev: [], mann: [], bankL: NaN, bankR: NaN, exp: 0.3, cnt: 0.1, cut: [], desc: '', ineff: 0,
+          sta: [], elev: [], mann: [], bankL: NaN, bankR: NaN, exp: 0.3, cnt: 0.1, cut: [], desc: '', ineff: [],
           ref: { type: i } };
         xs.rsN = rsNum(xs.rs);
         reach.xs.push(xs);
@@ -139,8 +147,23 @@
       } else if (k === 'Exp/Cntr') {
         const f = v.split(','); xs.exp = num(f[0]); xs.cnt = num(f[1]); xs.ref.exp = i;
         if (!Number.isFinite(xs.exp)) xs.exp = 0.3; if (!Number.isFinite(xs.cnt)) xs.cnt = 0.1;
-      } else if (k.startsWith('#XS Ineff')) xs.ineff = parseInt(v, 10) || 0;
-      else if (k.startsWith('Levee')) xs.levee = true;
+      } else if (k === '#XS Ineff') {
+        // ineffective flow areas: triplets (start station, end station, elevation).
+        // Normal (left/right) areas and multiple blocks are stored alike and behave alike in a steady run.
+        const f = v.split(',');
+        const n = parseInt(f[0], 10) || 0;
+        xs.ineffMode = parseInt(f[1], 10) === -1 ? 'blocks' : 'normal';
+        const r = readVals(i, n * 3, 8);
+        xs.ineff = [];
+        for (let q = 0; q + 2 < r.vals.length; q += 3) xs.ineff.push({ a: r.vals[q], b: r.vals[q + 1], el: r.vals[q + 2], perm: false });
+        i = r.end - 1;
+      } else if (k === 'Permanent Ineff') {
+        // one T/F per area on the following line(s): T = stays ineffective above its elevation
+        const flags = []; let j = i + 1;
+        while (flags.length < xs.ineff.length && j < lines.length && !lines[j].includes('=') && lines[j].trim()) { flags.push(...lines[j].trim().split(/\s+/)); j++; }
+        flags.forEach((t, q) => { if (xs.ineff[q]) xs.ineff[q].perm = /^t/i.test(t); });
+        i = j - 1;
+      } else if (k.startsWith('Levee')) xs.levee = true;
       else if (k.startsWith('#Block Obstruct')) xs.block = parseInt(v, 10) || 0;
     }
     for (const r of G.reaches) {
@@ -351,15 +374,20 @@
     // n value at a station: mann rows apply from their station rightwards
     const nAt = (s) => { let v = x.mann[0][1]; for (const [ms, mv] of x.mann) { if (s >= ms - 1e-9) v = mv; else break; } return v; };
     const breaks = new Set([x.bankL, x.bankR]); x.mann.forEach(([s]) => breaks.add(s));
+    // ineffective flow areas hold water but carry no flow while the water surface is below their elevation
+    // (permanent ones at any stage): their water adds no area, perimeter, top width or conveyance, and their
+    // edges add no wetted perimeter. Their edges split the ground line like n-value breaks.
+    const dead = x.ineff.length ? x.ineff.filter(b => b.perm || ws < b.el) : [];
+    for (const b of dead) { breaks.add(b.a); breaks.add(b.b); }
+    const isDead = (s) => dead.some(b => s > b.a && s < b.b);
     const cuts = [...breaks].filter(b => b > S[0] && b < S[n - 1]).sort((a, b) => a - b);
     // walk the ground line, split at cuts, accumulate per subarea keyed by left station
     const sub = new Map(); // key → {zone, n, A, P, T, M}
+    let Tdead = 0; // top width over ineffective water
     const zoneOf = (s) => s < x.bankL - 1e-9 ? 0 : s > x.bankR + 1e-9 ? 2 : 1;
     const acc = (xa, za, xb, zb) => {
       const mid = (xa + xb) / 2;
-      let k = cuts.length ? cuts.filter(c => c <= mid).length : 0;
-      let g = sub.get(k);
-      if (!g) { g = { zone: zoneOf(mid), n: nAt(mid), A: 0, P: 0, T: 0, M: 0, Pn: 0 }; sub.set(k, g); }
+      const k = cuts.length ? cuts.filter(c => c <= mid).length : 0;
       const da = ws - za, db = ws - zb, w = xb - xa;
       if (da <= 0 && db <= 0) return;
       let A, P, T, M;
@@ -368,6 +396,9 @@
         const d = Math.max(da, db), f = d / (Math.abs(da) + Math.abs(db)), wi = w * f;
         A = wi * d / 2; P = Math.hypot(wi, d); T = wi; M = wi * d * d / 6;
       }
+      if (dead.length && isDead(mid)) { Tdead += T; return; }
+      let g = sub.get(k);
+      if (!g) { g = { zone: zoneOf(mid), n: nAt(mid), A: 0, P: 0, T: 0, M: 0, Pn: 0 }; sub.set(k, g); }
       g.A += A; g.P += P; g.T += T; g.M += M;
     };
     for (let i = 0; i + 1 < n; i++) {
@@ -394,7 +425,8 @@
     const A = Z3[0].A + ch.A + Z3[2].A, K = Z3[0].K + ch.K + Z3[2].K;
     let s3 = 0; for (const z of Z3) if (z.A > 0) s3 += z.K ** 3 / z.A ** 2;
     const alpha = A > 0 && K > 0 ? Math.max(1, A * A * s3 / K ** 3) : 1;
-    return { A, K, alpha, T: Z3[0].T + ch.T + Z3[2].T, P: Z3[0].P + ch.P + Z3[2].P, M: Z3[0].M + ch.M + Z3[2].M, z: Z3 };
+    const T = Z3[0].T + ch.T + Z3[2].T;
+    return { A, K, alpha, T, Ttot: T + Tdead, P: Z3[0].P + ch.P + Z3[2].P, M: Z3[0].M + ch.M + Z3[2].M, z: Z3 };
   }
   const minEl = (x) => { let m = Infinity; const S = x.sta; for (let i = 0; i < S.length; i++) if (S[i] >= x.bankL - 1e-9 && S[i] <= x.bankR + 1e-9) m = Math.min(m, x.elev[i]); return Number.isFinite(m) ? m : Math.min(...x.elev); };
   const lowEl = (x) => Math.min(...x.elev);
@@ -434,7 +466,7 @@
     const vch = z[1].A > 0 ? qz[1] / z[1].A : 0;
     const dh = z[1].T > 0 ? z[1].A / z[1].T : 0;
     const hv = p.A > 0 ? p.alpha * (Q / p.A) ** 2 / (2 * U.g) : 0;
-    return { Q, ws, eg: ws + hv, hv, alpha: p.alpha, A: p.A, T: p.T, K: p.K, sf: p.K > 0 ? (Q / p.K) ** 2 : 0,
+    return { Q, ws, eg: ws + hv, hv, alpha: p.alpha, A: p.A, T: p.T, Ttot: p.Ttot, K: p.K, sf: p.K > 0 ? (Q / p.K) ** 2 : 0,
       vch, vavg: p.A > 0 ? Q / p.A : 0, fr: dh > 0 ? vch / Math.sqrt(U.g * dh) : 0, q: qz, Az: z.map(s => s.A), M: Q * Q / (U.g * Math.max(p.A, 1e-9)) + p.M,
       minEl: minEl(x), notes: notes || [] };
   }
@@ -450,27 +482,70 @@
     return { L, sf, hf: L * sf, ho: C * Math.abs(dhv) };
   }
 
-  // solve for WS at `x` (flow Q) given the known section state `k`; dir +1 = stepping upstream, -1 = downstream
+  // solve for WS at `x` (flow Q) given the known section state `k`; dir +1 = stepping upstream, -1 = downstream.
+  // Trial procedure of the HEC-RAS Hydraulic Reference Manual (ch. 2, "Computation Procedure"), so the same root is
+  // found to the same tolerance: trial 1 projects the depth of the known section, trial 2 adds 70% of the error,
+  // later trials use the secant method with each change limited to 50% of the assumed depth. Without a balance
+  // after the allowed trials, the trial with the smallest error is kept when that error is within the maximum error
+  // tolerance, otherwise critical depth. A balanced WS on the wrong side of critical depth (Froude check) defaults to critical.
   function stepSection(x, Q, k, xk, dir, U) {
+    const xu = dir > 0 ? x : xk, lo = lowEl(x) + 1e-6;
+    const calc = (w) => {
+      const s = state(x, w, Q, U);
+      const h = dir > 0 ? headLoss(xu, s, k, U) : headLoss(xu, k, s, U);
+      return (dir > 0 ? k.eg + h.hf + h.ho : k.eg - h.hf - h.ho) - s.hv;
+    };
+    const clamp = (w, from) => {
+      const d = from - lo, lim = 0.5 * Math.max(d, 1e-3);
+      if (from != null && Math.abs(w - from) > lim) w = from + Math.sign(w - from) * lim;
+      return Number.isFinite(w) && w > lo ? w : lo + 0.5 * Math.max(d, 1e-3);
+    };
+    let w0 = clamp(minEl(x) + (k.ws - k.minEl)), e0 = calc(w0) - w0;
+    let best = { w: w0, e: Math.abs(e0) }, ws = Math.abs(e0) < U.tol ? w0 : null, trials = 1;
+    if (ws == null) {
+      let w1 = clamp(w0 + 0.7 * e0, w0);
+      for (trials = 2; trials <= U.trials; trials++) {
+        const e1 = calc(w1) - w1;
+        if (Math.abs(e1) < best.e) best = { w: w1, e: Math.abs(e1) };
+        if (Math.abs(e1) < U.tol) { ws = w1; break; }
+        const de = e1 - e0;
+        const w2 = clamp(Math.abs(de) > 1e-12 ? w1 - e1 * (w1 - w0) / de : w1 + 0.7 * e1, w1);
+        w0 = w1; e0 = e1; w1 = w2;
+      }
+    }
+    const notes = [];
     const crit = critWS(x, Q, U);
-    const xu = dir > 0 ? x : xk;
+    if (ws == null && best.e <= U.maxErr) { ws = best.w; notes.push({ code: 'noBal', err: best.e }); }
+    // Froude check on the whole section: subcritical answers above 0.94, supercritical below 1.06, are compared with critical depth
+    const wrongSide = (w) => {
+      const p = sectionProps(x, w, U), fr = p.A > 0 && p.T > 0 ? (Q / p.A) / Math.sqrt(U.g * p.A / p.T) : 0;
+      return dir > 0 ? fr > 0.94 && w < crit : fr < 1.06 && w > crit;
+    };
+    if (ws != null && !wrongSide(ws)) return { ws, crit, defaulted: false, notes, trials };
+    // the trials found no answer or the root on the other side of critical depth: look for the root on this side
+    // (between critical depth and the ground for supercritical flow, above critical depth for subcritical flow);
+    // there is none when even critical depth carries too little energy, and the section defaults to critical
+    const r = bracketRoot(x, Q, k, xu, dir, U, crit);
+    if (r != null) return { ws: r, crit, defaulted: false, notes: [] };
+    return { ws: crit, crit, defaulted: true, notes: ws == null ? [{ code: 'noBalCrit', err: best.e }] : notes };
+  }
+  // energy balance root on the regime's side of critical depth, by bracketing (null when there is none)
+  function bracketRoot(x, Q, k, xu, dir, U, crit) {
     const f = (w) => {
       const s = state(x, w, Q, U);
       const h = dir > 0 ? headLoss(xu, s, k, U) : headLoss(xu, k, s, U);
       return dir > 0 ? s.eg - (k.eg + h.hf + h.ho) : (s.eg + h.hf + h.ho) - k.eg;
     };
-    const tol = U.tol;
-    const fc = f(crit);
+    const tol = Math.min(U.tol, 1e-3), fc = f(crit);
     if (dir > 0) {
-      if (fc >= 0) return { ws: crit, crit, defaulted: true };
+      if (fc >= 0) return null;
       let a = crit, fa = fc, step = Math.max(0.1, k.ws - k.minEl) * 0.5, b = Math.max(crit + tol, k.ws + (minEl(x) - k.minEl)), fb = f(b);
       for (let g = 0; g < 40 && fb < 0; g++) { a = b; fa = fb; b += step; step *= 1.6; fb = f(b); }
-      return { ws: solve(f, a, fa, b, fb, tol), crit, defaulted: false };
+      return fb >= 0 ? solve(f, a, fa, b, fb, tol) : null;
     }
-    if (fc > 0) return { ws: crit, crit, defaulted: true };
-    let a = lowEl(x) + 1e-4, fa = f(a);
-    if (fa <= 0) return { ws: crit, crit, defaulted: true };
-    return { ws: solve(f, a, fa, crit, fc, tol), crit, defaulted: false };
+    if (fc > 0) return null;
+    const a = lowEl(x) + 1e-4, fa = f(a);
+    return fa > 0 ? solve(f, a, fa, crit, fc, tol) : null;
   }
   // Illinois regula falsi on a sign-changing bracket
   function solve(f, a, fa, b, fb, tol) {
@@ -499,7 +574,13 @@
 
   // ---------- compute a whole plan ----------
   function compute(G, F, opt) {
-    const U = opt.units === 'SI' ? { g: 9.81, kn: 1, tol: 0.0003, sys: 'SI' } : { g: 32.174, kn: 1.486, tol: 0.001, sys: 'EN' };
+    // Num of Std Step Trials and Max Error Tol come from the HEC-RAS plan (HEC-RAS defaults otherwise). The balance
+    // itself is solved tighter than the plan's Std Step Tol: compared with HEC-RAS 7.0.2 runs of the sample projects,
+    // 0.0003 m agrees to about 1 mm, the nominal 0.003 m only to about 1 cm, so HEC-RAS converges tighter than it states.
+    // opt.stepTol overrides it.
+    const si = opt.units === 'SI';
+    const U = { g: si ? 9.81 : 32.174, kn: si ? 1 : 1.486, sys: si ? 'SI' : 'EN',
+      tol: opt.stepTol > 0 ? opt.stepTol : si ? 0.0003 : 0.001, trials: opt.maxTrials > 0 ? opt.maxTrials : 20, maxErr: opt.maxErr > 0 ? opt.maxErr : si ? 0.1 : 0.3 };
     const regime = opt.regime || 'sub';
     const scale = opt.flowScale ?? 1;
     const warnings = [];
@@ -519,7 +600,7 @@
     }
     const skipped = G.skipped.length;
     if (skipped) warnings.push({ code: 'skipped', n: skipped, kinds: [...new Set(G.skipped.map(s => s.type))].join(', ') });
-    if (reaches.some(r => r.xs.some(x => x.ineff || x.block || x.levee))) warnings.push({ code: 'ineff' });
+    if (reaches.some(r => r.xs.some(x => x.block || x.levee))) warnings.push({ code: 'ineff' });
 
     const out = { units: U.sys, regime, profiles: F.profiles.slice(), reaches: reaches.map(r => ({ river: r.river, reach: r.reach, key: key(r.river, r.reach), res: [] })), warnings };
     const outBy = new Map(out.reaches.map(o => [o.key, o]));
@@ -565,13 +646,20 @@
         const dn = dnOf.get(k);
         let start;
         if (dn && dn.list.length) {
-          // junction: same water surface as the upstream end of the downstream reach(es)
-          const wss = dn.list.map(d => runSub(d)[0].ws);
-          let ws = Math.max(...wss);
-          const crit = critWS(last, Qs[N - 1], U);
           const notes = [{ code: 'junction', j: dn.j.name }];
-          if (ws < crit) { ws = crit; notes.push({ code: 'crit' }); }
-          start = state(last, ws, Qs[N - 1], U, notes); start.crit = crit;
+          if (dn.list.length === 1) {
+            // junction, energy method (HEC-RAS default): energy balance from the upstream section of the downstream reach
+            // over the junction length of this reach, with this section's contraction / expansion coefficients
+            const d = dn.list[0], i = dn.j.up.indexOf(k), L = (dn.j.len && dn.j.len[i]) || 0;
+            const s = stepSection(Object.assign({}, last, { lenL: L, lenC: L, lenR: L }), Qs[N - 1], runSub(d)[0], byKey.get(d).xs[0], +1, U);
+            start = state(last, s.ws, Qs[N - 1], U, notes.concat(s.notes, s.defaulted ? [{ code: 'crit' }] : [])); start.crit = s.crit;
+          } else {
+            // flow split: same water surface as the highest downstream reach
+            let ws = Math.max(...dn.list.map(d => runSub(d)[0].ws));
+            const crit = critWS(last, Qs[N - 1], U);
+            if (ws < crit) { ws = crit; notes.push({ code: 'crit' }); }
+            start = state(last, ws, Qs[N - 1], U, notes); start.crit = crit;
+          }
         } else {
           const b = bnd(k, 'dn');
           const w = boundWS(last, Qs[N - 1], b, 'dn');
@@ -585,7 +673,7 @@
         res[N - 1] = start;
         for (let i = N - 2; i >= 0; i--) {
           const s = stepSection(r.xs[i], Qs[i], res[i + 1], r.xs[i + 1], +1, U);
-          const st = state(r.xs[i], s.ws, Qs[i], U, s.defaulted ? [{ code: 'crit' }] : []);
+          const st = state(r.xs[i], s.ws, Qs[i], U, s.notes.concat(s.defaulted ? [{ code: 'crit' }] : []));
           st.crit = s.crit; res[i] = st;
         }
         sub.set(k, res);
@@ -623,7 +711,7 @@
           res[0] = state(first, ws, Qs[0], U, notes); res[0].crit = crit; res[0].defaulted = notes.some(n => n.code === 'crit');
           for (let i = 1; i < N; i++) {
             const s = stepSection(r.xs[i], Qs[i], res[i - 1], r.xs[i - 1], -1, U);
-            const st = state(r.xs[i], s.ws, Qs[i], U, s.defaulted ? [{ code: 'crit' }] : []);
+            const st = state(r.xs[i], s.ws, Qs[i], U, s.notes.concat(s.defaulted ? [{ code: 'crit' }] : []));
             st.crit = s.crit; st.defaulted = s.defaulted; res[i] = st;
           }
           sup.set(k, res);

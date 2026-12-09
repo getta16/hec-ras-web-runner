@@ -1,0 +1,9 @@
+{
+  "name": "hec-ras-web-runner",
+  "private": true,
+  "scripts": {
+    "test": "node tools/test.js",
+    "verify": "node tools/verify.js",
+    "serve": "node tools/serve.js"
+  }
+}

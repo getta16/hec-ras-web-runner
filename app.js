@@ -13,7 +13,7 @@
     th: {
       darkMode: 'โหมดมืด',
       lede: 'อ่านไฟล์โปรเจกต์ HEC-RAS แบบข้อความ (.prj, geometry .g01, steady flow .f01 หรือ unsteady flow .u01, plan .p01) แล้วคำนวณระดับน้ำการไหลคงที่ 1 มิติ (steady flow) ด้วยวิธี standard step ในเบราว์เซอร์ ไฟล์ทั้งหมดอ่านในเครื่องของคุณ ไม่มีการส่งขึ้นเซิร์ฟเวอร์ เลือกโปรเจกต์ตัวอย่างจากเมนูด้านล่าง หรืออัปโหลดโปรเจกต์ของคุณเองทั้งโฟลเดอร์ หรือลากไฟล์มาวางในหน้านี้',
-      notice: '<b>ผลเป็นค่าประมาณ ไม่ใช่ HEC-RAS ตัวจริง</b> ตัวคำนวณเขียนขึ้นใหม่ด้วย JavaScript ตามสมการใน HEC-RAS Hydraulic Reference Manual (energy equation, Manning, ค่าสัมประสิทธิ์ขยาย/หดตัว, critical depth) ตรวจกับคำตอบเชิงวิเคราะห์ของ normal depth และ critical depth แล้ว ยังไม่รองรับสะพาน ท่อลอด ฝาย ineffective flow area และ levee (ส่วนเหล่านี้จะถูกข้ามและแจ้งเตือน) ควรตรวจผลกับ HEC-RAS ก่อนใช้งานจริง',
+      notice: '<b>ผลเป็นค่าประมาณ ไม่ใช่ HEC-RAS ตัวจริง</b> ตัวคำนวณเขียนขึ้นใหม่ด้วย JavaScript ตามสมการใน HEC-RAS Hydraulic Reference Manual (energy equation, Manning, ค่าสัมประสิทธิ์ขยาย/หดตัว, critical depth) ตรวจกับคำตอบเชิงวิเคราะห์ของ normal depth และ critical depth แล้ว รองรับ ineffective flow area แล้ว ยังไม่รองรับสะพาน ท่อลอด ฝาย levee และ blocked obstruction (ส่วนเหล่านี้จะถูกข้ามและแจ้งเตือน) ควรตรวจผลกับ HEC-RAS ก่อนใช้งานจริง (ดู tools/verify.js)',
       upFiles: '⭱ อัปโหลดไฟล์', upFilesTip: 'เลือกไฟล์ .prj .g01 .f01 .p01',
       upFolder: '⭱ อัปโหลดโฟลเดอร์', upFolderTip: 'เลือกโฟลเดอร์โปรเจกต์ HEC-RAS ทั้งโฟลเดอร์',
       run: '▶ คำนวณ', reset: 'คืนค่าตามไฟล์',
@@ -36,6 +36,7 @@
       prevXs: 'ก่อนหน้า', nextXs: 'ถัดไป', prevXsT: 'หน้าตัดก่อนหน้า (เหนือน้ำ) · ปุ่ม ←', nextXsT: 'หน้าตัดถัดไป (ท้ายน้ำ) · ปุ่ม →', pickXs: 'เลือกหน้าตัด', xsPos: (i, n) => `${i} / ${n}`,
       legXs: 'หน้าตัด', legSuper: 'Fr > 1', legCrit: 'ใช้ critical depth',
       xsKind: (r, rc) => `${r} · ${rc}`, xsName: (rs) => `River Sta ${rs}`,
+      ineff: 'Ineffective flow area', ineffPerm: 'permanent', ineffOff: 'น้ำสูงกว่า จึงคิดเป็นพื้นที่ไหล',
       ground: 'ผิวดิน', ws: 'ระดับน้ำ', eg: 'Energy grade', crit: 'Critical WS', bank: 'ตลิ่ง (bank sta)', otherWs: 'ระดับน้ำ profile อื่น',
       pfTitle: 'รูปตัดตามยาว (Profile)', pfHint: 'แกนนอน = ระยะตามลำน้ำจากท้าย reach · น้ำไหลจากขวาไปซ้าย · คลิกเพื่อเลือกหน้าตัด',
       bed: 'ท้องน้ำ (Min Ch El)', lob: 'ตลิ่งซ้าย', rob: 'ตลิ่งขวา', jump: 'Hydraulic jump',
@@ -64,16 +65,16 @@
       kFr: 'Froude number', kFrS: (a, b) => `ต่ำสุด ${a} · สูงสุด ${b}`,
       kWarn: 'คำเตือน', kWarnS: (c, j) => `ใช้ critical depth ${c} หน้าตัด${j ? ` · hydraulic jump ${j} จุด` : ''}`, kWarnNone: 'ไม่มีหน้าตัดที่ต้องใช้ critical depth',
       kOver: 'น้ำล้นตลิ่ง', kOverS: (n, all) => `${n} จาก ${all} หน้าตัด ระดับน้ำสูงกว่าตลิ่ง`,
-      notes: { crit: 'ใช้ critical depth', jump: 'hydraulic jump', superCtl: 'supercritical', junction: (j) => `junction ${j}`, noBC: 'ไม่มี BC ท้ายน้ำ ใช้ critical', bc: (h) => `BC: ${h}` },
+      notes: { crit: 'ใช้ critical depth', jump: 'hydraulic jump', superCtl: 'supercritical', junction: (j) => `junction ${j}`, noBC: 'ไม่มี BC ท้ายน้ำ ใช้ critical', bc: (h) => `BC: ${h}`, noBal: 'energy ไม่สมดุลภายในจำนวนรอบ ใช้ค่าที่คลาดน้อยที่สุด', noBalCrit: 'energy ไม่สมดุล ใช้ critical depth' },
       warnSkipped: (n, k) => `ข้ามโครงสร้าง ${n} รายการ (${k}) ซึ่งยังไม่รองรับ ผลบริเวณโครงสร้างจะต่างจาก HEC-RAS`,
-      warnIneff: 'บางหน้าตัดมี ineffective flow area, levee หรือ blocked obstruction ซึ่งยังไม่รองรับ (คำนวณเหมือนไม่มี)',
+      warnIneff: 'บางหน้าตัดมี levee หรือ blocked obstruction ซึ่งยังไม่รองรับ (คำนวณเหมือนไม่มี)',
       detail: 'ผลที่หน้าตัด', dQ: 'Q (LOB / Ch / ROB)', dA: 'Flow area (LOB / Ch / ROB)', dAlpha: 'Alpha', dHv: 'Vel head', dSf: 'E.G. slope', dTw: 'Top width', dVavg: 'Vel total', dK: 'Conveyance',
       projTip: 'เลือกโปรเจกต์ตัวอย่าง', uploaded: (n) => `${n} (อัปโหลด)`, resetDone: 'คืนค่าตามไฟล์แล้ว', loadFail: (e) => `อ่านไฟล์ไม่ได้: ${e}`,
     },
     en: {
       darkMode: 'Dark mode',
       lede: 'Reads HEC-RAS text project files (.prj, geometry .g01, steady flow .f01 or unsteady flow .u01, plan .p01) and computes 1D steady water surface profiles with the standard step method, in the browser. Files are read on your computer and never uploaded. Pick a sample project from the menu below, or upload your own project folder or drag its files onto this page.',
-      notice: '<b>Results are approximate, not HEC-RAS itself.</b> The engine is a JavaScript re-implementation of the equations in the HEC-RAS Hydraulic Reference Manual (energy equation, Manning, expansion/contraction losses, critical depth), checked against analytic normal and critical depths. Bridges, culverts, weirs, ineffective flow areas and levees are not supported yet (they are skipped with a warning). Check results against HEC-RAS before relying on them.',
+      notice: '<b>Results are approximate, not HEC-RAS itself.</b> The engine is a JavaScript re-implementation of the equations in the HEC-RAS Hydraulic Reference Manual (energy equation, Manning, expansion/contraction losses, critical depth), checked against analytic normal and critical depths. Ineffective flow areas are supported; bridges, culverts, weirs, levees and blocked obstructions are not yet (they are skipped with a warning). Check results against HEC-RAS before relying on them (see tools/verify.js).',
       upFiles: '⭱ Upload files', upFilesTip: 'Choose .prj .g01 .f01 .p01 files',
       upFolder: '⭱ Upload folder', upFolderTip: 'Choose a whole HEC-RAS project folder',
       run: '▶ Compute', reset: 'Reset to files',
@@ -96,6 +97,7 @@
       prevXs: 'Previous', nextXs: 'Next', prevXsT: 'Previous cross section (upstream) · ← key', nextXsT: 'Next cross section (downstream) · → key', pickXs: 'Choose cross section', xsPos: (i, n) => `${i} / ${n}`,
       legXs: 'Cross section', legSuper: 'Fr > 1', legCrit: 'Critical depth used',
       xsKind: (r, rc) => `${r} · ${rc}`, xsName: (rs) => `River Sta ${rs}`,
+      ineff: 'Ineffective flow area', ineffPerm: 'permanent', ineffOff: 'water above it, so it carries flow',
       ground: 'Ground', ws: 'Water surface', eg: 'Energy grade', crit: 'Critical WS', bank: 'Bank station', otherWs: 'Other profiles',
       pfTitle: 'Water surface profile', pfHint: 'x = main channel distance from the reach end · flow runs right to left · click to pick a section',
       bed: 'Bed (Min Ch El)', lob: 'Left bank', rob: 'Right bank', jump: 'Hydraulic jump',
@@ -124,9 +126,9 @@
       kFr: 'Froude number', kFrS: (a, b) => `min ${a} · max ${b}`,
       kWarn: 'Warnings', kWarnS: (c, j) => `critical depth at ${c} section${c === 1 ? '' : 's'}${j ? ` · ${j} hydraulic jump${j > 1 ? 's' : ''}` : ''}`, kWarnNone: 'No section defaulted to critical depth',
       kOver: 'Overbank flow', kOverS: (n, all) => `${n} of ${all} sections above a bank`,
-      notes: { crit: 'critical depth', jump: 'hydraulic jump', superCtl: 'supercritical', junction: (j) => `junction ${j}`, noBC: 'no downstream BC, critical used', bc: (h) => `BC: ${h}` },
+      notes: { crit: 'critical depth', jump: 'hydraulic jump', superCtl: 'supercritical', junction: (j) => `junction ${j}`, noBC: 'no downstream BC, critical used', bc: (h) => `BC: ${h}`, noBal: 'no energy balance within the trials, minimum-error WS used', noBalCrit: 'no energy balance, critical depth used' },
       warnSkipped: (n, k) => `${n} structure${n > 1 ? 's' : ''} skipped (${k}), not supported yet; results near them will differ from HEC-RAS`,
-      warnIneff: 'Some sections have ineffective flow areas, levees or blocked obstructions, which are not supported yet (computed as if absent)',
+      warnIneff: 'Some sections have levees or blocked obstructions, which are not supported yet (computed as if absent)',
       detail: 'Section output', dQ: 'Q (LOB / Ch / ROB)', dA: 'Flow area (LOB / Ch / ROB)', dAlpha: 'Alpha', dHv: 'Vel head', dSf: 'E.G. slope', dTw: 'Top width', dVavg: 'Vel total', dK: 'Conveyance',
       projTip: 'Choose a sample project', uploaded: (n) => `${n} (uploaded)`, resetDone: 'Reset to files', loadFail: (e) => `Could not read files: ${e}`,
     },
@@ -251,7 +253,8 @@
     status = 'running'; renderStatus();
     const t0 = performance.now();
     try {
-      OUT = R.compute(S.G, S.F, { units: P.prj.units, regime: S.regime, flowScale: S.scale });
+      const pl = P.plans.find(p => p.ext === S.plan) || {};
+      OUT = R.compute(S.G, S.F, { units: P.prj.units, regime: S.regime, flowScale: S.scale, maxTrials: pl.maxTrials, maxErr: pl.maxErr });
       runInfo = { ms: Math.max(1, Math.round(performance.now() - t0)), n: OUT.reaches.reduce((a, r) => a + r.res.length, 0) };
       status = 'ok'; runError = null;
     } catch (e) { console.error(e); OUT = null; status = 'fail'; runError = e.message; }
@@ -729,6 +732,16 @@
       h += `<line class="ws" x1="${X(sx0)}" x2="${X(sx1)}" y1="${Y(st.ws)}" y2="${Y(st.ws)}"/>`;
     }
     h += `<path class="ground" d="M${X(sx0)},${Y(z0)}L${gpath}L${X(sx1)},${Y(z0)}Z"/>`;
+    // ineffective flow areas: hatched from the ground up to their elevation; faded once the water surface is above them (no longer ineffective)
+    if (x.ineff.length) {
+      h += `<defs><clipPath id="xs-air"><path d="M${X(sx0)},${m.t}L${gpath}L${X(sx1)},${m.t}Z"/></clipPath><pattern id="ineff-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="ineff-line"/></pattern></defs><g clip-path="url(#xs-air)">`;
+      for (const b of x.ineff) {
+        const a = Math.max(sx0, b.a), e = Math.min(sx1, b.b); if (!(e > a)) continue;
+        const on = !st || b.perm || st.ws < b.el, top = Math.max(z0, Math.min(z1, b.el));
+        h += `<g class="ineff${on ? '' : ' off'}"><rect x="${X(a)}" y="${Y(top)}" width="${X(e) - X(a)}" height="${Math.max(0, Y(z0) - Y(top))}"/><line x1="${X(a)}" x2="${X(e)}" y1="${Y(top)}" y2="${Y(top)}"/><title>${esc(t('ineff'))} ${b.a}–${b.b} · el ${b.el}${b.perm ? ' · ' + esc(t('ineffPerm')) : ''}${on ? '' : ' · ' + esc(t('ineffOff'))}</title></g>`;
+      }
+      h += '</g>';
+    }
     // Manning regions
     x.mann.forEach(([s, n], i) => {
       const e = i + 1 < x.mann.length ? x.mann[i + 1][0] : sx1;
@@ -744,6 +757,7 @@
     if (st) lg += `<span><span class="lkey" style="border-color:var(--s-ws)"></span>${esc(t('ws'))} ${esc(OUT.profiles[p])}</span><span><span class="lkey dash" style="border-color:var(--s-eg)"></span>${esc(t('eg'))}</span><span><span class="lkey dash" style="border-color:var(--s-crit)"></span>${esc(t('crit'))}</span>`;
     if (res && res.p.length > 1) lg += `<span><span class="lkey dash" style="border-color:var(--muted)"></span>${esc(t('otherWs'))}</span>`;
     lg += `<span><span class="swatch" style="background:var(--bank);border-radius:50%"></span>${esc(t('bank'))}</span>`;
+    if (x.ineff.length) lg += `<span><span class="swatch ineff-key"></span>${esc(t('ineff'))}</span>`;
     $('xs-legend').innerHTML = lg;
     // detail grid
     if (st) {

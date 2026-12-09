@@ -281,6 +281,11 @@ pre.file .b { color: var(--ink); font-weight: 600; }
 
 .xs-svg .ground { fill: var(--ground-fill); stroke: var(--ground); stroke-width: 1.6; }
 .xs-svg .water { fill: var(--water); stroke: none; }
+.xs-svg .ineff rect { fill: url(#ineff-hatch); }
+.xs-svg .ineff line, .xs-svg .ineff-line { stroke: var(--ink-2); stroke-width: 1.2; }
+.xs-svg .ineff.off { opacity: .35; }
+.xs-svg .ineff.off line { stroke-dasharray: 4 3; }
+.swatch.ineff-key { background: repeating-linear-gradient(45deg, var(--ink-2) 0 1.2px, transparent 1.2px 5px); border: 1px solid var(--ink-2); }
 .xs-svg .ws { stroke: var(--s-ws); stroke-width: 2; }
 .xs-svg .ws.other { stroke-width: 1; opacity: .45; stroke-dasharray: 4 3; }
 .xs-svg .eg { stroke: var(--s-eg); stroke-width: 1.4; stroke-dasharray: 6 4; }

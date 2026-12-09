@@ -1,0 +1,26 @@
+Flow Title=Steady from u01 (web runner)
+Program Version=6.00
+Number of Profiles= 3 
+Profile Names=Peak 02AUG2025,Mean,Min 01JAN2025
+River Rch & RM=Kraseaw         ,R1              ,70000
+  22.569  7.6703   0.694
+Boundary for River Rch & Prof#=Kraseaw         ,R1              , 1 
+Up Type= 0 
+Dn Type= 3 
+Dn Slope=0.0008
+Boundary for River Rch & Prof#=Kraseaw         ,R1              , 2 
+Up Type= 0 
+Dn Type= 3 
+Dn Slope=0.0008
+Boundary for River Rch & Prof#=Kraseaw         ,R1              , 3 
+Up Type= 0 
+Dn Type= 3 
+Dn Slope=0.0008
+DSS Import StartDate=
+DSS Import StartTime=
+DSS Import EndDate=
+DSS Import EndTime=
+DSS Import GetInterval= 0 
+DSS Import Interval=
+DSS Import GetPeak= 0 
+DSS Import FillOption= 0 
