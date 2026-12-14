@@ -133,6 +133,7 @@
         const n = parseInt(v, 10) || 0;
         const r = readVals(i, n * 2, 8);
         for (let q = 0; q + 1 < r.vals.length; q += 2) { xs.sta.push(r.vals[q]); xs.elev.push(r.vals[q + 1]); }
+        xs.ref.staEnd = r.end;
         i = r.end - 1;
       } else if (k === '#Mann') {
         const f = v.split(',');
@@ -180,24 +181,34 @@
   const snapXS = (x) => JSON.stringify([x.lenL, x.lenC, x.lenR, x.mann, x.bankL, x.bankR, x.exp, x.cnt, x.sta, x.elev]);
   const xsEdited = (x) => snapXS(x) !== x.orig;
 
-  // write the geometry back, replacing only the records this page can edit
+  // write the geometry back, replacing only the records this page can edit; an edited value whose record is not in
+  // the file (#Mann, Bank Sta, Exp/Cntr left at their defaults) gets a new record after #Sta/Elev
   function writeGeom(G) {
     const out = G.lines.slice();
     const repl = []; // [start, end, newLines]
     const fmt = (v) => String(+(+v).toFixed(6));
     for (const r of G.reaches) for (const x of r.xs) {
       if (!xsEdited(x)) continue;
+      const o = JSON.parse(x.orig), add = [];
       const tl = out[x.ref.type]; const f = splitKV(tl)[1].split(',');
       f[2] = fmt(x.lenL); f[3] = fmt(x.lenC); f[4] = fmt(x.lenR);
       repl.push([x.ref.type, x.ref.type + 1, [splitKV(tl)[0] + '=' + f.join(',')]]);
       if (x.ref.mann) {
         const vals = []; x.mann.forEach(([s, n]) => vals.push(s, n, 0));
         repl.push([x.ref.mann[0], x.ref.mann[1], [`#Mann= ${x.mann.length} , ${x.mannFlag || 0} , 0 `, ...fixedLines(vals, 9)]]);
+      } else if (JSON.stringify(x.mann) !== JSON.stringify(o[3])) {
+        const vals = []; x.mann.forEach(([s, n]) => vals.push(s, n, 0));
+        add.push(`#Mann= ${x.mann.length} , 0 , 0 `, ...fixedLines(vals, 9));
       }
-      if (x.ref.bank != null) repl.push([x.ref.bank, x.ref.bank + 1, [`Bank Sta=${fmt(x.bankL)},${fmt(x.bankR)}`]]);
-      if (x.ref.exp != null) repl.push([x.ref.exp, x.ref.exp + 1, [`Exp/Cntr=${fmt(x.exp)},${fmt(x.cnt)}`]]);
+      const bank = `Bank Sta=${fmt(x.bankL)},${fmt(x.bankR)}`, exp = `Exp/Cntr=${fmt(x.exp)},${fmt(x.cnt)}`;
+      if (x.ref.bank != null) repl.push([x.ref.bank, x.ref.bank + 1, [bank]]);
+      else if (x.bankL !== o[4] || x.bankR !== o[5]) add.push(bank);
+      if (x.ref.exp != null) repl.push([x.ref.exp, x.ref.exp + 1, [exp]]);
+      else if (x.exp !== o[6] || x.cnt !== o[7]) add.push(exp);
+      if (add.length) { const at = x.ref.staEnd != null ? x.ref.staEnd : x.ref.type + 1; repl.push([at, at, add]); }
     }
-    repl.sort((a, b) => b[0] - a[0]);
+    // from the end of the file; at the same line a replacement goes first, so an insertion there lands above it
+    repl.sort((a, b) => b[0] - a[0] || (b[1] - b[0]) - (a[1] - a[0]));
     for (const [s, e, nl] of repl) out.splice(s, e - s, ...nl);
     return out.join('\r\n');
   }
@@ -276,8 +287,8 @@
     return `${String(d.getUTCDate()).padStart(2, '0')}${MON[d.getUTCMonth()]}${d.getUTCFullYear()}` + (hm ? ` ${String(hm).padStart(4, '0')}` : '');
   }
   function intervalMs(s) {
-    const m = /^(\d+)\s*(MIN|HOUR|DAY|WEEK|MON|YEAR)/i.exec((s || '').trim()); if (!m) return 86400000;
-    return +m[1] * { MIN: 60e3, HOUR: 3600e3, DAY: 86400e3, WEEK: 7 * 86400e3, MON: 30 * 86400e3, YEAR: 365 * 86400e3 }[m[2].toUpperCase()];
+    const m = /^(\d+)\s*(SEC|MIN|HOUR|DAY|WEEK|MON|YEAR)/i.exec((s || '').trim()); if (!m) return 86400000;
+    return +m[1] * { SEC: 1e3, MIN: 60e3, HOUR: 3600e3, DAY: 86400e3, WEEK: 7 * 86400e3, MON: 30 * 86400e3, YEAR: 365 * 86400e3 }[m[2].toUpperCase()];
   }
   function readUnsteady(text, startDate) {
     const lines = text.split(/\r?\n/);
@@ -601,6 +612,8 @@
     const skipped = G.skipped.length;
     if (skipped) warnings.push({ code: 'skipped', n: skipped, kinds: [...new Set(G.skipped.map(s => s.type))].join(', ') });
     if (reaches.some(r => r.xs.some(x => x.block || x.levee))) warnings.push({ code: 'ineff' });
+    const mom = G.junctions.filter(j => j.method === 'momentum').map(j => j.name);
+    if (mom.length) warnings.push({ code: 'juncMomentum', names: mom.join(', ') });
 
     const out = { units: U.sys, regime, profiles: F.profiles.slice(), reaches: reaches.map(r => ({ river: r.river, reach: r.reach, key: key(r.river, r.reach), res: [] })), warnings };
     const outBy = new Map(out.reaches.map(o => [o.key, o]));

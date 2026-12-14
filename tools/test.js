@@ -169,5 +169,24 @@ const flowOf = (Q, dn) => R.readFlow([`Flow Title=t`, 'Number of Profiles= 1 ', 
   check('profile table separated by comma and space', Array.isArray(rows) && rows.length === 1 && rows[0].ws === 12.5 && rows[0].reach === 'Main', JSON.stringify(rows));
 }
 
+// ---------- 7. writing edits back to the files ----------
+{
+  // edits whose record is missing from the .g## (Bank Sta, Exp/Cntr at their defaults) are written as new records
+  const g = fs.readFileSync(path.join(__dirname, '..', 'data', 'khlong_tha', 'KhlongTha.g01'), 'latin1');
+  const lines = g.split(/\r?\n/), drop = [lines.findIndex(l => l.startsWith('Bank Sta=')), lines.findIndex(l => l.startsWith('Exp/Cntr='))];
+  const G = R.readGeom(lines.filter((l, i) => !drop.includes(i)).join('\r\n'));
+  const x = G.reaches[0].xs.find(x => x.ref.bank == null && x.ref.exp == null);
+  x.bankL = x.sta[1]; x.exp = 0.5; x.cnt = 0.3;
+  const back = R.readGeom(R.writeGeom(G)), y = back.reaches[0].xs.find(y => y.rs === x.rs);
+  check('edited Bank Sta and Exp/Cntr without a record are written', y.bankL === x.sta[1] && y.exp === 0.5 && y.cnt === 0.3 && y.sta.length === x.sta.length && y.mann.length === x.mann.length,
+    `RS ${x.rs}: bank ${y.bankL}, exp/cntr ${y.exp}/${y.cnt}`);
+  const others = back.reaches[0].xs.filter(z => z.rs !== x.rs), same = others.every(z => !R.xsEdited(z) && G.reaches[0].xs.find(w => w.rs === z.rs).orig === z.orig);
+  check('other sections unchanged after writing', same);
+  // hydrograph interval in seconds
+  const u = fs.readFileSync(path.join(__dirname, '..', 'data', 'kraseaw', 'Kraseaw.u01'), 'latin1').replace(/^Interval=1DAY/m, 'Interval=30SEC');
+  const F = R.readUnsteady(u, '01JAN2025,,26DEC2025,');
+  check('unsteady interval in seconds', F.hydro.interval === 30e3, `${F.hydro.interval} ms`);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

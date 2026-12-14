@@ -68,6 +68,7 @@
       notes: { crit: 'ใช้ critical depth', jump: 'hydraulic jump', superCtl: 'supercritical', junction: (j) => `junction ${j}`, noBC: 'ไม่มี BC ท้ายน้ำ ใช้ critical', bc: (h) => `BC: ${h}`, noBal: 'energy ไม่สมดุลภายในจำนวนรอบ ใช้ค่าที่คลาดน้อยที่สุด', noBalCrit: 'energy ไม่สมดุล ใช้ critical depth' },
       warnSkipped: (n, k) => `ข้ามโครงสร้าง ${n} รายการ (${k}) ซึ่งยังไม่รองรับ ผลบริเวณโครงสร้างจะต่างจาก HEC-RAS`,
       warnIneff: 'บางหน้าตัดมี levee หรือ blocked obstruction ซึ่งยังไม่รองรับ (คำนวณเหมือนไม่มี)',
+      warnJunc: (n) => `Junction ${n} ตั้งให้ใช้วิธี momentum ซึ่งยังไม่รองรับ จึงคำนวณด้วยวิธี energy แทน`,
       detail: 'ผลที่หน้าตัด', dQ: 'Q (LOB / Ch / ROB)', dA: 'Flow area (LOB / Ch / ROB)', dAlpha: 'Alpha', dHv: 'Vel head', dSf: 'E.G. slope', dTw: 'Top width', dVavg: 'Vel total', dK: 'Conveyance',
       projTip: 'เลือกโปรเจกต์ตัวอย่าง', uploaded: (n) => `${n} (อัปโหลด)`, resetDone: 'คืนค่าตามไฟล์แล้ว', loadFail: (e) => `อ่านไฟล์ไม่ได้: ${e}`,
     },
@@ -129,6 +130,7 @@
       notes: { crit: 'critical depth', jump: 'hydraulic jump', superCtl: 'supercritical', junction: (j) => `junction ${j}`, noBC: 'no downstream BC, critical used', bc: (h) => `BC: ${h}`, noBal: 'no energy balance within the trials, minimum-error WS used', noBalCrit: 'no energy balance, critical depth used' },
       warnSkipped: (n, k) => `${n} structure${n > 1 ? 's' : ''} skipped (${k}), not supported yet; results near them will differ from HEC-RAS`,
       warnIneff: 'Some sections have levees or blocked obstructions, which are not supported yet (computed as if absent)',
+      warnJunc: (n) => `Junction ${n} is set to the momentum method, which is not supported yet; it is computed with the energy method`,
       detail: 'Section output', dQ: 'Q (LOB / Ch / ROB)', dA: 'Flow area (LOB / Ch / ROB)', dAlpha: 'Alpha', dHv: 'Vel head', dSf: 'E.G. slope', dTw: 'Top width', dVavg: 'Vel total', dK: 'Conveyance',
       projTip: 'Choose a sample project', uploaded: (n) => `${n} (uploaded)`, resetDone: 'Reset to files', loadFail: (e) => `Could not read files: ${e}`,
     },
@@ -301,13 +303,13 @@
     renderDate(); renderFlows(); renderBCs();
   }
   // date picker for unsteady flow: a profile read from the hydrographs at the chosen day (or hour)
-  const ivLabel = (ms) => ms % 86400e3 === 0 ? `${ms / 86400e3}DAY` : ms % 3600e3 === 0 ? `${ms / 3600e3}HOUR` : `${ms / 60e3}MIN`;
+  const ivLabel = (ms) => ms % 86400e3 === 0 ? `${ms / 86400e3}DAY` : ms % 3600e3 === 0 ? `${ms / 3600e3}HOUR` : ms % 60e3 === 0 ? `${ms / 60e3}MIN` : `${ms / 1e3}SEC`;
   function dateRange(H) { return { a: H.t0, b: H.t1 != null ? Math.min(H.t1 - 1, H.tEnd) : H.tEnd }; }
   function renderDate() {
     const H = S.F.fromUnsteady && S.F.hydro, on = !!(H && H.t0 != null);
     $('date-field').hidden = !on; if (!on) return;
     const el = $('sel-date'), daily = H.interval % 86400e3 === 0, { a, b } = dateRange(H);
-    const iso = (t) => new Date(t).toISOString().slice(0, daily ? 10 : 16);
+    const iso = (t) => new Date(t).toISOString().slice(0, daily ? 10 : H.interval % 60e3 ? 19 : 16);
     el.type = daily ? 'date' : 'datetime-local'; el.step = daily ? 1 : H.interval / 1000;
     el.min = iso(a); el.max = iso(b);
     el.value = H.dateT != null ? iso(H.dateT) : '';
@@ -315,7 +317,7 @@
   }
   $('sel-date').addEventListener('change', (e) => {
     const H = S.F.hydro, v = e.target.value; if (!H || !v) return;
-    const tm = Date.parse(v.length <= 10 ? v + 'T00:00:00Z' : v + ':00Z'), { a, b } = dateRange(H);
+    const tm = Date.parse(v.length <= 10 ? v + 'T00:00:00Z' : v.length <= 16 ? v + ':00Z' : v + 'Z'), { a, b } = dateRange(H);
     if (!Number.isFinite(tm) || tm < a || tm > b) { e.target.setAttribute('aria-invalid', 'true'); return; }
     e.target.removeAttribute('aria-invalid');
     S.prof = R.setDateProfile(S.F, tm);
@@ -432,7 +434,8 @@
   $('up-folder').addEventListener('click', () => $('in-folder').click());
   $('in-files').addEventListener('change', (e) => { loadUploads([...e.target.files]); e.target.value = ''; });
   $('in-folder').addEventListener('change', (e) => { const l = [...e.target.files]; const root = (l[0] && l[0].webkitRelativePath || '').split('/')[0]; loadUploads(l, root); e.target.value = ''; });
-  async function entriesToFiles(items) {
+  // entries: FileSystemEntry list, taken from the drop event before any await (the drag data is gone after it)
+  async function entriesToFiles(entries) {
     const out = [];
     const walk = async (en) => {
       if (!en) return;
@@ -443,14 +446,16 @@
         do { batch = await new Promise((res, rej) => rd.readEntries(res, rej)); for (const c of batch) await walk(c); } while (batch.length);
       }
     };
-    for (const it of items) await walk(it.webkitGetAsEntry && it.webkitGetAsEntry());
+    for (const en of entries) await walk(en);
     return out;
   }
   ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, (e) => { e.preventDefault(); $('drop').classList.add('over'); }));
   ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, (e) => { e.preventDefault(); if (ev === 'drop' || !e.relatedTarget) $('drop').classList.remove('over'); }));
   document.addEventListener('drop', async (e) => {
     const items = [...(e.dataTransfer.items || [])];
-    const files = items.length && items[0].webkitGetAsEntry ? await entriesToFiles(items) : [...e.dataTransfer.files];
+    const entries = items.length && items[0].webkitGetAsEntry ? items.map(it => it.webkitGetAsEntry()) : null;
+    const plain = [...e.dataTransfer.files];
+    const files = entries ? await entriesToFiles(entries) : plain;
     loadUploads(files);
   });
 
@@ -487,7 +492,7 @@
       <div class="kpi"><span class="eyebrow">${esc(t('kFr'))}</span><span class="v num">${fx(Math.max(...frs), 2)}<small>max</small></span><span class="s">${esc(t('kFrS', fx(Math.min(...frs), 2), fx(Math.max(...frs), 2)))}</span></div>
       <div class="kpi"><span class="eyebrow">${esc(t('kOver'))}</span><span class="v num">${over}<small>/ ${all.length}</small></span><span class="s">${esc(t('kOverS', over, all.length))}</span></div>
       <div class="kpi"><span class="eyebrow">${esc(t('kWarn'))}</span><span class="v num${nCrit ? ' up' : ''}">${nCrit + nJump + OUT.warnings.length}</span><span class="s">${esc(nCrit || nJump ? t('kWarnS', nCrit, nJump) : t('kWarnNone'))}</span></div>`;
-    if (OUT.warnings.length) h += `<div class="empty" style="text-align:left"><ul class="warns">${OUT.warnings.map(w => `<li>${esc(w.code === 'skipped' ? t('warnSkipped', w.n, w.kinds) : t('warnIneff'))}</li>`).join('')}</ul></div>`;
+    if (OUT.warnings.length) h += `<div class="empty" style="text-align:left"><ul class="warns">${OUT.warnings.map(w => `<li>${esc(w.code === 'skipped' ? t('warnSkipped', w.n, w.kinds) : w.code === 'juncMomentum' ? t('warnJunc', w.names) : t('warnIneff'))}</li>`).join('')}</ul></div>`;
     if (status === 'pending') h += `<div class="empty">${esc(t('pending'))}</div>`;
     box.innerHTML = h;
   }
