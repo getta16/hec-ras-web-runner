@@ -46,7 +46,9 @@ $failed = 0
 foreach ($p in $Plans) {
   $planFile = Join-Path $work ($prj.BaseName + '.' + $p)
   if ($Log -and (Test-Path $planFile)) {
-    (Get-Content $planFile) -replace '^Log Output Level=.*', 'Log Output Level= 5 ' | Set-Content -Encoding ascii $planFile
+    # both levels are needed for the log; plans written by other tools may have neither line
+    $lines = @(Get-Content $planFile | Where-Object { $_ -notmatch '^(Log Output Level|Global Log Level)=' })
+    $lines + @('Log Output Level= 5 ', 'Global Log Level= 5 ') | Set-Content -Encoding ascii $planFile
     Get-ChildItem $work -Filter '*.LOG' | Remove-Item -Force
   }
   & $exe $prj.FullName $p

@@ -44,26 +44,23 @@ Max |ΔWS| over every section and profile of the samples (from `npm test`):
 
 | Sample · plan | Rows | Max \|ΔWS\| |
 |---|---|---|
-| Huai Chan · p01 mixed | 75 | 0.002 m |
-| Huai Chan · p02 subcritical | 75 | 0.002 m |
+| Huai Chan · p01 mixed | 75 | 0.003 m |
+| Huai Chan · p02 subcritical | 75 | 0.003 m |
 | Khlong Tha · p01 | 63 | 0.001 m |
 | Mae Nam Sai · p01 (junction) | 111 | 0.001 m |
-| Kraseaw · steady Peak/Mean/Min (`tools/hecras/ref/kraseaw`) | 240 | 0.018 m, except two spots below |
+| Kraseaw · steady Peak/Mean/Min (`tools/hecras/ref/kraseaw`) | 240 | 0.016 m, except RS 50000–52000 Min |
 
-Known differences (Kraseaw, both at critical-depth sections):
-- RS 235, Peak: HEC-RAS gives critical depth 11.030 m where the specific energy is still falling (Fr 1.68); the
-  minimum is at 11.074 m. The backwater pool up to RS 16000 follows with about −0.04 m.
-- RS 50000, Min: HEC-RAS defaults to critical depth (39.620 m) although the energy balance has a subcritical
-  root (39.845 m); RS 51000–52000 follow (up to 0.11 m).
+Critical depth follows HEC-RAS's parabolic method as its Log Output Level 5 log shows it (`critParabolic` in
+engine.js): it stops at the first minimum it reaches, which on a sharply kinked energy curve is not quite the lowest
+energy. Kraseaw RS 235 (a 0.6 m slot under a 240 m flat) is such a section: HEC-RAS and this engine give 11.03 m for
+Peak, where the lowest energy is at 11.074 m, and the pool upstream to RS 16000 follows.
 
-What the HEC-RAS log shows about them (see ROADMAP.md, phase 1):
-- Critical depth: HEC-RAS's parabolic method starts at the lowest point + 0.01 ft + 20% of the height to the lower
-  end point, takes three points 5% of the depth apart, moves to the parabola's vertex (pulled back to 30% of the way
-  while that has more energy) and stops when the vertex moves the WS or the energy less than 0.01 ft. At RS 235 the
-  energy curve has a sharp kink (a 0.6 m slot under a 240 m flat), so it stops at 36.19 ft (11.030 m). For Peak at
-  some sections the start is higher than the 20% rule for a reason not yet known.
-- RS 50000, Min: the first trial lies below critical depth; HEC-RAS then restarts its trials from critical depth,
-  needs all 20 of them, and defaults to critical depth. Its trial steps after a restart follow neither the plain
-  secant nor the 50% limit of the manual, so the trial path is not reproduced yet.
-- After a balance HEC-RAS makes one more trial at the computed WS ("Final iteration based on computed WSEL"), which is
-  why it agrees with a tolerance tighter than the plan's.
+Known difference: Kraseaw RS 50000, Min. The first trial lies below critical depth; HEC-RAS then restarts its trials
+from critical depth, uses all 20 and defaults to critical depth (39.620 m), although the energy balance has a
+subcritical root (39.845 m) that this engine finds. RS 51000–52000 follow (up to 0.11 m). About 70% of HEC-RAS's trial
+steps are plain secant steps; the limits it applies to the rest are not reproduced yet.
+
+After a balance HEC-RAS makes one more trial at the computed WS ("Final iteration based on computed WSEL"), which is
+why it agrees with a tolerance tighter than the plan's.
+
+`node tools/hecras/read-log.js <pNN.log>` turns such a log into JSON (trials and critical-depth searches per section).

@@ -443,8 +443,35 @@
   const lowEl = (x) => Math.min(...x.elev);
   const energy = (x, ws, Q, U) => { const p = sectionProps(x, ws, U); return p.A > 0 ? ws + p.alpha * (Q / p.A) ** 2 / (2 * U.g) : Infinity; };
 
+  // Critical WS by HEC-RAS's parabolic method, as traced in HEC-RAS 7.0.2 logs (run-hecras.ps1 -Log): start 20% of the
+  // way from the lowest point (+0.01 ft) to the lower end point; three points 5% of the depth apart; go to the vertex of
+  // the parabola through them. A vertex with less energy is the next start, and the answer when it moved the WS or the
+  // energy less than 0.01 ft. A vertex with more energy is pulled back to 30% of the way, until it has less energy (the
+  // next start) or moved less than 0.01 ft (the answer). Like HEC-RAS it stops at the first minimum it reaches, which
+  // on a sharply kinked energy curve (a slot under a wide flat) is not exactly the lowest energy. Null if it fails.
+  // HEC-RAS sometimes starts elsewhere (a depth found before), which can move the answer by up to about 0.01 ft.
+  function critParabolic(x, Q, U) {
+    const ft = U.sys === 'SI' ? 0.3048 : 1, tol = 0.01 * ft, z = lowEl(x), base = z + 0.01 * ft;
+    // with the lowest point at an end the 20% start would sit on the bed (HEC-RAS's start there is unknown): not used
+    const span = Math.min(x.elev[0], x.elev[x.elev.length - 1]) - z; if (!(span >= 0.1 * ft)) return null;
+    let p0 = base + 0.2 * span, e0 = energy(x, p0, Q, U);
+    for (let it = 0; it < 60; it++) {
+      const h = 0.05 * (p0 - base); if (!(h > 0) || !Number.isFinite(e0)) return null;
+      const e1 = energy(x, p0 + h, Q, U), e2 = energy(x, p0 + 2 * h, Q, U), den = 2 * (e0 - 2 * e1 + e2);
+      if (!(den > 0)) return null;
+      let v = p0 + h + h * (e0 - e2) / den; if (!(v > base)) v = base + 0.5 * (p0 - base);
+      let ev = energy(x, v, Q, U);
+      if (ev < e0) { if (Math.abs(ev - e0) < tol || Math.abs(v - p0) < tol) return v; p0 = v; e0 = ev; continue; }
+      let k = 0;
+      do { v = p0 - 0.3 * (p0 - v); ev = energy(x, v, Q, U); if (Math.abs(v - p0) < tol) return v; } while (!(ev < e0) && ++k < 30);
+      if (!(ev < e0)) return null; p0 = v; e0 = ev;
+    }
+    return null;
+  }
   // critical WS: minimum specific energy (scan then golden-section refine)
   function critWS(x, Q, U) {
+    const pc = critParabolic(x, Q, U); if (pc != null) return pc;
+    // otherwise the lowest specific energy:
     const lo = lowEl(x) + 1e-4, top = Math.max(...x.elev);
     let hi = top + (top - lo) * 0.25 + 0.5;
     // make sure the minimum is inside the scan

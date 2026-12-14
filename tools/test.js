@@ -127,11 +127,10 @@ const flowOf = (Q, dn) => R.readFlow([`Flow Title=t`, 'Number of Profiles= 1 ', 
 {
   const { readRef, rsKey } = require('./lib/project');
   const KNOWN = {
-    // Both are critical-depth sections. RS 235: HEC-RAS reports critical depth 11.030 where the specific energy is
-    // still falling (Fr 1.68); its minimum is at 11.074 (a 0.6 m slot under a 240 m flat). The pool upstream of it,
-    // up to RS 16000, follows with about −0.04 m. RS 50000 (Min): HEC-RAS defaults to critical depth although the
-    // energy balance has a subcritical root (39.845), and RS 51000–52000 follow.
-    'kraseaw.p02': { rows: (r) => (/^Peak/.test(r.profile) && R.rsNum(r.rs) >= 235 && R.rsNum(r.rs) <= 16000) || (/^Min/.test(r.profile) && R.rsNum(r.rs) >= 50000 && R.rsNum(r.rs) <= 52000), max: 0.23 },
+    // RS 50000 (Min): the first trial lies below critical depth, HEC-RAS restarts its trials from critical depth,
+    // uses all 20 and defaults to critical depth, although the energy balance has a subcritical root (39.845);
+    // RS 51000–52000 follow. (RS 235 Peak agrees since the parabolic critical-depth method.)
+    'kraseaw.p02': { rows: (r) => /^Min/.test(r.profile) && R.rsNum(r.rs) >= 50000 && R.rsNum(r.rs) <= 52000, max: 0.23 },
   };
   const REF = path.join(__dirname, 'hecras', 'ref'), DATA = path.join(__dirname, '..', 'data');
   for (const id of fs.existsSync(REF) ? fs.readdirSync(REF) : []) {
@@ -186,6 +185,25 @@ const flowOf = (Q, dn) => R.readFlow([`Flow Title=t`, 'Number of Profiles= 1 ', 
   const u = fs.readFileSync(path.join(__dirname, '..', 'data', 'kraseaw', 'Kraseaw.u01'), 'latin1').replace(/^Interval=1DAY/m, 'Interval=30SEC');
   const F = R.readUnsteady(u, '01JAN2025,,26DEC2025,');
   check('unsteady interval in seconds', F.hydro.interval === 30e3, `${F.hydro.interval} ms`);
+}
+
+// ---------- 8. critical depth corner cases, HEC-RAS log reader ----------
+{
+  // lowest point at an end (one-sided slope): the parabolic start would sit on the bed; Q²T/(gA³) = 1 gives 1.2668 m
+  const x = { sta: [0, 50, 100], elev: [0, 5, 10], mann: [[0, 0.03]], bankL: 0, bankR: 100, ineff: [] };
+  const c = R.critWS(x, 20, { g: 9.81, kn: 1, sys: 'SI' });
+  check('critical depth with the lowest point at an end', Math.abs(c - 1.2668) < 0.002, c.toFixed(4));
+  // a slot under a wide flat: the first minimum the parabolic method reaches, as HEC-RAS (Kraseaw RS 235, Peak: 11.030 m,
+  // lowest energy at 11.074 m); HEC-RAS started from another point there, so within 0.01 m
+  const G = R.readGeom(fs.readFileSync(path.join(__dirname, '..', 'data', 'kraseaw', 'Kraseaw.g01'), 'latin1'));
+  const s = G.reaches[0].xs.find(x => x.rs === '235'), cs = R.critWS(s, 22.569, { g: 9.81, kn: 1, sys: 'SI' });
+  check('critical depth like HEC-RAS on a kinked energy curve', Math.abs(cs - 11.030) < 0.01, cs.toFixed(4));
+
+  const { execFileSync } = require('child_process');
+  const out = JSON.parse(execFileSync(process.execPath, [path.join(__dirname, 'hecras', 'read-log.js'), path.join(__dirname, 'hecras', 'ref', 'kraseaw', 'p02.sample.log')], { encoding: 'utf8' }));
+  const a = out.steps.find(t => t.rs === '50000'), b = out.steps.find(t => t.rs === '70000');
+  check('read-log.js: trials and critical-depth searches', a && a.trials.length === 21 && !a.final && a.n === 20 && out.crits[a.crit[0]].final === 129.99 && b && b.final && b.trials.length === 21,
+    a ? `RS 50000: ${a.trials.length} trials, converged ${a.final}` : 'RS 50000 not found');
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
