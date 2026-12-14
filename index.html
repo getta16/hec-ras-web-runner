@@ -125,6 +125,12 @@ try { const t = localStorage.getItem('ras-theme'); if (t === 'dark' || t === 'li
     <div class="legend" id="pf-legend"></div>
     <div class="chart-box" id="pf-box">
       <svg id="pf-chart" class="pf-svg" aria-label="Water surface profile"></svg>
+      <div class="zoom-ctl pf-zoom">
+        <button type="button" id="pz-in" data-i18n-title="zIn" aria-label="Zoom in">+</button>
+        <button type="button" id="pz-out" data-i18n-title="zOut" aria-label="Zoom out">−</button>
+        <button type="button" id="pz-all" data-i18n-title="pzAll" aria-label="Whole reach">⤢</button>
+      </div>
+      <span class="zoom-lvl pf-lvl" id="pz-lvl"></span>
       <div class="tip" id="pf-tip" hidden></div>
     </div>
   </section>

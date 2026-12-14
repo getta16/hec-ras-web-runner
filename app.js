@@ -38,7 +38,7 @@
       xsKind: (r, rc) => `${r} · ${rc}`, xsName: (rs) => `River Sta ${rs}`,
       ineff: 'Ineffective flow area', ineffPerm: 'permanent', ineffOff: 'น้ำสูงกว่า จึงคิดเป็นพื้นที่ไหล',
       ground: 'ผิวดิน', ws: 'ระดับน้ำ', eg: 'Energy grade', crit: 'Critical WS', bank: 'ตลิ่ง (bank sta)', otherWs: 'ระดับน้ำ profile อื่น',
-      pfTitle: 'รูปตัดตามยาว (Profile)', pfHint: 'แกนนอน = ระยะตามลำน้ำจากท้าย reach · น้ำไหลจากขวาไปซ้าย · คลิกเพื่อเลือกหน้าตัด',
+      pfTitle: 'รูปตัดตามยาว (Profile)', pfHint: 'แกนนอน = ระยะตามลำน้ำจากท้าย reach · น้ำไหลจากขวาไปซ้าย · คลิกเพื่อเลือกหน้าตัด · ล้อเมาส์ซูม (Shift = แนวดิ่ง) · ลากเพื่อเลื่อน · ดับเบิลคลิกดูทั้ง reach', pzAll: 'ดูทั้ง reach',
       bed: 'ท้องน้ำ (Min Ch El)', lob: 'ตลิ่งซ้าย', rob: 'ตลิ่งขวา', jump: 'Hydraulic jump',
       tipSta: 'Station', tipGround: 'ผิวดิน', tipDepth: 'ความลึก', tipDist: 'ระยะ',
       paramsOf: (rs) => `ข้อมูลหน้าตัด · RS ${rs}`, paramsHint: (f) => `แก้ค่าในไฟล์ ${f} แล้วกด “คำนวณ”`,
@@ -100,7 +100,7 @@
       xsKind: (r, rc) => `${r} · ${rc}`, xsName: (rs) => `River Sta ${rs}`,
       ineff: 'Ineffective flow area', ineffPerm: 'permanent', ineffOff: 'water above it, so it carries flow',
       ground: 'Ground', ws: 'Water surface', eg: 'Energy grade', crit: 'Critical WS', bank: 'Bank station', otherWs: 'Other profiles',
-      pfTitle: 'Water surface profile', pfHint: 'x = main channel distance from the reach end · flow runs right to left · click to pick a section',
+      pfTitle: 'Water surface profile', pfHint: 'x = main channel distance from the reach end · flow runs right to left · click to pick a section · wheel to zoom (Shift: vertical) · drag to pan · double-click for the whole reach', pzAll: 'Whole reach',
       bed: 'Bed (Min Ch El)', lob: 'Left bank', rob: 'Right bank', jump: 'Hydraulic jump',
       tipSta: 'Station', tipGround: 'Ground', tipDepth: 'Depth', tipDist: 'Distance',
       paramsOf: (rs) => `Cross section data · RS ${rs}`, paramsHint: (f) => `Edits change ${f}; press “Compute”`,
@@ -805,7 +805,10 @@
   const noteText = (n) => { const v = t('notes')[n.code]; return typeof v === 'function' ? v(n.j || n.how) : v || n.code; };
 
   // ---------- profile chart ----------
+  // PV: the visible window, kept per reach while the reach stays the same; x1 <= x0 shows the whole reach, z null fits
+  // the elevation axis to what is visible
   let PFC = null;
+  const PV = { k: null, g: null, x0: 0, x1: 0, z: null };
   function renderProfile() {
     const svg = $('pf-chart');
     if (!P || !S) { svg.innerHTML = ''; return; }
@@ -819,22 +822,29 @@
     const N = r.xs.length, dist = new Array(N); let d = 0;
     for (let i = N - 1; i >= 0; i--) { dist[i] = d; if (i > 0) d += r.xs[i - 1].lenC; }
     const bed = r.xs.map(R.minEl), lb = r.xs.map(x => groundAt(x, x.bankL)), rb = r.xs.map(x => groundAt(x, x.bankR));
-    let z0 = Math.min(...bed), z1 = Math.max(...lb, ...rb);
-    if (o) for (const s of o.res) for (const q of s.p) z1 = Math.max(z1, q.eg);
-    const padz = (z1 - z0) * 0.06 || 1; z0 -= padz; z1 += padz;
-    const W = Math.max(320, $('pf-box').clientWidth), H = Math.round(Math.min(380, Math.max(240, W * 0.3)));
-    const m = { l: 56, r: 14, t: 14, b: 36 };
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const dmax = d || 1;
-    const X = scale(0, dmax, m.l, W - m.r), Y = scale(z0, z1, H - m.b, m.t);
-    X.ticks = niceTicks(0, dmax, Math.max(3, Math.floor(W / 100))).filter(v => v <= dmax); Y.ticks = niceTicks(z0, z1, 5).filter(v => v >= z0 && v <= z1);
+    if (PV.k !== k || PV.g !== S.G) { PV.k = k; PV.g = S.G; PV.x0 = 0; PV.x1 = 0; PV.z = null; } // another reach or geometry
+    const whole = !(PV.x1 > PV.x0), x0 = whole ? 0 : PV.x0, x1 = whole ? dmax : PV.x1;
+    // elevation range of the sections in view (and the next one on each side, whose lines cross the edges)
+    const vis = []; for (let i = 0; i < N; i++) if ((dist[i] >= x0 && dist[i] <= x1) || (i > 0 && dist[i - 1] >= x0 && dist[i] < x0) || (i + 1 < N && dist[i + 1] <= x1 && dist[i] > x1)) vis.push(i);
+    let z0 = Math.min(...vis.map(i => bed[i])), z1 = Math.max(...vis.map(i => Math.max(lb[i], rb[i])));
+    if (o) for (const i of vis) for (const q of o.res[i].p) z1 = Math.max(z1, q.eg);
+    const padz = (z1 - z0) * 0.06 || 1; z0 -= padz; z1 += padz;
+    if (PV.z) [z0, z1] = PV.z;
+    const W = Math.max(320, $('pf-box').clientWidth), H = Math.round(Math.min(380, Math.max(240, W * 0.3)));
+    const m = { l: 56, r: 34, t: 14, b: 36 };
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const X = scale(x0, x1, m.l, W - m.r), Y = scale(z0, z1, H - m.b, m.t);
+    X.ticks = niceTicks(x0, x1, Math.max(3, Math.floor(W / 100))).filter(v => v >= x0 && v <= x1); Y.ticks = niceTicks(z0, z1, 5).filter(v => v >= z0 && v <= z1);
     let h = axes(W, H, m, X, Y, `Main channel distance (${u.len})`, `Elevation (${u.len})`);
+    // everything drawn from the data stays inside the plot area when zoomed
+    h += `<defs><clipPath id="pf-clip"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/></clipPath></defs><g clip-path="url(#pf-clip)">`;
     const line = (arr) => arr.map((v, i) => `${X(dist[i])},${Y(v)}`).join('L');
     if (o) {
       const ws = o.res.map(s => s.p[p].ws);
       h += `<path class="water" d="M${line(ws)}L${[...bed].reverse().map((v, j) => `${X(dist[N - 1 - j])},${Y(v)}`).join('L')}Z"/>`;
     }
-    h += `<path class="bed" d="M${X(dist[0])},${Y(z0)}L${line(bed)}L${X(dist[N - 1])},${Y(z0)}Z"/>`;
+    h += `<path class="bed" d="M${X(dist[0])},${H - m.b}L${line(bed)}L${X(dist[N - 1])},${H - m.b}Z"/>`;
     h += `<path class="bankl" d="M${line(lb)}"/><path class="bankl" d="M${line(rb)}" style="stroke-dasharray:1 3"/>`;
     for (let i = 0; i < N; i++) h += `<line class="xsm${sel && sel.k === k && sel.i === i ? ' sel' : ''}" x1="${X(dist[i])}" x2="${X(dist[i])}" y1="${Y(bed[i])}" y2="${m.t}"/>`;
     if (o) {
@@ -845,10 +855,12 @@
       h += `<path class="ws" d="M${line(o.res.map(s => s.p[p].ws))}" style="stroke:${profColors[p % profColors.length]}"/>`;
       o.res.forEach((s, i) => { if (s.p[p].notes.some(n => n.code === 'jump')) h += `<path class="jump" d="M${X(dist[i])},${Y(s.p[p].ws) - 12}l-5,-8h10z"><title>${esc(t('jump'))}</title></path>`; });
     }
+    h += '</g>';
     h += `<line class="hair" id="pf-hair" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`;
     h += `<rect class="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/>`;
     svg.innerHTML = h;
-    PFC = { X, Y, W, H, dist, k, o, r };
+    PFC = { X, Y, W, H, m, dist, k, o, r, dmax, x0, x1, z0, z1 };
+    $('pz-lvl').textContent = whole && !PV.z ? '' : `${Math.round(dmax / (x1 - x0) * 100)}%`;
     let lg = `<span><span class="swatch" style="background:var(--ground-fill);border:1px solid var(--ground)"></span>${esc(t('bed'))}</span><span><span class="lkey dash" style="border-color:var(--ground)"></span>${esc(t('lob'))} / ${esc(t('rob'))}</span>`;
     if (o) {
       OUT.profiles.forEach((pn, q) => { lg += `<span><span class="lkey" style="border-color:${profColors[q % profColors.length]};${q === p ? 'border-top-width:3px' : 'opacity:.6'}"></span>WS ${esc(pn)}</span>`; });
@@ -875,7 +887,48 @@
     tip.style.left = (bx + w > r.width ? bx - w - 28 : bx) + 'px'; tip.style.top = Math.max(0, e.clientY - r.top - 40) + 'px';
   });
   $('pf-chart').addEventListener('pointerleave', () => { $('pf-tip').hidden = true; const h = $('pf-hair'); if (h) h.setAttribute('visibility', 'hidden'); });
-  $('pf-chart').addEventListener('click', (e) => { if (PFC) select(PFC.k, pfNearest(e).i); });
+  $('pf-chart').addEventListener('click', (e) => { if (PFC && !PV.dragged) select(PFC.k, pfNearest(e).i); });
+  // zoom: f > 1 zooms in around the chart point (px, py); horizontal unless vertical
+  const pfPt = (e) => { const r = $('pf-chart').getBoundingClientRect(); return [(e.clientX - r.left) * PFC.W / (r.width || 1), (e.clientY - r.top) * PFC.H / (r.height || 1)]; };
+  function pfZoom(f, px, py, vertical) {
+    if (!PFC) return;
+    const { X, Y, x0, x1, z0, z1, dmax } = PFC;
+    if (vertical) {
+      const c = py != null ? Y.inv(py) : (z0 + z1) / 2, h = (z1 - z0) / f;
+      PV.z = [c - (c - z0) / (z1 - z0) * h, c + (z1 - c) / (z1 - z0) * h];
+    } else {
+      const c = px != null ? Math.min(x1, Math.max(x0, X.inv(px))) : (x0 + x1) / 2;
+      const w = Math.max(dmax / 2000, (x1 - x0) / f);
+      if (w >= dmax) { PV.x0 = 0; PV.x1 = 0; }
+      else { const a = Math.min(dmax - w, Math.max(0, c - (c - x0) / (x1 - x0) * w)); PV.x0 = a; PV.x1 = a + w; }
+    }
+    renderProfile();
+  }
+  $('pf-chart').addEventListener('wheel', (e) => {
+    if (!PFC) return; e.preventDefault();
+    const [px, py] = pfPt(e); pfZoom(Math.exp(-(e.deltaY || e.deltaX) * 0.0015), px, py, e.shiftKey);
+  }, { passive: false });
+  $('pf-chart').addEventListener('pointerdown', (e) => {
+    if (!PFC || e.button !== 0) return;
+    const start = pfPt(e), v = { x0: PFC.x0, x1: PFC.x1, z0: PFC.z0, z1: PFC.z1 }, pw = PFC.W - PFC.m.l - PFC.m.r, ph = PFC.H - PFC.m.t - PFC.m.b;
+    const zoomed = PV.x1 > PV.x0;
+    PV.dragged = false;
+    const mv = (ev) => {
+      const q = pfPt(ev), dx = q[0] - start[0], dy = q[1] - start[1];
+      if (!PV.dragged && Math.hypot(dx, dy) < 4) return;
+      if (!PV.dragged) { PV.dragged = true; $('pf-chart').classList.add('drag'); $('pf-tip').hidden = true; }
+      if (zoomed) { const w = v.x1 - v.x0, a = Math.min(PFC.dmax - w, Math.max(0, v.x0 - dx / pw * w)); PV.x0 = a; PV.x1 = a + w; }
+      if (PV.z) { const h = v.z1 - v.z0, b = v.z0 + dy / ph * h; PV.z = [b, b + h]; }
+      if (zoomed || PV.z) renderProfile();
+    };
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); $('pf-chart').classList.remove('drag'); setTimeout(() => { PV.dragged = false; }, 0); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  });
+  const pfAll = () => { PV.x0 = 0; PV.x1 = 0; PV.z = null; renderProfile(); };
+  $('pf-chart').addEventListener('dblclick', pfAll);
+  $('pz-all').addEventListener('click', pfAll);
+  $('pz-in').addEventListener('click', () => pfZoom(1.5));
+  $('pz-out').addEventListener('click', () => pfZoom(1 / 1.5));
 
   // ---------- cross section editor ----------
   function renderParams() {

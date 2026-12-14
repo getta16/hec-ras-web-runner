@@ -306,7 +306,12 @@ pre.file .b { color: var(--ink); font-weight: 600; }
 .pf-svg .xsm.sel { stroke: var(--accent); stroke-width: 2; }
 .pf-svg .xsdot { fill: var(--s-ws); }
 .pf-svg .jump { fill: var(--fill); }
-.pf-svg .hit { fill: transparent; cursor: pointer; }
+.pf-svg .hit { fill: transparent; cursor: crosshair; }
+.pf-svg { touch-action: none; }
+.pf-svg.drag .hit { cursor: grabbing; }
+.pf-zoom { top: 4px; right: 0; }
+.pf-zoom button { width: 26px; height: 26px; font-size: 14px; }
+.pf-lvl { left: auto; right: 4px; bottom: 40px; }
 .pf-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .pf-head h2 { margin-right: auto; }
 .pf-head select { font: 13px var(--font-body); padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
