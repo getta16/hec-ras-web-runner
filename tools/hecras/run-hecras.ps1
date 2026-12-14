@@ -1,16 +1,19 @@
 # Compute a HEC-RAS project with the installed HEC-RAS and save its profile tables for tools/verify.js.
 #
-#   powershell -ExecutionPolicy Bypass -File tools\hecras\run-hecras.ps1 <project folder> [-Plans p01,p02] [-Out <folder>] [-Overlay <folder>]
+#   powershell -ExecutionPolicy Bypass -File tools\hecras\run-hecras.ps1 <project folder> [-Plans p01,p02] [-Out <folder>] [-Overlay <folder>] [-Log]
 #
 # The project is copied to a temporary folder first (HEC-RAS writes output and may upgrade files), so the given
 # folder is never changed. Files in -Overlay (for example an extra steady plan) are copied over the project.
 # Results go to <Out>\pNN.csv (default <project folder>\ref), one HEC-RAS session per plan.
+# -Log computes at Log Output Level 5 and saves HEC-RAS's detailed log as <Out>\pNN.log: every standard-step trial
+# (assumed / computed WS, error) and every critical-depth iteration, in feet and cfs whatever the project units.
 # Then:  node tools/verify.js <project folder>   (or --ref <Out>\p01.csv)
 param(
   [Parameter(Mandatory = $true)][string]$Project,
   [string[]]$Plans,
   [string]$Out,
-  [string]$Overlay
+  [string]$Overlay,
+  [switch]$Log
 )
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -41,10 +44,20 @@ if (-not $Plans) {
 New-Item -ItemType Directory -Force $Out | Out-Null
 $failed = 0
 foreach ($p in $Plans) {
+  $planFile = Join-Path $work ($prj.BaseName + '.' + $p)
+  if ($Log -and (Test-Path $planFile)) {
+    (Get-Content $planFile) -replace '^Log Output Level=.*', 'Log Output Level= 5 ' | Set-Content -Encoding ascii $planFile
+    Get-ChildItem $work -Filter '*.LOG' | Remove-Item -Force
+  }
   & $exe $prj.FullName $p
   $csv = Join-Path $work "ref\$p.csv"
-  if ($LASTEXITCODE -eq 0 -and (Test-Path $csv)) { Copy-Item $csv (Join-Path $Out "$p.csv") -Force; Write-Host "saved $(Join-Path $Out "$p.csv")" }
+  if ($LASTEXITCODE -eq 0 -and (Test-Path $csv)) { Copy-Item $csv (Join-Path $Out "$p.csv") -Force; Write-Host "saved $(Join-Path $Out "$p.csv")"
+    $logFile = Get-ChildItem $work -Filter '*.LOG' | Select-Object -First 1
+    if ($Log -and $logFile) { Copy-Item $logFile.FullName (Join-Path $Out "$p.log") -Force; Write-Host "saved $(Join-Path $Out "$p.log")" }
+  }
   else { Write-Warning "plan $p was not computed"; $failed++ }
 }
-Remove-Item -Recurse -Force $work
+# HEC-RAS may still hold files for a moment after it quits
+for ($i = 0; $i -lt 10 -and (Test-Path $work); $i++) { try { Remove-Item -Recurse -Force $work -ErrorAction Stop } catch { Start-Sleep -Milliseconds 500 } }
+if (Test-Path $work) { Write-Warning "could not remove $work" }
 exit $failed

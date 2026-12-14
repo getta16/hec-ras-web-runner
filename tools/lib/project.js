@@ -50,7 +50,7 @@ function rows(out) {
   const L = [];
   for (const o of out.reaches) for (const s of o.res) s.p.forEach((st, p) => L.push({
     river: o.river, reach: o.reach, rs: s.rs, profile: out.profiles[p],
-    Q: st.Q, minEl: st.minEl, ws: st.ws, crit: st.crit, eg: st.eg, sf: st.sf, vch: st.vch, A: st.A, T: st.Ttot, fr: st.fr,
+    Q: st.Q, minEl: st.minEl, ws: st.ws, crit: st.crit, eg: st.eg, sf: st.sf, vch: st.vch, A: st.A, T: st.Ttot, fr: st.fr, qL: st.q[0], qC: st.q[1], qR: st.q[2],
   }));
   return L;
 }
@@ -61,14 +61,16 @@ const COLS = [
   [/^river$/, 'river'], [/^reach$/, 'reach'], [/^riversta(tion)?$|^rs$/, 'rs'], [/^profile$|^prof$/, 'profile'],
   [/^qtotal$/, 'Q'], [/^minchel$/, 'minEl'], [/^wselev$/, 'ws'], [/^critws$/, 'crit'], [/^egelev$/, 'eg'],
   [/^egslope$/, 'sf'], [/^velchnl$/, 'vch'], [/^flowarea$/, 'A'], [/^topwidth$/, 'T'], [/^froudechl$/, 'fr'],
+  [/^qleft$/, 'qL'], [/^qchannel$/, 'qC'], [/^qright$/, 'qR'],
 ];
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 function readRef(file) {
   const text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
   const lines = text.split(/\r?\n/).filter(l => l.trim());
-  const sep = ['\t', ';', ','].find(c => lines[0].includes(c)) || /\s{2,}/;
+  // the separator is sniffed on the header line, since a title line may come first
+  const hi = lines.findIndex(l => /(^|[\t;,"])\s*w\.?s\.? ?elev|\s{2}w\.?s\.? ?elev/i.test(l));
+  const sep = ['\t', ';', ','].find(c => hi >= 0 && lines[hi].includes(c)) || /\s{2,}/;
   const split = (l) => l.split(sep).map(s => s.trim().replace(/^"|"$/g, ''));
-  const hi = lines.findIndex(l => split(l).some(c => /^w\.?s\.? ?elev/i.test(c)));
   if (hi < 0) throw new Error(`${file}: no "W.S. Elev" column header`);
   const head = split(lines[hi]).map(h => (COLS.find(([re]) => re.test(norm(h))) || [])[1] || null);
   const out = [];

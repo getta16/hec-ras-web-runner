@@ -66,7 +66,7 @@ class RasRun {
     return 0;
   }
 
-  static readonly string[] Vars = { "Q Total", "Min Ch El", "W.S. Elev", "Crit W.S.", "E.G. Elev", "E.G. Slope", "Vel Chnl", "Flow Area", "Top Width", "Froude # Chl" };
+  static readonly string[] Vars = { "Q Total", "Min Ch El", "W.S. Elev", "Crit W.S.", "E.G. Elev", "E.G. Slope", "Vel Chnl", "Flow Area", "Top Width", "Froude # Chl", "Q Left", "Q Channel", "Q Right" };
 
   static string Table() {
     var sb = new StringBuilder();

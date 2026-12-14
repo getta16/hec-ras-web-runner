@@ -112,7 +112,8 @@ const flowOf = (Q, dn) => R.readFlow([`Flow Title=t`, 'Number of Profiles= 1 ', 
       const old = JSON.parse(fs.readFileSync(file, 'utf8'));
       let worst = 0, at = '';
       if (old.length !== now.length) { check(`baseline ${name}`, false, `${old.length} rows before, ${now.length} now`); continue; }
-      old.forEach((o, i) => { const d = Math.abs(o[4] - now[i][4]); if (d > worst) { worst = d; at = `RS ${o[2]} ${o[3]}`; } });
+      // a NaN (an engine failure, stored as null) counts as an infinite difference
+      old.forEach((o, i) => { const d = Math.abs(o[4] - now[i][4]); if (!(d <= worst)) { worst = Number.isFinite(d) ? d : Infinity; at = `RS ${o[2]} ${o[3]}`; } });
       check(`baseline ${name} unchanged`, worst <= 1e-3, worst ? `max ΔWS ${worst.toFixed(4)} at ${at}` : `${now.length} rows`);
     }
   }
@@ -144,7 +145,7 @@ const flowOf = (Q, dn) => R.readFlow([`Flow Title=t`, 'Number of Profiles= 1 ', 
         const m = mine.get(`${h.river}|${h.reach}|${rsKey(h.rs)}|${h.profile}`);
         if (!m) { missing++; continue; }
         matched++;
-        const d = Math.abs(m.ws - h.ws);
+        const d = Number.isFinite(m.ws) ? Math.abs(m.ws - h.ws) : Infinity;
         if (known && known.rows(h)) worstKnown = Math.max(worstKnown, d);
         else if (d > worst) { worst = d; at = `RS ${h.rs} ${h.profile}`; }
       }
@@ -152,6 +153,20 @@ const flowOf = (Q, dn) => R.readFlow([`Flow Title=t`, 'Number of Profiles= 1 ', 
       if (known) check(`HEC-RAS ${name}: known differences no larger than ${known.max}`, worstKnown <= known.max, `max ${worstKnown.toFixed(4)}`);
     }
   }
+}
+
+// ---------- 6. reading HEC-RAS profile tables ----------
+// a title line above the header (as HEC-RAS writes with "Write to text file") and a units row under it
+{
+  const { readRef } = require('./lib/project');
+  const os = require('os'), f = path.join(os.tmpdir(), `hecras-web-runner-ref-${process.pid}.txt`);
+  fs.writeFileSync(f, 'HEC-RAS Plan: p01, Profile Output Table\r\nReach\tRiver Sta\tProfile\tW.S. Elev\tQ Left\r\n\t\t\t(m)\t(m3/s)\r\nMain\t100\tQ2\t12.5\t3.4E+38\r\n');
+  let rows = null; try { rows = readRef(f); } catch (e) { rows = e.message; } finally { fs.unlinkSync(f); }
+  check('profile table with a title line', Array.isArray(rows) && rows.length === 1 && rows[0].ws === 12.5 && rows[0].rs === '100' && Number.isNaN(rows[0].qL), JSON.stringify(rows));
+  // comma + space separated
+  fs.writeFileSync(f, 'River, Reach, River Sta, Profile, Q Total, W.S. Elev\nR, Main, 100, Q2, 10, 12.5\n');
+  rows = null; try { rows = readRef(f); } catch (e) { rows = e.message; } finally { fs.unlinkSync(f); }
+  check('profile table separated by comma and space', Array.isArray(rows) && rows.length === 1 && rows[0].ws === 12.5 && rows[0].reach === 'Main', JSON.stringify(rows));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

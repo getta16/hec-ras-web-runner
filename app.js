@@ -13,7 +13,7 @@
     th: {
       darkMode: 'โหมดมืด',
       lede: 'อ่านไฟล์โปรเจกต์ HEC-RAS แบบข้อความ (.prj, geometry .g01, steady flow .f01 หรือ unsteady flow .u01, plan .p01) แล้วคำนวณระดับน้ำการไหลคงที่ 1 มิติ (steady flow) ด้วยวิธี standard step ในเบราว์เซอร์ ไฟล์ทั้งหมดอ่านในเครื่องของคุณ ไม่มีการส่งขึ้นเซิร์ฟเวอร์ เลือกโปรเจกต์ตัวอย่างจากเมนูด้านล่าง หรืออัปโหลดโปรเจกต์ของคุณเองทั้งโฟลเดอร์ หรือลากไฟล์มาวางในหน้านี้',
-      notice: '<b>ผลเป็นค่าประมาณ ไม่ใช่ HEC-RAS ตัวจริง</b> ตัวคำนวณเขียนขึ้นใหม่ด้วย JavaScript ตามสมการใน HEC-RAS Hydraulic Reference Manual (energy equation, Manning, ค่าสัมประสิทธิ์ขยาย/หดตัว, critical depth) ตรวจกับคำตอบเชิงวิเคราะห์ของ normal depth และ critical depth แล้ว รองรับ ineffective flow area แล้ว ยังไม่รองรับสะพาน ท่อลอด ฝาย levee และ blocked obstruction (ส่วนเหล่านี้จะถูกข้ามและแจ้งเตือน) ควรตรวจผลกับ HEC-RAS ก่อนใช้งานจริง (ดู tools/verify.js)',
+      notice: '<b>ผลคำนวณด้วยตัวคำนวณของเว็บนี้ ไม่ใช่ HEC-RAS ตัวจริง</b> ตัวคำนวณเขียนขึ้นใหม่ด้วย JavaScript ตาม HEC-RAS Hydraulic Reference Manual และตรวจกับผลของ HEC-RAS 7.0.2 แล้ว: steady flow ในช่องน้ำเปิด (รวม junction และ ineffective flow area) ระดับน้ำตรงกันภายในราว 1–2 มม. ยกเว้นบางหน้าตัดที่การไหลอยู่ที่ critical depth ซึ่งอาจต่างได้หลายเซนติเมตร ยังไม่รองรับสะพาน ท่อลอด ฝาย levee และ blocked obstruction (ส่วนเหล่านี้จะถูกข้ามและแจ้งเตือน) และโพรไฟล์ที่แปลงจาก unsteady flow เป็นการคำนวณแบบ steady ไม่ใช่ผล unsteady ควรตรวจผลกับ HEC-RAS ก่อนใช้งานจริง (ดู tools/verify.js)',
       upFiles: '⭱ อัปโหลดไฟล์', upFilesTip: 'เลือกไฟล์ .prj .g01 .f01 .p01',
       upFolder: '⭱ อัปโหลดโฟลเดอร์', upFolderTip: 'เลือกโฟลเดอร์โปรเจกต์ HEC-RAS ทั้งโฟลเดอร์',
       run: '▶ คำนวณ', reset: 'คืนค่าตามไฟล์',
@@ -59,7 +59,7 @@
         <div><b>Junction</b>Subcritical: reach ต้นน้ำใช้ระดับน้ำเท่ากับหน้าตัดแรกของ reach ท้ายน้ำ (ไม่คิด energy loss ที่ junction) · reach ที่ไม่มีข้อมูลการไหลจะใช้ผลรวมจาก reach ต้นน้ำ</div>`,
       emptyRun: 'กด “คำนวณ” เพื่อดูผล', pending: 'มีค่าที่แก้ไข กด “คำนวณ” เพื่ออัปเดตผล',
       running: 'กำลังคำนวณ…', done: (ms, p, n) => `✓ คำนวณเสร็จใน ${ms} ms · ${p} profile · ${n} หน้าตัด`, failed: '✕ คำนวณไม่สำเร็จ',
-      errTitle: 'เกิดข้อผิดพลาด:', noProject: 'ไม่พบไฟล์ geometry (.g##) ในไฟล์ที่เลือก', unsteady: (p) => `Plan ${p} เป็น unsteady flow ซึ่งยังไม่รองรับ จะใช้ steady flow file แรกแทน`, noFlow: 'ไม่พบไฟล์ steady flow (.f##)',
+      errTitle: 'เกิดข้อผิดพลาด:', noProject: 'ไม่พบไฟล์ geometry (.g##) ในไฟล์ที่เลือก', unsteady: (p) => `Plan ${p} เป็น unsteady flow ซึ่งยังไม่รองรับ จะใช้ steady flow file แรกแทน`, noFlow: 'ไม่พบไฟล์ steady flow (.f##)', noXS: (f) => `ไฟล์ ${f} ไม่มีหน้าตัด (cross section)`,
       kUpWs: (rs) => `ระดับน้ำต้นน้ำสุด · RS ${rs}`, kUpS: (d, u) => `ลึก ${d} ${u} จากท้องน้ำ`,
       kVmax: 'ความเร็วสูงสุดในลำน้ำ', kVmaxS: (rs, r) => `ที่ RS ${rs} · ${r}`,
       kFr: 'Froude number', kFrS: (a, b) => `ต่ำสุด ${a} · สูงสุด ${b}`,
@@ -74,7 +74,7 @@
     en: {
       darkMode: 'Dark mode',
       lede: 'Reads HEC-RAS text project files (.prj, geometry .g01, steady flow .f01 or unsteady flow .u01, plan .p01) and computes 1D steady water surface profiles with the standard step method, in the browser. Files are read on your computer and never uploaded. Pick a sample project from the menu below, or upload your own project folder or drag its files onto this page.',
-      notice: '<b>Results are approximate, not HEC-RAS itself.</b> The engine is a JavaScript re-implementation of the equations in the HEC-RAS Hydraulic Reference Manual (energy equation, Manning, expansion/contraction losses, critical depth), checked against analytic normal and critical depths. Ineffective flow areas are supported; bridges, culverts, weirs, levees and blocked obstructions are not yet (they are skipped with a warning). Check results against HEC-RAS before relying on them (see tools/verify.js).',
+      notice: '<b>Computed by this page\'s own engine, not by HEC-RAS.</b> The engine is a JavaScript re-implementation of the HEC-RAS Hydraulic Reference Manual, checked against HEC-RAS 7.0.2: for steady flow in open channels (junctions and ineffective flow areas included) water surfaces agree to about 1–2 mm, except at some sections at critical depth, which can differ by a few centimetres. Bridges, culverts, weirs, levees and blocked obstructions are not supported yet (they are skipped with a warning), and profiles made from an unsteady flow file are steady computations, not unsteady results. Check results against HEC-RAS before relying on them (see tools/verify.js).',
       upFiles: '⭱ Upload files', upFilesTip: 'Choose .prj .g01 .f01 .p01 files',
       upFolder: '⭱ Upload folder', upFolderTip: 'Choose a whole HEC-RAS project folder',
       run: '▶ Compute', reset: 'Reset to files',
@@ -120,7 +120,7 @@
         <div><b>Junctions</b>Subcritical: upstream reaches start at the water surface of the first section of the downstream reach (no junction loss). Reaches without flow data take the sum of the reaches flowing in.</div>`,
       emptyRun: 'Press “Compute” to see results', pending: 'Inputs changed. Press “Compute” to update',
       running: 'Computing…', done: (ms, p, n) => `✓ Computed in ${ms} ms · ${p} profile${p > 1 ? 's' : ''} · ${n} sections`, failed: '✕ Computation failed',
-      errTitle: 'Error:', noProject: 'No geometry file (.g##) among the chosen files', unsteady: (p) => `Plan ${p} is an unsteady flow plan, which is not supported; the first steady flow file is used instead`, noFlow: 'No steady flow file (.f##) found',
+      errTitle: 'Error:', noProject: 'No geometry file (.g##) among the chosen files', unsteady: (p) => `Plan ${p} is an unsteady flow plan, which is not supported; the first steady flow file is used instead`, noFlow: 'No steady flow file (.f##) found', noXS: (f) => `${f} has no cross sections`,
       kUpWs: (rs) => `Upstream water surface · RS ${rs}`, kUpS: (d, u) => `${d} ${u} above the bed`,
       kVmax: 'Max channel velocity', kVmaxS: (rs, r) => `at RS ${rs} · ${r}`,
       kFr: 'Froude number', kFrS: (a, b) => `min ${a} · max ${b}`,
@@ -201,10 +201,13 @@
   function guessUnits(text) { const m = /^Type RM Length L Ch R = 1 ,[^,]*,([^,]*),([^,]*)/m.exec(text); return m && +m[2] > 1500 ? 'EN' : 'SI'; }
 
   function openProject(files, name) {
-    try { P = buildProject(files, name); } catch (e) { showError(e.message); return false; }
+    const keepP = P, keepS = S, keepSel = sel;
+    try {
+      P = buildProject(files, name);
+      const cur = P.plans.find(p => p.ext === P.prj.currentPlan) || P.plans[0];
+      setPlan(cur.ext);
+    } catch (e) { P = keepP; S = keepS; sel = keepSel; showError(e.message); return false; }
     showError('');
-    const cur = P.plans.find(p => p.ext === P.prj.currentPlan) || P.plans[0];
-    setPlan(cur.ext);
     curFile = P.plans.find(p => p.ext === S.plan)?.file || Object.keys(P.files)[0];
     renderFilesList();
     needRun(true);
@@ -218,17 +221,19 @@
     S = { plan: pl.ext, start: pl.start, regime: pl.regime || 'sub', prof: S ? S.prof : 0, scale: 1, geomExt: null, flowExt: null };
     setGeom(geomExt); setFlow(flowExt);
   }
+  // setGeom and setFlow read the file first and change the state only when it reads; they throw otherwise
   function setGeom(ext) {
-    S.geomExt = ext;
-    S.G = R.readGeom(P.files[P.geoms.find(g => g.ext === ext).file]);
-    const r = S.G.reaches.find(r => r.xs.length);
-    sel = r ? { k: R.key(r.river, r.reach), i: 0 } : null;
+    const gf = P.geoms.find(g => g.ext === ext), G = R.readGeom(P.files[gf.file]);
+    const r = G.reaches.find(r => r.xs.length);
+    if (!r) throw new Error(t('noXS', gf.file));
+    S.geomExt = ext; S.G = G;
+    sel = { k: R.key(r.river, r.reach), i: 0 };
     NV.fit = true;
   }
   function setFlow(ext) {
-    S.flowExt = ext;
     const fl = P.flows.find(f => f.ext === ext), text = P.files[fl.file];
-    S.F = fl.unsteady ? R.readUnsteady(text, S.start) : R.readFlow(text); S.F0 = JSON.stringify(S.F);
+    const F = fl.unsteady ? R.readUnsteady(text, S.start) : R.readFlow(text);
+    S.flowExt = ext; S.F = F; S.F0 = JSON.stringify(S.F);
     S.prof = Math.min(S.prof || 0, Math.max(0, S.F.profiles.length - 1));
   }
   const reachOf = (k) => S.G.reaches.find(r => R.key(r.river, r.reach) === k);
@@ -288,6 +293,7 @@
     opts($('sel-flow'), P.flows.map(f => [f.ext, `${f.ext} · ${f.title}`]), S.flowExt);
     opts($('sel-regime'), ['sub', 'super', 'mixed'].map(r => [r, t('regimes')[r]]), S.regime);
     opts($('sel-prof'), S.F.profiles.map((p, i) => [String(i), p]), String(S.prof));
+    $('q-scale').value = String(+(S.scale * 100).toFixed(6)); // setPlan resets the scale to 100%
     $('q-scale').classList.toggle('changed', S.scale !== 1);
     const nxs = S.G.reaches.reduce((a, r) => a + r.xs.length, 0);
     $('units-info').textContent = t('unitsInfo', P.prj.units, nxs, S.G.reaches.filter(r => r.xs.length).length) + (S.F.fromUnsteady ? ' · ' + t('fromU', flowFile()) : '');
@@ -316,9 +322,15 @@
     const F0 = JSON.parse(S.F0); R.setDateProfile(F0, tm); S.F0 = JSON.stringify(F0); // the date profile counts as from the file, not an edit
     needRun(true);
   });
-  $('sel-plan').addEventListener('change', (e) => { setPlan(e.target.value); needRun(true); });
-  $('sel-geom').addEventListener('change', (e) => { setGeom(e.target.value); needRun(true); });
-  $('sel-flow').addEventListener('change', (e) => { setFlow(e.target.value); needRun(true); });
+  // a file that cannot be read leaves the previous plan / geometry / flow in place and shows why
+  function guarded(fn) {
+    const keepS = S, keepSel = sel;
+    S = Object.assign({}, S);
+    try { fn(); showError(''); needRun(true); } catch (e) { S = keepS; sel = keepSel; showError(e.message); renderSetup(); }
+  }
+  $('sel-plan').addEventListener('change', (e) => guarded(() => setPlan(e.target.value)));
+  $('sel-geom').addEventListener('change', (e) => guarded(() => setGeom(e.target.value)));
+  $('sel-flow').addEventListener('change', (e) => guarded(() => setFlow(e.target.value)));
   $('sel-regime').addEventListener('change', (e) => { S.regime = e.target.value; needRun(false); });
   $('sel-prof').addEventListener('change', (e) => { S.prof = +e.target.value; renderAll(); });
   $('q-scale').addEventListener('change', (e) => {
@@ -453,7 +465,7 @@
   }
   $('sel-proj').addEventListener('change', (e) => {
     const s = SAMPLES.find(s => s.id === e.target.value);
-    if (s) { store.set('ras-proj', s.id); S = null; openProject(s.files, s.name); }
+    if (s) { store.set('ras-proj', s.id); const keepS = S; S = null; if (!openProject(s.files, s.name)) S = keepS; }
   });
 
   // ---------- KPIs ----------

@@ -5,7 +5,7 @@
 // Reference: HEC-RAS → Profile Output Table (Standard Table 1) → File → Copy to Clipboard (or Write to text file),
 // pasted into a .csv/.txt file. Tab, comma or semicolon separated; the units row under the header is skipped.
 // Columns used when present: River, Reach, River Sta, Profile, Q Total, Min Ch El, W.S. Elev, Crit W.S., E.G. Elev,
-// E.G. Slope, Vel Chnl, Flow Area, Top Width, Froude # Chl. Without --ref, every file in <folder>/ref/ named after
+// E.G. Slope, Vel Chnl, Flow Area, Top Width, Froude # Chl, Q Left, Q Channel, Q Right. Without --ref, every file in <folder>/ref/ named after
 // a plan (p01.csv, p01.txt, ...) is checked against that plan.
 // Exit code 1 when any |ΔWS| is above --tol (default 0.02 m in SI, 0.06 ft in US units).
 'use strict';
@@ -46,7 +46,7 @@ function compare(mine, ref, tol, units) {
   };
   const u = units === 'SI' ? { len: 'm', v: 'm/s', q: 'm³/s' } : { len: 'ft', v: 'ft/s', q: 'cfs' };
   console.log(`  matched ${pairs.length} of ${ref.length} HEC-RAS rows` + (missing.length ? `, ${missing.length} without a section here (first: RS ${missing[0].rs} ${missing[0].profile})` : ''));
-  const fields = [['ws', 'W.S. Elev', u.len, 3], ['eg', 'E.G. Elev', u.len, 3], ['crit', 'Crit W.S.', u.len, 3], ['vch', 'Vel Chnl', u.v, 3], ['fr', 'Froude # Chl', '', 3], ['A', 'Flow Area', '', 2], ['T', 'Top Width', u.len, 2], ['Q', 'Q Total', u.q, 3]];
+  const fields = [['ws', 'W.S. Elev', u.len, 3], ['eg', 'E.G. Elev', u.len, 3], ['crit', 'Crit W.S.', u.len, 3], ['vch', 'Vel Chnl', u.v, 3], ['fr', 'Froude # Chl', '', 3], ['A', 'Flow Area', '', 2], ['T', 'Top Width', u.len, 2], ['Q', 'Q Total', u.q, 3], ['sf', 'E.G. Slope', '', 6], ['qL', 'Q Left', u.q, 3], ['qC', 'Q Channel', u.q, 3], ['qR', 'Q Right', u.q, 3]];
   console.log('  ' + 'field'.padEnd(14) + 'n'.padStart(6) + 'max |Δ|'.padStart(12) + 'mean Δ'.padStart(12) + 'RMSE'.padStart(12));
   for (const [f, name, un, d] of fields) {
     const s = stat(f); if (!s) continue;
@@ -57,12 +57,12 @@ function compare(mine, ref, tol, units) {
     console.log(`  largest W.S. differences:`);
     for (const p of worst) console.log(`    ${p.mine.river} ${p.mine.reach} RS ${String(p.mine.rs).padEnd(10)} ${String(p.mine.profile).padEnd(12)} HEC-RAS ${p.ref.ws.toFixed(3)}  here ${p.mine.ws.toFixed(3)}  Δ ${(p.mine.ws - p.ref.ws >= 0 ? '+' : '') + (p.mine.ws - p.ref.ws).toFixed(3)}`);
   }
-  const over = pairs.filter(p => Math.abs(p.mine.ws - p.ref.ws) > tol).length;
+  const over = pairs.filter(p => !(Math.abs(p.mine.ws - p.ref.ws) <= tol)).length; // a NaN WS is a failure
   return { pairs, over };
 }
 
 function writeDiff(file, pairs) {
-  const F = ['Q', 'ws', 'eg', 'crit', 'vch', 'fr', 'A', 'T'];
+  const F = ['Q', 'ws', 'eg', 'crit', 'sf', 'vch', 'fr', 'A', 'T', 'qL', 'qC', 'qR'];
   const L = [['River', 'Reach', 'River Sta', 'Profile', ...F.flatMap(f => [`${f} HEC-RAS`, `${f} here`, `${f} diff`])].join(',')];
   for (const { ref, mine } of pairs) L.push([mine.river, mine.reach, mine.rs, mine.profile, ...F.flatMap(f => {
     const a = ref[f], b = mine[f];
