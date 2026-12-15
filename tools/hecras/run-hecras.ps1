@@ -54,6 +54,8 @@ foreach ($p in $Plans) {
   & $exe $prj.FullName $p
   $csv = Join-Path $work "ref\$p.csv"
   if ($LASTEXITCODE -eq 0 -and (Test-Path $csv)) { Copy-Item $csv (Join-Path $Out "$p.csv") -Force; Write-Host "saved $(Join-Path $Out "$p.csv")"
+    $st = Join-Path $work "ref\$p.struct.csv"
+    if (Test-Path $st) { Copy-Item $st (Join-Path $Out "$p.struct.csv") -Force }
     $logFile = Get-ChildItem $work -Filter '*.LOG' | Select-Object -First 1
     if ($Log -and $logFile) { Copy-Item $logFile.FullName (Join-Path $Out "$p.log") -Force; Write-Host "saved $(Join-Path $Out "$p.log")" }
   }

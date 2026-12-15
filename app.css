@@ -286,9 +286,9 @@ pre.file .b { color: var(--ink); font-weight: 600; }
 .xs-svg .ineff.off { opacity: .35; }
 .xs-svg .ineff.off line { stroke-dasharray: 4 3; }
 .swatch.ineff-key { background: repeating-linear-gradient(45deg, var(--ink-2) 0 1.2px, transparent 1.2px 5px); border: 1px solid var(--ink-2); }
-:root { --levee: #6b4fa3; --block: #8d8a84; }
-:root[data-theme="dark"] { --levee: #a98fe0; --block: #77746e; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --levee: #a98fe0; --block: #77746e; } }
+:root { --levee: #6b4fa3; --block: #8d8a84; --struct: #7b5a3c; }
+:root[data-theme="dark"] { --levee: #a98fe0; --block: #77746e; --struct: #b08a66; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --levee: #a98fe0; --block: #77746e; --struct: #b08a66; } }
 .xs-svg .block { fill: var(--block); stroke: var(--ink-2); stroke-width: 1; }
 .swatch.block-key { background: var(--block); border: 1px solid var(--ink-2); }
 .xs-svg .levee line, .xs-svg .levee path { stroke: var(--levee); stroke-width: 3; }
@@ -313,6 +313,8 @@ pre.file .b { color: var(--ink); font-weight: 600; }
 .pf-svg .xsm.sel { stroke: var(--accent); stroke-width: 2; }
 .pf-svg .xsdot { fill: var(--s-ws); }
 .pf-svg .jump { fill: var(--fill); }
+.pf-svg .struct rect { fill: var(--struct); opacity: .85; }
+.pf-svg .struct rect.lat { fill: none; stroke: var(--struct); stroke-width: 1.4; stroke-dasharray: 4 3; }
 .pf-svg .hit { fill: transparent; cursor: crosshair; }
 .pf-svg { touch-action: none; }
 .pf-svg.drag .hit { cursor: grabbing; }

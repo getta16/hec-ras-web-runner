@@ -12,7 +12,8 @@ Supported: subcritical / supercritical / mixed regime, flow change locations, kn
 boundaries, junctions (dendritic; energy balance across the junction with its lengths, as HEC-RAS's default energy
 method), flow splits and loops (with HEC-RAS's split flow optimization for two branches), ineffective flow areas (normal, multiple blocks, permanent), blocked obstructions, levees, multiple critical depth search, editing of Manning's n, bank stations, reach lengths, coefficients, flows and BCs,
 download of edited files and profile-table CSV.
-Not yet: bridges, culverts, inline/lateral structures, unsteady flow.
+Structures: inline weirs, culverts (circular and box), bridges (energy, momentum, Yarnell, pressure and weir flow) and lateral
+weirs (see "Structures" below). Not yet: unsteady flow, and the parts of structures listed there; they are skipped with a warning.
 
 The standard step follows the trial procedure of the HEC-RAS Hydraulic Reference Manual (projected depth, 70% step,
 secant, 50% depth limit, Froude check, minimum-error and critical-depth fallbacks), with the plan's Num of Std Step
@@ -53,6 +54,12 @@ Max |ΔWS| over every section and profile of the samples (from `npm test`):
 | Split and loop · `loop` p01 | 72 | 0.001 m |
 | Split flow optimization · `loop` p03 | 72 | 0.002 m |
 | Steep split and loop, mixed · `loop` p02 | 72 | 0.005 m, except the sections below |
+| Inline weirs · `weirs` p01 | 336 | 0.004 m |
+| Inline weirs, steep, sub / super / mixed · `weirs` p02–p04 | 300 | 0.016 m |
+| Culverts · `culverts` p01 | 1100 | 0.012 m |
+| Culverts, steep, mixed · `culverts` p02 | 120 | 0.015 m |
+| Bridges · `bridges` p01 | 1584 | 0.007 m |
+| Lateral weirs · `laterals` p01 | 340 | 0.003 m |
 | Kraseaw · steady Peak/Mean/Min (`tools/hecras/ref/kraseaw`) | 240 | 0.016 m, except RS 50000–52000 Min |
 
 Critical depth follows HEC-RAS's parabolic method as its Log Output Level 5 log shows it (`critParabolic` in
@@ -65,7 +72,30 @@ from critical depth, uses all 20 and defaults to critical depth (39.620 m), alth
 subcritical root (39.845 m) that this engine finds. RS 51000–52000 follow (up to 0.11 m). About 70% of HEC-RAS's trial
 steps are plain secant steps; the limits it applies to the rest are not reproduced yet.
 
-`forms` and `loop` are test models written by `node tools/hecras/make-models.js` into `tools/hecras/ref/`; compute them again
+## Structures
+
+| | Computed | Skipped with a warning |
+|---|---|---|
+| Inline structure | weir, broad-crested or ogee, submergence | gates, culverts, outlets, skew |
+| Culvert | circular (charts 1–3) and box (charts 8–13), several barrels and groups, inlet / outlet control, road overflow | other shapes and charts, skew, blocked or buried barrels |
+| Bridge | energy, momentum, Yarnell, highest of them or a chosen one, pressure (sluice, orifice) and weir flow, different decks up- and downstream, piers | WSPRO, own bridge sections, abutments, skew |
+| Lateral structure | weir (head from the energy line or the water surface), flow out of the river | gates, culverts, outlets, connections to another reach or area, other crest types, supercritical or mixed runs |
+
+Only one structure between two sections is computed. What the models showed about HEC-RAS 7.0.2 beyond the manual:
+
+- A lateral weir takes water out of the river only when the plan optimizes it (`Optimized Weir`, Steady Flow > Options > Flow
+  Optimizations). Otherwise HEC-RAS leaves the profile as if the weir were not there; so does this page, and it says so.
+- Supercritical profiles start again from critical depth below a structure. Supercritical flow *through* a bridge is not
+  computed here (warning in supercritical and mixed runs); no reference model covers it.
+- Submergence and sluice coefficients, given as figures in the manual, were measured from HEC-RAS results.
+- When the water is within a few millimetres of the low chord, whether pressure flow starts can differ, and the level with it
+  (one case of an experiment with 3780 rows: 0.5 m). HEC-RAS itself gave two answers for that model.
+- With heads of several metres at a bridge HEC-RAS's own iterations scatter by up to about 0.03 m.
+
+`RAS_STRUCT_VARS` ("Q Weir;Energy EG") adds a table of output variables at structures, `pNN.struct.csv`, to `run-hecras.ps1`;
+`RAS_STRUCT_SIDES` is "0", or "1,2" for the two sides of bridges. HEC-RAS stops at a message box for a variable it does not know.
+
+`forms`, `loop`, `weirs`, `culverts`, `bridges` and `laterals` are test models written by `node tools/hecras/make-models.js` into `tools/hecras/ref/`; compute them again
 with `run-hecras.ps1 tools\hecras\ref\forms -Out tools\hecras\ref\forms`. `RAS_EXTRA_VARS` ("W.P. Total;Conv. Total;Crit Num")
 adds output variables to the tables. What they showed about HEC-RAS 7.0.2 beyond the manual:
 

@@ -1,0 +1,26 @@
+Plan Title=Steep, supercritical
+Program Version=7.02
+Short Identifier=Super
+Simulation Date=,,,
+Geom File=g02
+Flow File=f02
+Supercritical Flow
+K Sum by GR= 0 
+Std Step Tol= 0.003 
+Critical Tol= 0.003 
+Num of Std Step Trials= 20 
+Max Error Tol= 0.1 
+Flow Tol Ratio= 0.001 
+Split Flow NTrial= 30 
+Split Flow Tol= 0.006 
+Split Flow Ratio= 0.02 
+Log Output Level= 0 
+Friction Slope Method= 1 
+Calc Critical at every XS
+Parabolic Critical Depth
+Global Log Level= 0 
+Run HTab= 1 
+Run UNet= 0 
+Run Sediment= 0 
+Run PostProcess= 0 
+Run WQNet= 0 

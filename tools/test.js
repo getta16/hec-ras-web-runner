@@ -257,7 +257,40 @@ const flowOf = (Q, dn) => R.readFlow([`Flow Title=t`, 'Number of Profiles= 1 ', 
   check('split flow optimization: equal energies, flow conserved', [0, 1, 2].every(i => Math.abs(eg('North')[i].eg - eg('Branch')[i].eg) < 1e-3 && Math.abs(q('North', i) + q('Branch', i) - q('Upper', i)) < 1e-6 && Math.abs(q('Lower', i) - q('Upper', i)) < 1e-6));
 }
 
-// ---------- 10. the page script parses (it needs a browser to run) ----------
+// ---------- 10. structures ----------
+{
+  const ref = (n) => project(readFolder(path.join(__dirname, 'hecras', 'ref', n)));
+  const at = (out, river, rs) => out.reaches.find(r => r.river === river).res.find(r => r.rs === String(rs)).p;
+  const note = (s) => (s.notes.find(n => n.code === 'struct') || {}).info;
+  const warn = (out, c) => out.warnings.find(w => w.code === c);
+
+  // lateral weirs: the flow below is the flow above less the weir flow; only where the plan optimizes it
+  const L = ref('laterals'), lat = runPlan(L, 'p01').out, i = 4;
+  const up = at(lat, 'Level', 500)[i], dn = at(lat, 'Level', 400)[i];
+  near('lateral weir: flow conserved', dn.Q + note(up).Q, up.Q, 1e-6);
+  // level crest at 12.2, 80 m long, 10 m below RS 500; the energy line is straight between the sections
+  const hd = (s) => up.eg + (dn.eg - up.eg) * s / 100 - 12.2; let sum = 0; for (let k = 0; k < 800; k++) sum += 1.1 * Math.max(0, hd(10 + (k + 0.5) * 0.1)) ** 1.5 * 0.1;
+  near('lateral weir: Q = ∫ C·h^1.5 dx along the crest', note(up).Q, sum, 0.01);
+  check('lateral weir: less flow also below the junction', at(lat, 'Stem', 400)[i].Q < 200 - 1);
+  check('lateral weir not optimized: no flow taken out, with a warning', at(lat, 'Idle', 100)[i].Q === 180 && warn(lat, 'latIdle').rs === '490');
+
+  // bridges: the method the file selects, reported with the result
+  const B = ref('bridges'), br = runPlan(B, 'p01').out, m = (r) => at(br, r, 300).map(s => note(s).method);
+  check('bridge: methods reported', m('Deck').includes('energy') && m('Deck').includes('pressure') && m('Deck').includes('pressureWeir') && m('Yarnell').includes('yarnell') && m('Momentum').includes('momentum') && m('Energy').every(v => v === 'energy'));
+
+  // what cannot be computed is skipped with its reason, and the reasons of one run do not stay for the next
+  const G = R.readGeom(B.files[B.byExt.g01]), F = R.readFlow(B.files[B.byExt.f01]), go = (g, o) => R.compute(g, F, Object.assign({ units: 'SI', regime: 'sub' }, o));
+  G.reaches[0].structs[0].no.push('WSPRO');
+  const sk = go(G); check('unsupported bridge skipped with its reason', /Bridge.*: WSPRO/.test((warn(sk, 'skipped') || {}).kinds || '') && !at(sk, G.reaches[0].river, 300).some(note), JSON.stringify(sk.warnings));
+  check('bridge in a supercritical or mixed run is warned about', !!warn(go(G, { regime: 'mixed' }), 'bridgeSuper') && !warn(go(G), 'bridgeSuper'));
+  const LG = R.readGeom(L.files[L.byExt.g01]), LF = R.readFlow(L.files[L.byExt.f01]), opt = { units: 'SI', optLat: ['Level|Main|490'] };
+  const mix = R.compute(LG, LF, { ...opt, regime: 'mixed' }), again = R.compute(LG, LF, { ...opt, regime: 'sub' });
+  check('lateral weir: skipped in mixed flow, computed again in subcritical', /subcritical/.test((warn(mix, 'skipped') || {}).kinds || '') && !warn(again, 'skipped') && at(again, 'Level', 100)[i].Q < 180);
+  const two = R.readGeom(B.files[B.byExt.g01]), s0 = two.reaches[0].structs[0]; two.reaches[0].structs.push(Object.assign({}, s0, { rs: '240', rsN: 240, no: [] }));
+  check('second structure between two sections is warned about', /RS 240.*second structure/.test((warn(go(two), 'skipped') || {}).kinds || ''));
+}
+
+// ---------- 11. the page script parses (it needs a browser to run) ----------
 {
   let msg = ''; try { new (require('vm').Script)(fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8')); } catch (e) { msg = e.message; }
   check('app.js parses', !msg, msg);

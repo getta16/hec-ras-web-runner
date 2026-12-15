@@ -39,10 +39,16 @@
 
 ## ระยะที่ 3: โครงสร้างชลศาสตร์
 
-1. Inline structure และฝาย: สูตรน้ำล้นฝาย และการลดอัตราการไหลเมื่อท้ายน้ำสูงจนฝายจม (submergence)
-2. Culvert: สมการ FHWA ทั้งกรณีควบคุมด้านทางเข้าและด้านทางออก
-3. Bridge: วิธี energy ก่อน แล้วจึงเพิ่ม momentum, Yarnell, pressure/weir flow
-4. Lateral structure
+เสร็จ 2026-12-15 เทียบกับ HEC-RAS 7.0.2 ด้วยโมเดลทดสอบ `weirs`, `culverts`, `bridges`, `laterals` (รายละเอียดและข้อจำกัดอยู่ใน README)
+
+- [x] ฝายขวางลำน้ำ (broad-crested, ogee, submergence): ต่างไม่เกิน 0.016 ม.
+- [x] ท่อลอดกลมและเหลี่ยม inlet/outlet control และน้ำล้นถนน: ต่างไม่เกิน 0.015 ม.
+- [x] สะพาน: energy, momentum, Yarnell, pressure/weir flow: ต่างไม่เกิน 0.007 ม.
+- [x] ฝายด้านข้าง เมื่อ plan เลือก optimize: ต่างไม่เกิน 0.003 ม.
+- [ ] ตรวจกับโมเดลจริงที่มีโครงสร้าง (ตอนนี้ตรวจกับโมเดลทดสอบที่สร้างเองเท่านั้น)
+- [ ] ประตูน้ำใน inline/lateral structure
+- [ ] ฝายด้านข้างที่น้ำไหลไปเข้า reach อื่นหรือ storage area
+- [ ] การไหลแบบ supercritical ผ่านสะพาน, WSPRO, หน้าตัดภายในสะพานที่กำหนดเอง, abutment, โครงสร้างวางเฉียง, ท่อรูปอื่น
 
 ## ระยะที่ 4: ประสบการณ์ใช้งาน
 

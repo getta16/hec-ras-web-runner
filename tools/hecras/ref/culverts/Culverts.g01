@@ -1,0 +1,777 @@
+Geom Title=Culverts
+Program Version=7.02
+Viewing Rectangle= 0 , 1 , 1 , 0 
+
+River Reach=Circ            ,Main            
+Reach XY= 2 
+               0               0             300               0
+Rch Text X Y=0,0
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,400     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,30,30,30
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 2 ,250     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Bridge Culvert--1,0,-1,-1, 0 
+Deck Dist Width WeirC Skew NumUp NumDn MinLoCord MaxHiCord MaxSubmerge Is_Ogee
+5,20,1.66,0, 2, 2, , , 0.95, 0, 0,0,,
+       0      52
+      60      60
+                
+       0      52
+      60      60
+                
+Culvert=1,2,,20,0.013,0.5,1,1,1,10.05,26,10,26,Culvert # 1    , 0 ,5
+BC Design=,, 0 ,, 0 ,,, 0 ,,,,,
+
+Type RM Length L Ch R = 1 ,200     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Box             ,Main            
+Reach XY= 2 
+               0             500             300             500
+Rch Text X Y=0,500
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,400     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,30,30,30
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 2 ,250     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Bridge Culvert--1,0,-1,-1, 0 
+Deck Dist Width WeirC Skew NumUp NumDn MinLoCord MaxHiCord MaxSubmerge Is_Ogee
+5,20,1.66,0, 2, 2, , , 0.95, 0, 0,0,,
+       0      52
+      60      60
+                
+       0      52
+      60      60
+                
+Culvert=2,2,3,20,0.013,0.5,0.8,8,1,10.05,26,10,26,Culvert # 1    , 0 ,5
+BC Design=,, 0 ,, 0 ,,, 0 ,,,,,
+
+Type RM Length L Ch R = 1 ,200     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Steep           ,Main            
+Reach XY= 2 
+               0            1000             300            1000
+Rch Text X Y=0,1000
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,400     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,30,30,30
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 2 ,250     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Bridge Culvert--1,0,-1,-1, 0 
+Deck Dist Width WeirC Skew NumUp NumDn MinLoCord MaxHiCord MaxSubmerge Is_Ogee
+5,20,1.66,0, 2, 2, , , 0.95, 0, 0,0,,
+       0      52
+      60      60
+                
+       0      52
+      60      60
+                
+Culvert=1,2,,20,0.013,0.5,1,1,1,10.6,26,10,26,Culvert # 1    , 0 ,5
+BC Design=,, 0 ,, 0 ,,, 0 ,,,,,
+
+Type RM Length L Ch R = 1 ,200     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Long            ,Main            
+Reach XY= 2 
+               0            1500             300            1500
+Rch Text X Y=0,1500
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,400     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,70,70,70
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 2 ,250     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Bridge Culvert--1,0,-1,-1, 0 
+Deck Dist Width WeirC Skew NumUp NumDn MinLoCord MaxHiCord MaxSubmerge Is_Ogee
+5,60,1.66,0, 2, 2, , , 0.95, 0, 0,0,,
+       0      52
+      60      60
+                
+       0      52
+      60      60
+                
+Culvert=2,2,2,60,0.013,0.4,1,8,2,10.1,26,10,26,Culvert # 1    , 0 ,5
+BC Design=,, 0 ,, 0 ,,, 0 ,,,,,
+
+Type RM Length L Ch R = 1 ,200     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=SteepBox        ,Main            
+Reach XY= 2 
+               0            2000             300            2000
+Rch Text X Y=0,2000
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,400     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 2 ,250     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Bridge Culvert--1,0,-1,-1, 0 
+Deck Dist Width WeirC Skew NumUp NumDn MinLoCord MaxHiCord MaxSubmerge Is_Ogee
+5,40,1.66,0, 2, 2, , , 0.95, 0, 0,0,,
+       0      52
+      60      60
+                
+       0      52
+      60      60
+                
+Culvert=2,2,2,40,0.013,0.4,1,8,1,10.8,26,10,26,Culvert # 1    , 0 ,5
+BC Design=,, 0 ,, 0 ,,, 0 ,,,,,
+
+Type RM Length L Ch R = 1 ,200     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Cmp             ,Main            
+Reach XY= 2 
+               0            2500             300            2500
+Rch Text X Y=0,2500
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,400     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,30,30,30
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 2 ,250     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Bridge Culvert--1,0,-1,-1, 0 
+Deck Dist Width WeirC Skew NumUp NumDn MinLoCord MaxHiCord MaxSubmerge Is_Ogee
+5,20,1.66,0, 2, 2, , , 0.95, 0, 0,0,,
+       0      52
+      60      60
+                
+       0      52
+      60      60
+                
+Culvert=1,2,,20,0.024,0.9,1,2,3,10.05,26,10,26,Culvert # 1    , 0 ,5
+BC Design=,, 0 ,, 0 ,,, 0 ,,,,,
+
+Type RM Length L Ch R = 1 ,200     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Bevel           ,Main            
+Reach XY= 2 
+               0            3000             300            3000
+Rch Text X Y=0,3000
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,400     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,30,30,30
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 2 ,250     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Bridge Culvert--1,0,-1,-1, 0 
+Deck Dist Width WeirC Skew NumUp NumDn MinLoCord MaxHiCord MaxSubmerge Is_Ogee
+5,20,1.66,0, 2, 2, , , 0.95, 0, 0,0,,
+       0      52
+      60      60
+                
+       0      52
+      60      60
+                
+Culvert=2,2,3,20,0.013,0.2,1,10,2,10.05,26,10,26,Culvert # 1    , 0 ,5
+BC Design=,, 0 ,, 0 ,,, 0 ,,,,,
+
+Type RM Length L Ch R = 1 ,200     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Barrels         ,Main            
+Reach XY= 2 
+               0            3500             300            3500
+Rch Text X Y=0,3500
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,400     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,30,30,30
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 2 ,250     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Bridge Culvert--1,0,-1,-1, 0 
+Deck Dist Width WeirC Skew NumUp NumDn MinLoCord MaxHiCord MaxSubmerge Is_Ogee
+5,20,1.66,0, 2, 2, , , 0.95, 0, 0,0,,
+       0      52
+      60      60
+                
+       0      52
+      60      60
+                
+Multiple Barrel Culv=2,1.5,2,20,0.013,0.5,1,8,1,10.05,10,2,Culvert # 1    , 0 ,5
+      18      18      21      21
+BC Design=,, 0 ,, 0 ,,, 0 ,,,,,
+
+Type RM Length L Ch R = 1 ,200     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Groups          ,Main            
+Reach XY= 2 
+               0            4000             300            4000
+Rch Text X Y=0,4000
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,400     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,30,30,30
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 2 ,250     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Bridge Culvert--1,0,-1,-1, 0 
+Deck Dist Width WeirC Skew NumUp NumDn MinLoCord MaxHiCord MaxSubmerge Is_Ogee
+5,20,1.66,0, 2, 2, , , 0.95, 0, 0,0,,
+       0      52
+      60      60
+                
+       0      52
+      60      60
+                
+Culvert=1,1.2,,20,0.013,0.5,1,1,1,10.4,20,10.3,20,Culvert # 1    , 0 ,5
+Multiple Barrel Culv=2,1.5,2,20,0.013,0.5,1,8,1,10.05,10,2,Culvert # 2    , 0 ,5
+      26      26      29      29
+BC Design=,, 0 ,, 0 ,,, 0 ,,,,,
+
+Type RM Length L Ch R = 1 ,200     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Road            ,Main            
+Reach XY= 2 
+               0            4500             300            4500
+Rch Text X Y=0,4500
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,400     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,30,30,30
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 2 ,250     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Bridge Culvert--1,0,-1,-1, 0 
+Deck Dist Width WeirC Skew NumUp NumDn MinLoCord MaxHiCord MaxSubmerge Is_Ogee
+5,20,1.66,0, 2, 2, , , 0.95, 0, 0,0,,
+       0      52
+    12.6    12.6
+                
+       0      52
+    12.6    12.6
+                
+Culvert=1,1.5,,20,0.013,0.5,1,1,1,10.05,26,10,26,Culvert # 1    , 0 ,5
+BC Design=,, 0 ,, 0 ,,, 0 ,,,,,
+
+Type RM Length L Ch R = 1 ,200     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=RoadLow         ,Main            
+Reach XY= 2 
+               0            5000             300            5000
+Rch Text X Y=0,5000
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,400     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,30,30,30
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.05      16   10.05      36   10.05      52   18.05
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.35,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 2 ,250     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Bridge Culvert--1,0,-1,-1, 0 
+Deck Dist Width WeirC Skew NumUp NumDn MinLoCord MaxHiCord MaxSubmerge Is_Ogee
+5,20,1.66,0, 4, 4, , , 0.95, 0, 0,0,,
+       0      12      40      52
+      14    11.8    11.8      14
+                                
+       0      12      40      52
+      14    11.8    11.8      14
+                                
+Culvert=1,1.5,,20,0.013,0.5,1,1,1,10.05,26,10,26,Culvert # 1    , 0 ,5
+BC Design=,, 0 ,, 0 ,,, 0 ,,,,,
+
+Type RM Length L Ch R = 1 ,200     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+

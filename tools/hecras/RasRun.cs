@@ -54,7 +54,8 @@ class RasRun {
         foreach (string m in Strs(c[1])) if (m != "") Console.WriteLine("    " + m);
         if (!ok) continue;
         Call("Output_Initialize", new object[0]);
-        File.WriteAllText(Path.Combine(refDir, ext + ".csv"), Table(), new UTF8Encoding(false));
+        File.WriteAllText(Path.Combine(refDir, ext + ".csv"), Table(Vars, false), new UTF8Encoding(false));
+        if (StructVars.Length > 0) File.WriteAllText(Path.Combine(refDir, ext + ".struct.csv"), Table(StructVars, true), new UTF8Encoding(false));
         Console.WriteLine("  wrote ref\\" + ext + ".csv");
       }
     } catch (Exception e) {
@@ -71,9 +72,15 @@ class RasRun {
   static readonly string[] Vars = Join(new[] { "Q Total", "Min Ch El", "W.S. Elev", "Crit W.S.", "E.G. Elev", "E.G. Slope", "Vel Chnl", "Flow Area", "Top Width", "Froude # Chl", "Q Left", "Q Channel", "Q Right" }, Extra);
   static string[] Join(string[] a, string[] b) { var l = new List<string>(a); l.AddRange(b); return l.ToArray(); }
 
-  static string Table() {
+  // RAS_STRUCT_VARS (same form) writes a second table, pNN.struct.csv, for the bridges, culverts and inline structures
+  static readonly string[] StructVars = (Environment.GetEnvironmentVariable("RAS_STRUCT_VARS") ?? "").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+
+  // RAS_STRUCT_SIDES: "0" (default), or "1,2" for bridges; an index or a variable the structure does not have stops HEC-RAS with a message box
+  static readonly int[] Sides = Array.ConvertAll((Environment.GetEnvironmentVariable("RAS_STRUCT_SIDES") ?? "0").Split(','), int.Parse);
+
+  static string Table(string[] Vars, bool structures) {
     var sb = new StringBuilder();
-    sb.Append("River\tReach\tRiver Sta\tProfile\t" + string.Join("\t", Vars) + "\n");
+    sb.Append("River\tReach\tRiver Sta\tProfile\t" + (structures ? "Side\t" : "") + string.Join("\t", Vars) + "\n");
     var va = new object[] { 0, S1(), S1() }; Call("Output_Variables", va);
     var vn = va[1] as Array; var ids = new int[Vars.Length];
     for (int v = 0; v < Vars.Length; v++) {
@@ -89,11 +96,13 @@ class RasRun {
         var na = new object[] { r, c, 0, S1(), S1() }; Call("Output_GetNodes", na);
         var rs = Strs(na[3]); var types = Strs(na[4]);
         for (int n = 1; n <= rs.Count; n++) {
-          if (types[n - 1].Trim() != "") continue; // bridges, culverts, inline structures
-          for (int p = 1; p <= profs.Count; p++) {
+          if ((types[n - 1].Trim() != "") != structures) continue; // bridges, culverts, inline structures
+          // inline structures and culverts have one result (0), bridges one upstream (1) and one downstream (2) inside them
+          foreach (int side in structures ? Sides : new[] { 0 }) for (int p = 1; p <= profs.Count; p++) {
             sb.Append(rivs[r - 1].Trim()).Append('\t').Append(rchs[c - 1].Trim()).Append('\t').Append(rs[n - 1].Trim()).Append('\t').Append(profs[p - 1].Trim());
+            if (structures) sb.Append('\t').Append(side);
             for (int v = 0; v < Vars.Length; v++) {
-              float val = Convert.ToSingle(Call("Output_NodeOutput", new object[] { r, c, n, 0, p, ids[v] }));
+              float val = Convert.ToSingle(Call("Output_NodeOutput", new object[] { r, c, n, side, p, ids[v] }));
               sb.Append('\t').Append(val.ToString("R", CultureInfo.InvariantCulture));
             }
             sb.Append('\n');

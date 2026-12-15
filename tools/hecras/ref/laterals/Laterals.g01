@@ -1,0 +1,1174 @@
+Geom Title=Lateral weirs
+Program Version=7.02
+Viewing Rectangle= 0 , 1 , 1 , 0 
+
+Junct Name=J1              
+Junct Desc=, 0 , 0 ,-1 ,0
+Junct X Y & Text X Y=450,-500,450,-500
+Up River,Reach=Stem            ,Upper           
+Up River,Reach=Side            ,Main            
+Dn River,Reach=Stem            ,Lower           
+Junc L&A=60,0
+Junc L&A=60,0
+Junc Method= 0 ,0 ,0
+
+River Reach=Level           ,Main            
+Reach XY= 2 
+               0               0             600               0
+Rch Text X Y=0,0
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,700     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.6      10    13.6      20    13.6      30    10.6      50    10.6
+      60    13.6      70    13.6      80    16.6
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,600     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.5      10    13.5      20    13.5      30    10.5      50    10.5
+      60    13.5      70    13.5      80    16.5
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.80,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.4      10    13.4      20    13.4      30    10.4      50    10.4
+      60    13.4      70    13.4      80    16.4
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.70,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 6 ,490     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Lateral Weir Pos= 0 
+Lateral Weir End=                ,                ,        ,                
+Lateral Weir Distance=10
+Lateral Weir TW Multiple XS=-1
+Lateral Weir WD=3
+Lateral Weir Coef=1.1
+Lateral Weir WSCriteria=0 
+Lateral Weir Flap Gates= 0 
+Lateral Weir Hagers EQN= 0 ,,,,,
+Lateral Weir SS=0.05,0.05,
+Lateral Weir Type= 0 
+Lateral Weir Connection Pos and Dist= 0 ,
+Lateral Weir SE= 2 
+       0    12.2      80    12.2
+LW OverFlow Method 2D= 0 
+LW OverFlow Use Velocity Into 2D= 0 
+
+Type RM Length L Ch R = 1 ,400     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.3      10    13.3      20    13.3      30    10.3      50    10.3
+      60    13.3      70    13.3      80    16.3
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.60,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.2      10    13.2      20    13.2      30    10.2      50    10.2
+      60    13.2      70    13.2      80    16.2
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.50,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.1      10    13.1      20    13.1      30    10.1      50    10.1
+      60    13.1      70    13.1      80    16.1
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.40,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0      16      10      13      20      13      30      10      50      10
+      60      13      70      13      80      16
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Slope           ,Main            
+Reach XY= 2 
+               0             500             600             500
+Rch Text X Y=0,500
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,700     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.6      10    13.6      20    13.6      30    10.6      50    10.6
+      60    13.6      70    13.6      80    16.6
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,600     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.5      10    13.5      20    13.5      30    10.5      50    10.5
+      60    13.5      70    13.5      80    16.5
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.80,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.4      10    13.4      20    13.4      30    10.4      50    10.4
+      60    13.4      70    13.4      80    16.4
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.70,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 6 ,490     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Lateral Weir Pos= 0 
+Lateral Weir End=                ,                ,        ,                
+Lateral Weir Distance=20
+Lateral Weir TW Multiple XS=-1
+Lateral Weir WD=3
+Lateral Weir Coef=1.1
+Lateral Weir WSCriteria=0 
+Lateral Weir Flap Gates= 0 
+Lateral Weir Hagers EQN= 0 ,,,,,
+Lateral Weir SS=0.05,0.05,
+Lateral Weir Type= 0 
+Lateral Weir Connection Pos and Dist= 0 ,
+Lateral Weir SE= 4 
+       0    12.6      90    12.1     200    12.3     330    12.2
+LW OverFlow Method 2D= 0 
+LW OverFlow Use Velocity Into 2D= 0 
+
+Type RM Length L Ch R = 1 ,400     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.3      10    13.3      20    13.3      30    10.3      50    10.3
+      60    13.3      70    13.3      80    16.3
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.60,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.2      10    13.2      20    13.2      30    10.2      50    10.2
+      60    13.2      70    13.2      80    16.2
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.50,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.1      10    13.1      20    13.1      30    10.1      50    10.1
+      60    13.1      70    13.1      80    16.1
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.40,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0      16      10      13      20      13      30      10      50      10
+      60      13      70      13      80      16
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Right           ,Main            
+Reach XY= 2 
+               0            1000             600            1000
+Rch Text X Y=0,1000
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,700     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.6      10    13.6      20    13.6      30    10.6      50    10.6
+      60    13.6      70    13.6      80    16.6
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,600     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.5      10    13.5      20    13.5      30    10.5      50    10.5
+      60    13.5      70    13.5      80    16.5
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.80,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.4      10    13.4      20    13.4      30    10.4      50    10.4
+      60    13.4      70    13.4      80    16.4
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.70,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 6 ,490     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Lateral Weir Pos= 3 
+Lateral Weir End=                ,                ,        ,                
+Lateral Weir Distance=10
+Lateral Weir TW Multiple XS=-1
+Lateral Weir WD=3
+Lateral Weir Coef=1.1
+Lateral Weir WSCriteria=0 
+Lateral Weir Flap Gates= 0 
+Lateral Weir Hagers EQN= 0 ,,,,,
+Lateral Weir SS=0.05,0.05,
+Lateral Weir Type= 0 
+Lateral Weir Connection Pos and Dist= 0 ,
+Lateral Weir SE= 2 
+       0    12.2     120    12.2
+LW OverFlow Method 2D= 0 
+LW OverFlow Use Velocity Into 2D= 0 
+
+Type RM Length L Ch R = 1 ,400     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.3      10    13.3      20    13.3      30    10.3      50    10.3
+      60    13.3      70    13.3      80    16.3
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.60,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.2      10    13.2      20    13.2      30    10.2      50    10.2
+      60    13.2      70    13.2      80    16.2
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.50,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.1      10    13.1      20    13.1      30    10.1      50    10.1
+      60    13.1      70    13.1      80    16.1
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.40,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0      16      10      13      20      13      30      10      50      10
+      60      13      70      13      80      16
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Left            ,Main            
+Reach XY= 2 
+               0            1500             600            1500
+Rch Text X Y=0,1500
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,700     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.6      10    13.6      20    13.6      30    10.6      50    10.6
+      60    13.6      70    13.6      80    16.6
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,600     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.5      10    13.5      20    13.5      30    10.5      50    10.5
+      60    13.5      70    13.5      80    16.5
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.80,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.4      10    13.4      20    13.4      30    10.4      50    10.4
+      60    13.4      70    13.4      80    16.4
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.70,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 6 ,490     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Lateral Weir Pos= 0 
+Lateral Weir End=                ,                ,        ,                
+Lateral Weir Distance=10
+Lateral Weir TW Multiple XS=-1
+Lateral Weir WD=3
+Lateral Weir Coef=1.1
+Lateral Weir WSCriteria=0 
+Lateral Weir Flap Gates= 0 
+Lateral Weir Hagers EQN= 0 ,,,,,
+Lateral Weir SS=0.05,0.05,
+Lateral Weir Type= 0 
+Lateral Weir Connection Pos and Dist= 0 ,
+Lateral Weir SE= 2 
+       0    12.2     120    12.2
+LW OverFlow Method 2D= 0 
+LW OverFlow Use Velocity Into 2D= 0 
+
+Type RM Length L Ch R = 1 ,400     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.3      10    13.3      20    13.3      30    10.3      50    10.3
+      60    13.3      70    13.3      80    16.3
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.60,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.2      10    13.2      20    13.2      30    10.2      50    10.2
+      60    13.2      70    13.2      80    16.2
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.50,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.1      10    13.1      20    13.1      30    10.1      50    10.1
+      60    13.1      70    13.1      80    16.1
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.40,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0      16      10      13      20      13      30      10      50      10
+      60      13      70      13      80      16
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Bank            ,Main            
+Reach XY= 2 
+               0            2000             600            2000
+Rch Text X Y=0,2000
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,700     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.6      10    13.6      20    13.6      30    10.6      50    10.6
+      60    13.6      70    13.6      80    16.6
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,600     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.5      10    13.5      20    13.5      30    10.5      50    10.5
+      60    13.5      70    13.5      80    16.5
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.80,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.4      10    13.4      20    13.4      30    10.4      50    10.4
+      60    13.4      70    13.4      80    16.4
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.70,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 6 ,490     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Lateral Weir Pos= 2 
+Lateral Weir End=                ,                ,        ,                
+Lateral Weir Distance=10
+Lateral Weir TW Multiple XS=-1
+Lateral Weir WD=3
+Lateral Weir Coef=1.1
+Lateral Weir WSCriteria=0 
+Lateral Weir Flap Gates= 0 
+Lateral Weir Hagers EQN= 0 ,,,,,
+Lateral Weir SS=0.05,0.05,
+Lateral Weir Type= 0 
+Lateral Weir Connection Pos and Dist= 0 ,
+Lateral Weir SE= 2 
+       0    12.2     120    12.2
+LW OverFlow Method 2D= 0 
+LW OverFlow Use Velocity Into 2D= 0 
+
+Type RM Length L Ch R = 1 ,400     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.3      10    13.3      20    13.3      30    10.3      50    10.3
+      60    13.3      70    13.3      80    16.3
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.60,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.2      10    13.2      20    13.2      30    10.2      50    10.2
+      60    13.2      70    13.2      80    16.2
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.50,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,60,100,150
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.1      10    13.1      20    13.1      30    10.1      50    10.1
+      60    13.1      70    13.1      80    16.1
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.40,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0      16      10      13      20      13      30      10      50      10
+      60      13      70      13      80      16
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Surface         ,Main            
+Reach XY= 2 
+               0            2500             600            2500
+Rch Text X Y=0,2500
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,700     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.6      10    13.6      20    13.6      30    10.6      50    10.6
+      60    13.6      70    13.6      80    16.6
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,600     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.5      10    13.5      20    13.5      30    10.5      50    10.5
+      60    13.5      70    13.5      80    16.5
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.80,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.4      10    13.4      20    13.4      30    10.4      50    10.4
+      60    13.4      70    13.4      80    16.4
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.70,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 6 ,490     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Lateral Weir Pos= 0 
+Lateral Weir End=                ,                ,        ,                
+Lateral Weir Distance=10
+Lateral Weir TW Multiple XS=-1
+Lateral Weir WD=3
+Lateral Weir Coef=1.1
+Lateral Weir WSCriteria=-1 
+Lateral Weir Flap Gates= 0 
+Lateral Weir Hagers EQN= 0 ,,,,,
+Lateral Weir SS=0.05,0.05,
+Lateral Weir Type= 0 
+Lateral Weir Connection Pos and Dist= 0 ,
+Lateral Weir SE= 2 
+       0    12.2      80    12.2
+LW OverFlow Method 2D= 0 
+LW OverFlow Use Velocity Into 2D= 0 
+
+Type RM Length L Ch R = 1 ,400     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.3      10    13.3      20    13.3      30    10.3      50    10.3
+      60    13.3      70    13.3      80    16.3
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.60,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.2      10    13.2      20    13.2      30    10.2      50    10.2
+      60    13.2      70    13.2      80    16.2
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.50,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.1      10    13.1      20    13.1      30    10.1      50    10.1
+      60    13.1      70    13.1      80    16.1
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.40,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0      16      10      13      20      13      30      10      50      10
+      60      13      70      13      80      16
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Two             ,Main            
+Reach XY= 2 
+               0            3000             600            3000
+Rch Text X Y=0,3000
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,700     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.6      10    13.6      20    13.6      30    10.6      50    10.6
+      60    13.6      70    13.6      80    16.6
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,600     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.5      10    13.5      20    13.5      30    10.5      50    10.5
+      60    13.5      70    13.5      80    16.5
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.80,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 6 ,590     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Lateral Weir Pos= 0 
+Lateral Weir End=                ,                ,        ,                
+Lateral Weir Distance=10
+Lateral Weir TW Multiple XS=-1
+Lateral Weir WD=3
+Lateral Weir Coef=1.1
+Lateral Weir WSCriteria=0 
+Lateral Weir Flap Gates= 0 
+Lateral Weir Hagers EQN= 0 ,,,,,
+Lateral Weir SS=0.05,0.05,
+Lateral Weir Type= 0 
+Lateral Weir Connection Pos and Dist= 0 ,
+Lateral Weir SE= 2 
+       0    12.5      60    12.5
+LW OverFlow Method 2D= 0 
+LW OverFlow Use Velocity Into 2D= 0 
+
+Type RM Length L Ch R = 1 ,500     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.4      10    13.4      20    13.4      30    10.4      50    10.4
+      60    13.4      70    13.4      80    16.4
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.70,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,400     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.3      10    13.3      20    13.3      30    10.3      50    10.3
+      60    13.3      70    13.3      80    16.3
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.60,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 6 ,390     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Lateral Weir Pos= 3 
+Lateral Weir End=                ,                ,        ,                
+Lateral Weir Distance=10
+Lateral Weir TW Multiple XS=-1
+Lateral Weir WD=3
+Lateral Weir Coef=1.1
+Lateral Weir WSCriteria=0 
+Lateral Weir Flap Gates= 0 
+Lateral Weir Hagers EQN= 0 ,,,,,
+Lateral Weir SS=0.05,0.05,
+Lateral Weir Type= 0 
+Lateral Weir Connection Pos and Dist= 0 ,
+Lateral Weir SE= 2 
+       0      12      60      12
+LW OverFlow Method 2D= 0 
+LW OverFlow Use Velocity Into 2D= 0 
+
+Type RM Length L Ch R = 1 ,300     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.2      10    13.2      20    13.2      30    10.2      50    10.2
+      60    13.2      70    13.2      80    16.2
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.50,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.1      10    13.1      20    13.1      30    10.1      50    10.1
+      60    13.1      70    13.1      80    16.1
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.40,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0      16      10      13      20      13      30      10      50      10
+      60      13      70      13      80      16
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Idle            ,Main            
+Reach XY= 2 
+               0            3500             600            3500
+Rch Text X Y=0,3500
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,700     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.6      10    13.6      20    13.6      30    10.6      50    10.6
+      60    13.6      70    13.6      80    16.6
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,600     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.5      10    13.5      20    13.5      30    10.5      50    10.5
+      60    13.5      70    13.5      80    16.5
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.80,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.4      10    13.4      20    13.4      30    10.4      50    10.4
+      60    13.4      70    13.4      80    16.4
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.70,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 6 ,490     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Lateral Weir Pos= 0 
+Lateral Weir End=                ,                ,        ,                
+Lateral Weir Distance=10
+Lateral Weir TW Multiple XS=-1
+Lateral Weir WD=3
+Lateral Weir Coef=1.1
+Lateral Weir WSCriteria=0 
+Lateral Weir Flap Gates= 0 
+Lateral Weir Hagers EQN= 0 ,,,,,
+Lateral Weir SS=0.05,0.05,
+Lateral Weir Type= 0 
+Lateral Weir Connection Pos and Dist= 0 ,
+Lateral Weir SE= 2 
+       0    12.2      80    12.2
+LW OverFlow Method 2D= 0 
+LW OverFlow Use Velocity Into 2D= 0 
+
+Type RM Length L Ch R = 1 ,400     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.3      10    13.3      20    13.3      30    10.3      50    10.3
+      60    13.3      70    13.3      80    16.3
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.60,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.2      10    13.2      20    13.2      30    10.2      50    10.2
+      60    13.2      70    13.2      80    16.2
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.50,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.1      10    13.1      20    13.1      30    10.1      50    10.1
+      60    13.1      70    13.1      80    16.1
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.40,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0      16      10      13      20      13      30      10      50      10
+      60      13      70      13      80      16
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Stem            ,Upper           
+Reach XY= 2 
+               0            -500             400            -500
+Rch Text X Y=0,-500
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,400     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.8      10    13.8      20    13.8      30    10.8      50    10.8
+      60    13.8      70    13.8      80    16.8
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=11.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.7      10    13.7      20    13.7      30    10.7      50    10.7
+      60    13.7      70    13.7      80    16.7
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=11.00,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 6 ,290     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+Lateral Weir Pos= 0 
+Lateral Weir End=                ,                ,        ,                
+Lateral Weir Distance=10
+Lateral Weir TW Multiple XS=-1
+Lateral Weir WD=3
+Lateral Weir Coef=1.1
+Lateral Weir WSCriteria=0 
+Lateral Weir Flap Gates= 0 
+Lateral Weir Hagers EQN= 0 ,,,,,
+Lateral Weir SS=0.05,0.05,
+Lateral Weir Type= 0 
+Lateral Weir Connection Pos and Dist= 0 ,
+Lateral Weir SE= 2 
+       0    12.6      80    12.6
+LW OverFlow Method 2D= 0 
+LW OverFlow Use Velocity Into 2D= 0 
+
+Type RM Length L Ch R = 1 ,200     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.6      10    13.6      20    13.6      30    10.6      50    10.6
+      60    13.6      70    13.6      80    16.6
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.5      10    13.5      20    13.5      30    10.5      50    10.5
+      60    13.5      70    13.5      80    16.5
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.80,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Side            ,Main            
+Reach XY= 2 
+               0            -900             400            -900
+Rch Text X Y=0,-900
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,400     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.8      10    13.8      20    13.8      30    10.8      50    10.8
+      60    13.8      70    13.8      80    16.8
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=11.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.7      10    13.7      20    13.7      30    10.7      50    10.7
+      60    13.7      70    13.7      80    16.7
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=11.00,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.6      10    13.6      20    13.6      30    10.6      50    10.6
+      60    13.6      70    13.6      80    16.6
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.5      10    13.5      20    13.5      30    10.5      50    10.5
+      60    13.5      70    13.5      80    16.5
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.80,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Stem            ,Lower           
+Reach XY= 2 
+             500            -500             900            -500
+Rch Text X Y=500,-500
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,400     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.3      10    13.3      20    13.3      30    10.3      50    10.3
+      60    13.3      70    13.3      80    16.3
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.60,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.2      10    13.2      20    13.2      30    10.2      50    10.2
+      60    13.2      70    13.2      80    16.2
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.50,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,100,100,100
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0    16.1      10    13.1      20    13.1      30    10.1      50    10.1
+      60    13.1      70    13.1      80    16.1
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.40,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 8 
+       0      16      10      13      20      13      30      10      50      10
+      60      13      70      13      80      16
+#Mann= 3 , 0 , 0 
+       0    0.06       0      20    0.03       0      60    0.06       0
+Bank Sta=20,60
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+

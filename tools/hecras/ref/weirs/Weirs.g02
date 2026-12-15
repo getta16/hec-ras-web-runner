@@ -1,0 +1,276 @@
+Geom Title=Inline weirs, steep
+Program Version=7.02
+Viewing Rectangle= 0 , 1 , 1 , 0 
+
+River Reach=High            ,Main            
+Reach XY= 2 
+               0               0             500               0
+Rch Text X Y=0,0
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,1000    ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      27      16      19      36      19      52      27
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=19.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,900     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      26      16      18      36      18      52      26
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=18.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,800     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      25      16      17      36      17      52      25
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=17.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,700     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      24      16      16      36      16      52      24
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=16.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,600     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      23      16      15      36      15      52      23
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=15.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 5 ,550     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+IW Pilot Flow= 0 
+#Inline Weir SE= 2 
+       0    18.5      52    18.5
+IW Dist,WD,Coef,Skew,MaxSub,Min_El,Is_Ogee,SpillHt,DesHd
+5,4,1.7,0, 0.95,,0, 0,0,0
+
+Type RM Length L Ch R = 1 ,500     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      22      16      14      36      14      52      22
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=14.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,400     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      21      16      13      36      13      52      21
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=13.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      20      16      12      36      12      52      20
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=12.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      19      16      11      36      11      52      19
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=11.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Low             ,Main            
+Reach XY= 2 
+               0             500             500             500
+Rch Text X Y=0,500
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,1000    ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      27      16      19      36      19      52      27
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=19.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,900     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      26      16      18      36      18      52      26
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=18.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,800     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      25      16      17      36      17      52      25
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=17.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,700     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      24      16      16      36      16      52      24
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=16.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,600     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      23      16      15      36      15      52      23
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=15.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 5 ,550     ,,,
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+Node Last Edited Time=Dec/15/2026 09:00:00
+IW Pilot Flow= 0 
+#Inline Weir SE= 2 
+       0    15.5      52    15.5
+IW Dist,WD,Coef,Skew,MaxSub,Min_El,Is_Ogee,SpillHt,DesHd
+5,4,1.7,0, 0.95,,0, 0,0,0
+
+Type RM Length L Ch R = 1 ,500     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      22      16      14      36      14      52      22
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=14.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,400     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      21      16      13      36      13      52      21
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=13.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      20      16      12      36      12      52      20
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=12.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,50,50,50
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      19      16      11      36      11      52      19
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=11.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      18      16      10      36      10      52      18
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,52
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=10.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
