@@ -66,7 +66,10 @@ class RasRun {
     return 0;
   }
 
-  static readonly string[] Vars = { "Q Total", "Min Ch El", "W.S. Elev", "Crit W.S.", "E.G. Elev", "E.G. Slope", "Vel Chnl", "Flow Area", "Top Width", "Froude # Chl", "Q Left", "Q Channel", "Q Right" };
+  // RAS_EXTRA_VARS adds output variables, separated by semicolons (for example "W.P. Total;Conv. Total;Crit Num")
+  static readonly string[] Extra = (Environment.GetEnvironmentVariable("RAS_EXTRA_VARS") ?? "").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+  static readonly string[] Vars = Join(new[] { "Q Total", "Min Ch El", "W.S. Elev", "Crit W.S.", "E.G. Elev", "E.G. Slope", "Vel Chnl", "Flow Area", "Top Width", "Froude # Chl", "Q Left", "Q Channel", "Q Right" }, Extra);
+  static string[] Join(string[] a, string[] b) { var l = new List<string>(a); l.AddRange(b); return l.ToArray(); }
 
   static string Table() {
     var sb = new StringBuilder();

@@ -1,0 +1,20 @@
+Proj Title=Section forms
+Current Plan=p01
+Default Exp/Contr=0.3,0.1
+SI Units
+Geom File=g01
+Geom File=g02
+Flow File=f01
+Plan File=p01
+Plan File=p02
+Plan File=p03
+Plan File=p04
+Y Axis Title=Elevation
+X Axis Title(PF)=Main Channel Distance
+X Axis Title(XS)=Station
+BEGIN DESCRIPTION:
+END DESCRIPTION:
+DSS Start Date=
+DSS Start Time=
+DSS End Date=
+DSS End Time=

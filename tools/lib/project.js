@@ -41,7 +41,7 @@ function runPlan(P, planExt, opt = {}) {
   const G = R.readGeom(P.files[P.byExt[gExt]]);
   const fText = P.files[P.byExt[fExt]];
   const F = fExt[0] === 'u' ? R.readUnsteady(fText, pl.start) : R.readFlow(fText);
-  const out = R.compute(G, F, Object.assign({ units: P.prj.units, regime: opt.regime || pl.regime || 'sub', maxTrials: pl.maxTrials, maxErr: pl.maxErr }, opt.compute));
+  const out = R.compute(G, F, Object.assign({ units: P.prj.units, regime: opt.regime || pl.regime || 'sub', maxTrials: pl.maxTrials, maxErr: pl.maxErr, critMulti: pl.critMulti, optJunc: pl.optJunc }, opt.compute));
   return { plan: pl, out, rows: rows(out) };
 }
 

@@ -14,7 +14,7 @@ const bisect = (f, a, b) => { for (let i = 0; i < 200; i++) { const m = (a + b) 
 
 // a cross section object as readGeom makes it
 const xsOf = (pts, opt = {}) => Object.assign({ rs: opt.rs || '1', lenL: 0, lenC: 0, lenR: 0, sta: pts.map(p => p[0]), elev: pts.map(p => p[1]),
-  mann: [[pts[0][0], 0.03]], bankL: pts[0][0], bankR: pts[pts.length - 1][0], exp: 0.3, cnt: 0.1, ineff: [] }, opt);
+  mann: [[pts[0][0], 0.03]], bankL: pts[0][0], bankR: pts[pts.length - 1][0], exp: 0.3, cnt: 0.1, ineff: [], block: [], levee: null }, opt);
 
 // ---------- 1. analytic: rectangular and trapezoidal channels ----------
 {
@@ -121,7 +121,7 @@ const flowOf = (Q, dn) => R.readFlow([`Flow Title=t`, 'Number of Profiles= 1 ', 
 
 // ---------- 5. against HEC-RAS 7.0.2 ----------
 // tools/hecras/ref/<sample>/pNN.csv: profile tables computed by HEC-RAS 7.0.2 (tools/hecras/run-hecras.ps1) from
-// data/<sample>, with the other files of that folder copied over the project first (Kraseaw: a steady plan p02
+// data/<sample> (or, for the models of tools/hecras/make-models.js, from that folder alone), with the other files of that folder copied over the project first (Kraseaw: a steady plan p02
 // with the Peak/Mean/Min flows this page derives from the unsteady file). Every |ΔWS| must stay within 2 cm,
 // except the known differences below, which must not grow.
 {
@@ -130,26 +130,32 @@ const flowOf = (Q, dn) => R.readFlow([`Flow Title=t`, 'Number of Profiles= 1 ', 
     // RS 50000 (Min): the first trial lies below critical depth, HEC-RAS restarts its trials from critical depth,
     // uses all 20 and defaults to critical depth, although the energy balance has a subcritical root (39.845);
     // RS 51000–52000 follow. (RS 235 Peak agrees since the parabolic critical-depth method.)
-    'kraseaw.p02': { rows: (r) => /^Min/.test(r.profile) && R.rsNum(r.rs) >= 50000 && R.rsNum(r.rs) <= 52000, max: 0.23 },
+    'kraseaw.p02': [{ rows: (r) => /^Min/.test(r.profile) && R.rsNum(r.rs) >= 50000 && R.rsNum(r.rs) <= 52000, max: 0.23 }],
+    // steep loop, mixed flow. South RS 100 (PF 1, PF 2): HEC-RAS's log finds that subcritical flow controls there, as this
+    // engine does, but its tables show the supercritical answer. Lower, PF 1: no supercritical answer exists at RS 600;
+    // HEC-RAS keeps its minimum-error trial, this engine uses critical depth
+    'loop.p02': [{ rows: (r) => r.river === 'South' && r.rs === '100' && r.profile !== 'PF 3', max: 0.83 }, { rows: (r) => r.reach === 'Lower' && r.profile === 'PF 1', max: 0.025 }],
   };
   const REF = path.join(__dirname, 'hecras', 'ref'), DATA = path.join(__dirname, '..', 'data');
   for (const id of fs.existsSync(REF) ? fs.readdirSync(REF) : []) {
-    const files = Object.assign(readFolder(path.join(DATA, id)), readFolder(path.join(REF, id)));
+    const files = Object.assign(fs.existsSync(path.join(DATA, id)) ? readFolder(path.join(DATA, id)) : {}, readFolder(path.join(REF, id)));
     const P = project(files);
     for (const n of fs.readdirSync(path.join(REF, id)).filter(n => /^p\d\d\.csv$/.test(n))) {
       const name = `${id}.${n.slice(0, 3)}`, known = KNOWN[name];
       const mine = new Map(runPlan(P, n.slice(0, 3)).rows.map(r => [`${r.river}|${r.reach}|${rsKey(r.rs)}|${r.profile}`, r]));
-      let worst = 0, at = '', worstKnown = 0, matched = 0, missing = 0;
+      const worstKnown = (known || []).map(() => 0);
+      let worst = 0, at = '', matched = 0, missing = 0;
       for (const h of readRef(path.join(REF, id, n))) {
         const m = mine.get(`${h.river}|${h.reach}|${rsKey(h.rs)}|${h.profile}`);
         if (!m) { missing++; continue; }
         matched++;
         const d = Number.isFinite(m.ws) ? Math.abs(m.ws - h.ws) : Infinity;
-        if (known && known.rows(h)) worstKnown = Math.max(worstKnown, d);
+        const kn = (known || []).findIndex(e => e.rows(h));
+        if (kn >= 0) worstKnown[kn] = Math.max(worstKnown[kn], d);
         else if (d > worst) { worst = d; at = `RS ${h.rs} ${h.profile}`; }
       }
       check(`HEC-RAS ${name}: ${matched} rows, |ΔWS| ≤ 0.02`, !missing && matched > 0 && worst <= 0.02, `max ${worst.toFixed(4)}${at ? ' at ' + at : ''}${missing ? `, ${missing} rows not found` : ''}`);
-      if (known) check(`HEC-RAS ${name}: known differences no larger than ${known.max}`, worstKnown <= known.max, `max ${worstKnown.toFixed(4)}`);
+      (known || []).forEach((e, i) => check(`HEC-RAS ${name}: known differences no larger than ${e.max}`, worstKnown[i] <= e.max, `max ${worstKnown[i].toFixed(4)}`));
     }
   }
 }
@@ -190,7 +196,7 @@ const flowOf = (Q, dn) => R.readFlow([`Flow Title=t`, 'Number of Profiles= 1 ', 
 // ---------- 8. critical depth corner cases, HEC-RAS log reader ----------
 {
   // lowest point at an end (one-sided slope): the parabolic start would sit on the bed; Q²T/(gA³) = 1 gives 1.2668 m
-  const x = { sta: [0, 50, 100], elev: [0, 5, 10], mann: [[0, 0.03]], bankL: 0, bankR: 100, ineff: [] };
+  const x = { sta: [0, 50, 100], elev: [0, 5, 10], mann: [[0, 0.03]], bankL: 0, bankR: 100, ineff: [], block: [], levee: null };
   const c = R.critWS(x, 20, { g: 9.81, kn: 1, sys: 'SI' });
   check('critical depth with the lowest point at an end', Math.abs(c - 1.2668) < 0.002, c.toFixed(4));
   // a slot under a wide flat: the first minimum the parabolic method reaches, as HEC-RAS (Kraseaw RS 235, Peak: 11.030 m,
@@ -204,6 +210,57 @@ const flowOf = (Q, dn) => R.readFlow([`Flow Title=t`, 'Number of Profiles= 1 ', 
   const a = out.steps.find(t => t.rs === '50000'), b = out.steps.find(t => t.rs === '70000');
   check('read-log.js: trials and critical-depth searches', a && a.trials.length === 21 && !a.final && a.n === 20 && out.crits[a.crit[0]].final === 129.99 && b && b.final && b.trials.length === 21,
     a ? `RS 50000: ${a.trials.length} trials, converged ${a.final}` : 'RS 50000 not found');
+}
+
+// ---------- 9. blocked obstructions, levees, multiple critical depths, flow splits ----------
+{
+  // channel 40–60 at 0, overbanks at 3; water at 4
+  const pts = [[0, 6], [0.01, 3], [38, 3], [40, 0], [60, 0], [62, 3], [99.99, 3], [100, 6]], base = { mann: [[0, 0.06], [40, 0.03], [60, 0.06]], bankL: 40, bankR: 60 };
+  const mk = (o) => xsOf(pts, Object.assign({}, base, o)), p0 = R.sectionProps(mk({}), 4, SI);
+  const bl = R.sectionProps(mk({ block: [{ a: 10, b: 20, el: 5 }] }), 4, SI), lowBl = R.sectionProps(mk({ block: [{ a: 10, b: 20, el: 3.5 }] }), 4, SI);
+  near('obstruction above WS takes its area out', p0.A - bl.A, 10, 1e-6);
+  near('obstruction above WS: both sides wetted, its ground not', bl.P - p0.P, 2 - 10, 1e-6);
+  near('overtopped obstruction: area', p0.A - lowBl.A, 5, 1e-6);
+  near('overtopped obstruction: both sides wetted', lowBl.P - p0.P, 1, 1e-6);
+  const same = R.sectionProps(mk({ block: [{ a: 5, b: 30, el: 2 }] }), 4, SI);
+  check('obstruction below the ground changes nothing', Math.abs(same.A - p0.A) < 1e-9 && Math.abs(same.K - p0.K) < 1e-9);
+  near('obstruction raises the minimum channel elevation', R.minEl(mk({ block: [{ a: 39, b: 61, el: 1 }] })), 1, 1e-9);
+  const lv = (el) => R.sectionProps(mk({ levee: { l: { sta: 20, el }, r: null } }), 4, SI);
+  near('levee above WS keeps the land behind it dry', p0.A - lv(4.5).A, 20 - 0.01 / 3 - 0.01 / 3 / 2, 1e-2);
+  check('water exactly at the levee does not pass', Math.abs(lv(4).A - lv(4.5).A) < 1e-9);
+  near('overtopped levee: full area', lv(3.5).A, p0.A, 1e-9);
+  near('overtopped levee: both faces wetted', lv(3.5).P - p0.P, 1, 1e-6);
+
+  // records as HEC-RAS writes them, and kept by writeGeom
+  const text = ['Geom Title=x', 'River Reach=R               ,A               ', 'Type RM Length L Ch R = 1 ,100,0,0,0', '#Sta/Elev= 4 ', '       0      10       0       0      50       0      50      10',
+    '#Mann= 1 , 0 , 0 ', '       0     .03       0', '#Block Obstruct= 2 ,-1 ', '       5      10       3      20      25     4.5', 'Bank Sta=0,50', 'Levee=-1,3,6,0,,,,', 'Exp/Cntr=0.3,0.1'].join('\r\n');
+  const G = R.readGeom(text), x = G.reaches[0].xs[0];
+  check('parse #Block Obstruct and Levee', JSON.stringify(x.block.map(b => [b.a, b.b, b.el])) === '[[5,10,3],[20,25,4.5]]' && x.levee.l.sta === 3 && x.levee.l.el === 6 && x.levee.r === null && x.bankR === 50);
+  x.bankR = 40; const y = R.readGeom(R.writeGeom(G)).reaches[0].xs[0];
+  check('obstructions and levees kept when another value is edited', y.bankR === 40 && y.block.length === 2 && y.levee.l.el === 6);
+
+  // critical depths of HEC-RAS's own tables (plans with critical depth at every section)
+  const { readRef } = require('./lib/project'), REF = path.join(__dirname, 'hecras', 'ref', 'forms');
+  // within 2 cm; up to 10 cm where the energy curve is flat and kinked (overbanks filling), where both answers have nearly the same energy
+  for (const [pl, g, multi, few] of [['p02', 'g02', false, 4], ['p03', 'g01', true, 3], ['p04', 'g02', true, 4]]) {
+    const gg = R.readGeom(fs.readFileSync(path.join(REF, 'Forms.' + g), 'latin1')), U = Object.assign({ critMulti: multi }, SI);
+    const d = readRef(path.join(REF, pl + '.csv')).map(r => Math.abs(R.critWS(gg.reaches[0].xs.find(x => x.rs === r.rs), r.Q, U) - r.crit));
+    const over = d.filter(v => !(v <= 0.02)).length;
+    check(`HEC-RAS forms.${pl}: critical depth`, over <= few && Math.max(...d) <= 0.1, `${d.length} sections, ${over} above 0.02, max ${Math.max(...d).toFixed(3)}`);
+  }
+  // a split without flows for its branches must not double the flow
+  const P = project(readFolder(path.join(__dirname, 'hecras', 'ref', 'loop'))), F = R.readFlow(P.files['Loop.f01']), L = R.readGeom(P.files['Loop.g01']);
+  F.changes = F.changes.filter(c => c.reach !== 'North');
+  let msg = ''; try { R.compute(L, F, { units: 'SI', regime: 'sub' }); } catch (e) { msg = e.message; }
+  check('branch of a flow split without a flow is an error', /flow split/.test(msg), msg);
+  const opt = runPlan(P, 'p03').out, eg = (n) => opt.reaches.find(r => r.reach === n).res[0].p, q = (n, i) => opt.reaches.find(r => r.reach === n).res[0].p[i].Q;
+  check('split flow optimization: equal energies, flow conserved', [0, 1, 2].every(i => Math.abs(eg('North')[i].eg - eg('Branch')[i].eg) < 1e-3 && Math.abs(q('North', i) + q('Branch', i) - q('Upper', i)) < 1e-6 && Math.abs(q('Lower', i) - q('Upper', i)) < 1e-6));
+}
+
+// ---------- 10. the page script parses (it needs a browser to run) ----------
+{
+  let msg = ''; try { new (require('vm').Script)(fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8')); } catch (e) { msg = e.message; }
+  check('app.js parses', !msg, msg);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

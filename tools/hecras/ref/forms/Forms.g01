@@ -1,0 +1,218 @@
+Geom Title=Blocked obstructions
+Program Version=7.02
+Viewing Rectangle= 0 , 1 , 1 , 0 
+
+River Reach=Test            ,Main            
+Reach XY= 2 
+               0               0            2400               0
+Rch Text X Y=0,0
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,1300    ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 15 
+       0   27.96       5   24.16      20   23.16      35   24.86      50   23.06
+      65   24.06      80   23.96     100   20.96     120   21.06     140   23.86
+     150   23.56     165   25.06     185   23.36     220   24.26     225   27.96
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.03       0     140    0.06       0
+Bank Sta=80,140
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=21.26,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1200    ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 13 
+       0   27.88       5   24.08      30   22.88      45   22.98      65   23.98
+      80   23.88     100   20.88     120   20.98     140   23.78     160   23.88
+     200   23.28     220   24.18     225   27.88
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.03       0     140    0.06       0
+#Block Obstruct= 1 ,0 
+       0      60   24.88
+Bank Sta=80,140
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=21.18,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1100    ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 13 
+       0    27.8       5      24      30    22.8      45    22.9      65    23.9
+      80    23.8     100    20.8     120    20.9     140    23.7     160    23.8
+     200    23.2     220    24.1     225    27.8
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.03       0     140    0.06       0
+#Block Obstruct= 1 ,0 
+     170     225      25
+Bank Sta=80,140
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=21.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,1000    ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 13 
+       0   27.72       5   23.92      30   22.72      45   22.82      65   23.82
+      80   23.72     100   20.72     120   20.82     140   23.62     160   23.72
+     200   23.12     220   24.02     225   27.72
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.03       0     140    0.06       0
+#Block Obstruct= 2 ,0 
+       0      40   24.52     180     225   25.22
+Bank Sta=80,140
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=21.02,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,900     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 13 
+       0   27.64       5   23.84      30   22.64      45   22.74      65   23.74
+      80   23.64     100   20.64     120   20.74     140   23.54     160   23.64
+     200   23.04     220   23.94     225   27.64
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.03       0     140    0.06       0
+#Block Obstruct= 3 ,-1 
+      15      35   25.64      50      60   24.14     165     175   24.64
+Bank Sta=80,140
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.94,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,800     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 13 
+       0   27.56       5   23.76      30   22.56      45   22.66      65   23.66
+      80   23.56     100   20.56     120   20.66     140   23.46     160   23.56
+     200   22.96     220   23.86     225   27.56
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.03       0     140    0.06       0
+#Block Obstruct= 1 ,-1 
+     105     112   22.06
+Bank Sta=80,140
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.86,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,700     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 13 
+       0   27.48       5   23.68      30   22.48      45   22.58      65   23.58
+      80   23.48     100   20.48     120   20.58     140   23.38     160   23.48
+     200   22.88     220   23.78     225   27.48
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.03       0     140    0.06       0
+#Block Obstruct= 1 ,-1 
+      70      92   24.48
+Bank Sta=80,140
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.78,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,600     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 13 
+       0    27.4       5    23.6      30    22.4      45    22.5      65    23.5
+      80    23.4     100    20.4     120    20.5     140    23.3     160    23.4
+     200    22.8     220    23.7     225    27.4
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.03       0     140    0.06       0
+#Block Obstruct= 1 ,-1 
+      10      75    22.9
+Bank Sta=80,140
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.70,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 13 
+       0   27.32       5   23.52      30   22.32      45   22.42      65   23.42
+      80   23.32     100   20.32     120   20.42     140   23.22     160   23.32
+     200   22.72     220   23.62     225   27.32
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.03       0     140    0.06       0
+#Block Obstruct= 1 ,-1 
+     140     180   24.32
+Bank Sta=80,140
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.62,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,400     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 13 
+       0   27.24       5   23.44      30   22.24      45   22.34      65   23.34
+      80   23.24     100   20.24     120   20.34     140   23.14     160   23.24
+     200   22.64     220   23.54     225   27.24
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.03       0     140    0.06       0
+#Block Obstruct= 1 ,-1 
+       0      60   32.24
+Bank Sta=80,140
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.54,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 13 
+       0   27.16       5   23.36      30   22.16      45   22.26      65   23.26
+      80   23.16     100   20.16     120   20.26     140   23.06     160   23.16
+     200   22.56     220   23.46     225   27.16
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.03       0     140    0.06       0
+#Block Obstruct= 1 ,-1 
+      98     125   21.16
+Bank Sta=80,140
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.46,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 13 
+       0   27.08       5   23.28      30   22.08      45   22.18      65   23.18
+      80   23.08     100   20.08     120   20.18     140   22.98     160   23.08
+     200   22.48     220   23.38     225   27.08
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.03       0     140    0.06       0
+#XS Ineff= 1 ,-1 
+     150     225   24.28
+Permanent Ineff=
+       F
+#Block Obstruct= 1 ,-1 
+      20      40   23.68
+Bank Sta=80,140
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.38,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 13 
+       0      27       5    23.2      30      22      45    22.1      65    23.1
+      80      23     100      20     120    20.1     140    22.9     160      23
+     200    22.4     220    23.3     225      27
+#Mann= 3 , 0 , 0 
+       0    0.07       0      80    0.03       0     140    0.06       0
+Bank Sta=80,140
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+

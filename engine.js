@@ -49,7 +49,7 @@
 
   // ---------- plan (.p##) ----------
   function readPlan(text) {
-    const p = { title: '', short: '', geom: null, flow: null, regime: 'sub', unsteady: false };
+    const p = { title: '', short: '', geom: null, flow: null, regime: 'sub', unsteady: false, optJunc: [] };
     for (const raw of text.split(/\r?\n/)) {
       const line = raw.trim();
       const [k, v] = splitKV(line);
@@ -64,6 +64,9 @@
       else if (k === 'Critical Tol') p.critTol = num(val);
       else if (k === 'Num of Std Step Trials') p.maxTrials = parseInt(val, 10);
       else if (k === 'Max Error Tol') p.maxErr = num(val);
+      else if (k === 'Optimized Junction') p.optJunc.push(val);
+      else if (/^Parabolic Critical Depth$/i.test(line)) p.critMulti = false;
+      else if (/^Secant Critical Depth$/i.test(line)) p.critMulti = true;
       else if (/^Subcritical Flow$/i.test(line)) p.regime = 'sub';
       else if (/^Supercritical Flow$/i.test(line)) p.regime = 'super';
       else if (/^Mixed Flow$/i.test(line)) p.regime = 'mixed';
@@ -115,7 +118,7 @@
         const type = parseInt(f[0], 10);
         if (type !== 1) { G.skipped.push({ river: reach.river, reach: reach.reach, rs: (f[1] || '').trim(), type: XS_TYPES[type] || String(type) }); xs = null; continue; }
         xs = { rs: (f[1] || '').trim(), lenL: num(f[2]) || 0, lenC: num(f[3]) || 0, lenR: num(f[4]) || 0,
-          sta: [], elev: [], mann: [], bankL: NaN, bankR: NaN, exp: 0.3, cnt: 0.1, cut: [], desc: '', ineff: [],
+          sta: [], elev: [], mann: [], bankL: NaN, bankR: NaN, exp: 0.3, cnt: 0.1, cut: [], desc: '', ineff: [], block: [], levee: null,
           ref: { type: i } };
         xs.rsN = rsNum(xs.rs);
         reach.xs.push(xs);
@@ -164,8 +167,18 @@
         while (flags.length < xs.ineff.length && j < lines.length && !lines[j].includes('=') && lines[j].trim()) { flags.push(...lines[j].trim().split(/\s+/)); j++; }
         flags.forEach((t, q) => { if (xs.ineff[q]) xs.ineff[q].perm = /^t/i.test(t); });
         i = j - 1;
-      } else if (k.startsWith('Levee')) xs.levee = true;
-      else if (k.startsWith('#Block Obstruct')) xs.block = parseInt(v, 10) || 0;
+      } else if (k === 'Levee') {
+        // left flag (-1 = set), station, elevation, right flag, station, elevation
+        const f = v.split(','), side = (q) => parseInt(f[q], 10) === -1 && Number.isFinite(num(f[q + 1])) && Number.isFinite(num(f[q + 2])) ? { sta: num(f[q + 1]), el: num(f[q + 2]) } : null;
+        const l = side(0), r = side(3);
+        if (l || r) xs.levee = { l, r };
+      } else if (k === '#Block Obstruct') {
+        // blocked obstructions: triplets like the ineffective areas; normal (left/right) and multiple blocks behave alike
+        const n = parseInt(v, 10) || 0, r = readVals(i, n * 3, 8);
+        xs.block = [];
+        for (let q = 0; q + 2 < r.vals.length; q += 3) if (r.vals[q + 1] > r.vals[q]) xs.block.push({ a: r.vals[q], b: r.vals[q + 1], el: r.vals[q + 2] });
+        i = r.end - 1;
+      }
     }
     for (const r of G.reaches) {
       r.xs.sort((a, b) => b.rsN - a.rsN); // upstream → downstream
@@ -379,9 +392,44 @@
   }
 
   // ---------- section hydraulics ----------
+  // The ground line with the blocked obstructions on it: inside [a, b] the ground is raised to the block's elevation, with
+  // vertical sides, so water against a block adds wetted perimeter. Cached per section; new arrays make a new line.
+  const groundCache = new WeakMap();
+  function ground(x) {
+    if (!x.block || !x.block.length) return x;
+    const c = groundCache.get(x);
+    if (c && c.s === x.sta && c.z === x.elev && c.b === x.block) return c;
+    let S = x.sta, Z = x.elev;
+    for (const { a, b, el } of x.block) {
+      const s = [], z = [], n = S.length, put = (q, v) => { const k = s.length - 1; if (k >= 0 && s[k] === q && z[k] === v) return; s.push(q); z.push(v); };
+      for (let i = 0; i < n; i++) {
+        const sa = S[i], za = Z[i];
+        put(sa, sa > a && sa < b ? Math.max(za, el) : za);
+        if (i + 1 === n) break;
+        const sb = S[i + 1], zb = Z[i + 1]; if (!(sb > sa)) continue;
+        const at = (q) => za + (zb - za) * (q - sa) / (sb - sa), pts = [];
+        if (a >= sa && a < sb) pts.push([a, 0]);
+        if (b > sa && b <= sb) pts.push([b, 2]);
+        const qc = (el - za) * (sb - sa) / (zb - za) + sa; // where the ground crosses the top of the block
+        if (qc > Math.max(a, sa) && qc < Math.min(b, sb)) pts.push([qc, 1]);
+        pts.sort((u, v) => u[0] - v[0] || u[1] - v[1]);
+        for (const [q, kind] of pts) { const g = at(q), t = Math.max(g, el); if (kind === 0) { put(q, g); put(q, t); } else if (kind === 2) { put(q, t); put(q, g); } else put(q, g); }
+      }
+      S = s; Z = z;
+    }
+    const g = { sta: S, elev: Z, s: x.sta, z: x.elev, b: x.block };
+    groundCache.set(x, g);
+    return g;
+  }
+  // elevation of a ground line at a station
+  function elevAt(g, s) {
+    const S = g.sta, Z = g.elev; let z = Infinity;
+    for (let i = 0; i + 1 < S.length; i++) if (s >= S[i] && s <= S[i + 1]) z = Math.min(z, S[i + 1] > S[i] ? Z[i] + (Z[i + 1] - Z[i]) * (s - S[i]) / (S[i + 1] - S[i]) : Math.min(Z[i], Z[i + 1]));
+    return z;
+  }
   // properties of a cross section at water surface ws: per subsection (LOB / channel / ROB) area, perimeter, conveyance
   function sectionProps(x, ws, U) {
-    const S = x.sta, Z = x.elev, n = S.length;
+    const gr = ground(x), S = gr.sta, Z = gr.elev, n = S.length;
     // n value at a station: mann rows apply from their station rightwards
     const nAt = (s) => { let v = x.mann[0][1]; for (const [ms, mv] of x.mann) { if (s >= ms - 1e-9) v = mv; else break; } return v; };
     const breaks = new Set([x.bankL, x.bankR]); x.mann.forEach(([s]) => breaks.add(s));
@@ -390,17 +438,32 @@
     // edges add no wetted perimeter. Their edges split the ground line like n-value breaks.
     const dead = x.ineff.length ? x.ineff.filter(b => b.perm || ws < b.el) : [];
     for (const b of dead) { breaks.add(b.a); breaks.add(b.b); }
+    // levees: no water outside a levee while the water surface is not above it; the water against it adds wetted perimeter
+    const lv = x.levee, lvL = lv && lv.l && ws <= lv.l.el ? lv.l.sta : -Infinity, lvR = lv && lv.r && ws <= lv.r.el ? lv.r.sta : Infinity;
+    if (lvL > -Infinity) breaks.add(lvL); if (lvR < Infinity) breaks.add(lvR);
     const isDead = (s) => dead.some(b => s > b.a && s < b.b);
     const cuts = [...breaks].filter(b => b > S[0] && b < S[n - 1]).sort((a, b) => a - b);
     // walk the ground line, split at cuts, accumulate per subarea keyed by left station
+    // Water separated by dry ground (an island, a block above the water) has its own conveyance, as in HEC-RAS.
     const sub = new Map(); // key → {zone, n, A, P, T, M}
+    let piece = 0, gap = false, any = false; const spans = [];
+    const at = (k, q) => k + (cuts.length + 1) * q; // subsection k of piece q
+    const subMid = (k) => ((k ? cuts[k - 1] : S[0]) + (k < cuts.length ? cuts[k] : S[n - 1])) / 2;
+    const wetPiece = () => { if (gap && any) piece++; gap = false; any = true; };
     let Tdead = 0; // top width over ineffective water
     const zoneOf = (s) => s < x.bankL - 1e-9 ? 0 : s > x.bankR + 1e-9 ? 2 : 1;
     const acc = (xa, za, xb, zb) => {
       const mid = (xa + xb) / 2;
-      const k = cuts.length ? cuts.filter(c => c <= mid).length : 0;
+      if (mid < lvL || mid > lvR) return;
       const da = ws - za, db = ws - zb, w = xb - xa;
-      if (da <= 0 && db <= 0) return;
+      if (da <= 0 && db <= 0) { if (w > 0) gap = true; return; }
+      // a vertical wall on a break belongs to the side its water is on
+      const k = cuts.length ? cuts.filter(c => w > 0 || db > da ? c <= mid : c < mid).length : 0;
+      if (da < 0 && w > 0) gap = true;
+      wetPiece();
+      if (db < 0 && w > 0) gap = true;
+      const key = at(k, piece);
+      const sp = spans[spans.length - 1]; if (sp && sp.q === piece) sp.b = xb; else spans.push({ q: piece, a: xa, b: xb });
       let A, P, T, M;
       if (da >= 0 && db >= 0) { A = w * (da + db) / 2; P = Math.hypot(w, zb - za); T = w; M = w * (da * da + da * db + db * db) / 6; }
       else {
@@ -408,8 +471,8 @@
         A = wi * d / 2; P = Math.hypot(wi, d); T = wi; M = wi * d * d / 6;
       }
       if (dead.length && isDead(mid)) { Tdead += T; return; }
-      let g = sub.get(k);
-      if (!g) { g = { zone: zoneOf(mid), n: nAt(mid), A: 0, P: 0, T: 0, M: 0, Pn: 0 }; sub.set(k, g); }
+      let g = sub.get(key);
+      if (!g) { const m = subMid(k); g = { zone: zoneOf(m), n: nAt(m), A: 0, P: 0, T: 0, M: 0 }; sub.set(key, g); }
       g.A += A; g.P += P; g.T += T; g.M += M;
     };
     for (let i = 0; i + 1 < n; i++) {
@@ -421,8 +484,17 @@
       acc(xa, za, xb, zb);
     }
     // vertical walls when the water is above the end points
-    const wall = (k, h) => { if (h > 0) { const g = sub.get(k); if (g) g.P += h; } };
-    wall(0, ws - Z[0]); wall(cuts.length, ws - Z[n - 1]);
+    const pieceAt = (st) => { const p = spans.find(v => st >= v.a && st <= v.b); return p ? p.q : piece; };
+    const wall = (k, h, q = piece) => { if (h > 0) { const g = sub.get(at(k, q)); if (g) g.P += h; } };
+    if (lvL > S[0]) wall(cuts.filter(c => c <= lvL).length, ws - elevAt(gr, lvL), 0); else wall(0, ws - Z[0], 0);
+    if (lvR < S[n - 1]) wall(cuts.filter(c => c < lvR).length, ws - elevAt(gr, lvR)); else wall(cuts.length, ws - Z[n - 1]);
+    // an overtopped levee stands in the water as a thin wall: both its faces stay wetted
+    for (const l of lv ? [lv.l, lv.r] : []) if (l && ws > l.el && l.sta > S[0] && l.sta < S[n - 1]) {
+      const h = l.el - elevAt(x, l.sta); // HEC-RAS measures it from the ground without obstructions
+      if (!(h > 0)) continue;
+      const q = pieceAt(l.sta);
+      wall(cuts.filter(c => c < l.sta).length, h, q); wall(cuts.filter(c => c <= l.sta).length, h, q);
+    }
     const Z3 = [0, 1, 2].map(() => ({ A: 0, P: 0, T: 0, K: 0, M: 0, nP: 0 }));
     for (const g of sub.values()) {
       if (g.A <= 0) continue;
@@ -439,8 +511,8 @@
     const T = Z3[0].T + ch.T + Z3[2].T;
     return { A, K, alpha, T, Ttot: T + Tdead, P: Z3[0].P + ch.P + Z3[2].P, M: Z3[0].M + ch.M + Z3[2].M, z: Z3 };
   }
-  const minEl = (x) => { let m = Infinity; const S = x.sta; for (let i = 0; i < S.length; i++) if (S[i] >= x.bankL - 1e-9 && S[i] <= x.bankR + 1e-9) m = Math.min(m, x.elev[i]); return Number.isFinite(m) ? m : Math.min(...x.elev); };
-  const lowEl = (x) => Math.min(...x.elev);
+  const minEl = (x) => { let m = Infinity; const { sta: S, elev: Z } = ground(x); for (let i = 0; i < S.length; i++) if (S[i] >= x.bankL - 1e-9 && S[i] <= x.bankR + 1e-9) m = Math.min(m, Z[i]); return Number.isFinite(m) ? m : Math.min(...Z); };
+  const lowEl = (x) => Math.min(...ground(x).elev);
   const energy = (x, ws, Q, U) => { const p = sectionProps(x, ws, U); return p.A > 0 ? ws + p.alpha * (Q / p.A) ** 2 / (2 * U.g) : Infinity; };
 
   // Critical WS by HEC-RAS's parabolic method, as traced in HEC-RAS 7.0.2 logs (run-hecras.ps1 -Log): start 20% of the
@@ -468,8 +540,62 @@
     }
     return null;
   }
+  // golden-section search for the lowest specific energy between a and b
+  function goldenMin(x, Q, U, a, b) {
+    const r = (Math.sqrt(5) - 1) / 2;
+    let c = b - r * (b - a), d = a + r * (b - a), fc = energy(x, c, Q, U), fd = energy(x, d, Q, U);
+    for (let i = 0; i < 50 && b - a > 1e-5; i++) {
+      if (fc < fd) { b = d; d = c; fd = fc; c = b - r * (b - a); fc = energy(x, c, Q, U); }
+      else { a = c; c = d; fc = fd; d = a + r * (b - a); fd = energy(x, d, Q, U); }
+    }
+    return (a + b) / 2;
+  }
+  // Multiple critical depth search ("Secant Critical Depth" in the plan), as traced in HEC-RAS 7.0.2 logs. HEC-RAS uses it
+  // on its own for every section with levees or ineffective areas, whatever the plan says. The specific energy is
+  // computed at slices from the lowest point to the higher end point, with a division at 1.5 times the height of the
+  // higher bank and one at (and 0.01 ft above) every levee and ineffective-area elevation, where the flow area jumps.
+  // Every local minimum is a critical depth; the lowest energy is used, but one that sits at such a jump normally loses
+  // to the others even when its energy is lower. HEC-RAS's rule for the exceptions is not known: it took the jump where
+  // the mean velocity head drops across it by more than about 0.57 of the velocity head at the other critical depth
+  // (an experiment with 38 levee heights and 10 flows agrees in 374 of 380 cases). → [{ ws, e, jump }], the used one first
+  function critAll(x, Q, U) {
+    const ft = U.sys === 'SI' ? 0.3048 : 1, eps = 0.01 * ft, g = ground(x), z = lowEl(x), base = z + eps;
+    const jumps = [...new Set([...x.ineff.filter(b => !b.perm).map(b => b.el), ...(x.levee ? [x.levee.l, x.levee.r].filter(Boolean).map(l => l.el) : [])])].filter(e => e > base + eps).sort((a, b) => a - b);
+    const bank = Math.max(elevAt(g, x.bankL), elevAt(g, x.bankR)), mid = z + 1.5 * (bank - z);
+    let top = Math.max(g.elev[0], g.elev[g.elev.length - 1], ...jumps.map(e => e + ft));
+    const e = (w) => energy(x, w, Q, U);
+    // the energy must be rising again at the top
+    for (let i = 0; i < 8 && e(top) < e(top - 0.02 * (top - z)); i++) top += top - z;
+    const stops = [...jumps.map(w => ({ w, jump: true }))];
+    if (mid > base + eps && mid < top && jumps.every(w => Math.abs(w - mid) > 3 * ft)) stops.push({ w: mid });
+    stops.push({ w: top }); stops.sort((a, b) => a.w - b.w);
+    const W = [];
+    let a = base;
+    for (const s of stops) {
+      // numbers of slices as in the logs
+      const n = !jumps.length ? 40 : a === base ? Math.max(5, Math.min(35, Math.floor(35 * (s.w - base) / (mid - base)))) || 35 : a < mid - eps ? 20 : 15;
+      for (let i = W.length ? 1 : 0; i <= n; i++) { const w = a + (s.w - a) * i / n; W.push({ w, e: e(w), j: null }); }
+      a = s.w;
+      if (s.jump) { a += eps; W.push({ w: a, e: e(a), j: s.w }); }
+    }
+    const L = [];
+    for (let i = 1; i + 1 < W.length; i++) {
+      const p = W[i]; if (!(p.e < W[i - 1].e && p.e <= W[i + 1].e)) continue;
+      if (p.j != null && !(e(p.w + eps) < p.e)) { L.push({ ws: p.j, e: p.e, jump: true }); continue; }
+      // the bracket stays on this side of a jump
+      const ws = goldenMin(x, Q, U, p.j != null ? p.w : W[i - 1].w, W[i + 1].j != null ? p.w : W[i + 1].w); L.push({ ws, e: e(ws), jump: false });
+    }
+    L.sort((a, b) => a.jump - b.jump || a.e - b.e);
+    const v = L[0], k = L.findIndex(m => m.jump), j = L[k];
+    if (k > 0 && j.e < v.e) {
+      const vh = (w) => (Q / sectionProps(x, w, U).A) ** 2 / (2 * U.g);
+      if (vh(j.ws) - vh(j.ws + eps) > 0.57 * (v.e - v.ws)) { L.splice(k, 1); L.unshift(j); }
+    }
+    return L;
+  }
   // critical WS: minimum specific energy (scan then golden-section refine)
   function critWS(x, Q, U) {
+    if (U.critMulti || x.levee || x.ineff.length) { const m = critAll(x, Q, U); if (m.length) return m[0].ws; }
     const pc = critParabolic(x, Q, U); if (pc != null) return pc;
     // otherwise the lowest specific energy:
     const lo = lowEl(x) + 1e-4, top = Math.max(...x.elev);
@@ -478,14 +604,7 @@
     for (let g = 0; g < 6 && energy(x, hi, Q, U) < energy(x, hi - (hi - lo) * 0.02, Q, U); g++) hi += (hi - lo);
     const N = 80; let best = lo, bestE = Infinity, bi = 0;
     for (let i = 0; i <= N; i++) { const w = lo + (hi - lo) * i / N, e = energy(x, w, Q, U); if (e < bestE) { bestE = e; best = w; bi = i; } }
-    let a = lo + (hi - lo) * Math.max(0, bi - 1) / N, b = lo + (hi - lo) * Math.min(N, bi + 1) / N;
-    const r = (Math.sqrt(5) - 1) / 2;
-    let c = b - r * (b - a), d = a + r * (b - a), fc = energy(x, c, Q, U), fd = energy(x, d, Q, U);
-    for (let i = 0; i < 50 && b - a > 1e-5; i++) {
-      if (fc < fd) { b = d; d = c; fd = fc; c = b - r * (b - a); fc = energy(x, c, Q, U); }
-      else { a = c; c = d; fc = fd; d = a + r * (b - a); fd = energy(x, d, Q, U); }
-    }
-    return (a + b) / 2;
+    return goldenMin(x, Q, U, lo + (hi - lo) * Math.max(0, bi - 1) / N, lo + (hi - lo) * Math.min(N, bi + 1) / N);
   }
   // normal depth WS for friction slope S
   function normalWS(x, Q, S, U) {
@@ -617,7 +736,7 @@
     // 0.0003 m agrees to about 1 mm, the nominal 0.003 m only to about 1 cm, so HEC-RAS converges tighter than it states.
     // opt.stepTol overrides it.
     const si = opt.units === 'SI';
-    const U = { g: si ? 9.81 : 32.174, kn: si ? 1 : 1.486, sys: si ? 'SI' : 'EN',
+    const U = { critMulti: !!opt.critMulti, g: si ? 9.81 : 32.174, kn: si ? 1 : 1.486, sys: si ? 'SI' : 'EN',
       tol: opt.stepTol > 0 ? opt.stepTol : si ? 0.0003 : 0.001, trials: opt.maxTrials > 0 ? opt.maxTrials : 20, maxErr: opt.maxErr > 0 ? opt.maxErr : si ? 0.1 : 0.3 };
     const regime = opt.regime || 'sub';
     const scale = opt.flowScale ?? 1;
@@ -638,9 +757,13 @@
     }
     const skipped = G.skipped.length;
     if (skipped) warnings.push({ code: 'skipped', n: skipped, kinds: [...new Set(G.skipped.map(s => s.type))].join(', ') });
-    if (reaches.some(r => r.xs.some(x => x.block || x.levee))) warnings.push({ code: 'ineff' });
     const mom = G.junctions.filter(j => j.method === 'momentum').map(j => j.name);
     if (mom.length) warnings.push({ code: 'juncMomentum', names: mom.join(', ') });
+
+    // the optimization balances the subcritical energy of two branches
+    const wantOpt = G.junctions.filter(j => (opt.optJunc || []).includes(j.name) && j.dn.length > 1);
+    const noOpt = wantOpt.filter(j => regime === 'super' || j.dn.filter(k => byKey.has(k)).length !== 2).map(j => j.name);
+    if (noOpt.length) warnings.push({ code: 'splitSkip', names: noOpt.join(', ') });
 
     const out = { units: U.sys, regime, profiles: F.profiles.slice(), reaches: reaches.map(r => ({ river: r.river, reach: r.reach, key: key(r.river, r.reach), res: [] })), warnings };
     const outBy = new Map(out.reaches.map(o => [o.key, o]));
@@ -657,6 +780,8 @@
         let inflow = 0;
         if (ups) for (const u of ups.list) { const f = flowOf(u, seen); inflow += f[f.length - 1] || 0; }
         const has = F.changes.some(c => c.river === r.river && c.reach === r.reach);
+        // the flows of the branches of a split are input, as in HEC-RAS
+        if (!has && ups && ups.j.dn.length > 1) throw new Error(`${r.river} ${r.reach}: a reach below a flow split needs its own flow (profile ${F.profiles[p]})`);
         if (!has && !ups) throw new Error(`${r.river} ${r.reach}: no flow given for profile ${F.profiles[p]}`);
         const f = reachFlows(r, F, p, inflow).map(q => q * scale);
         flows.set(k, f);
@@ -677,7 +802,7 @@
       };
 
       // --- subcritical sweep (downstream → upstream, reaches in topological order)
-      const sub = new Map();
+      let sub = new Map();
       const doneSub = (k) => sub.has(k);
       const runSub = (k) => {
         if (doneSub(k)) return sub.get(k);
@@ -687,18 +812,14 @@
         let start;
         if (dn && dn.list.length) {
           const notes = [{ code: 'junction', j: dn.j.name }];
-          if (dn.list.length === 1) {
+          {
             // junction, energy method (HEC-RAS default): energy balance from the upstream section of the downstream reach
-            // over the junction length of this reach, with this section's contraction / expansion coefficients
-            const d = dn.list[0], i = dn.j.up.indexOf(k), L = (dn.j.len && dn.j.len[i]) || 0;
+            // over the junction length of this reach, with this section's contraction / expansion coefficients.
+            // Flow split: the balance is with the downstream reach of the greatest specific force, over its length
+            const d = dn.list.reduce((a, b) => runSub(b)[0].M > runSub(a)[0].M ? b : a);
+            const i = dn.j.dn.length > 1 ? dn.j.dn.indexOf(d) : dn.j.up.indexOf(k), L = (dn.j.len && dn.j.len[i]) || 0;
             const s = stepSection(Object.assign({}, last, { lenL: L, lenC: L, lenR: L }), Qs[N - 1], runSub(d)[0], byKey.get(d).xs[0], +1, U);
             start = state(last, s.ws, Qs[N - 1], U, notes.concat(s.notes, s.defaulted ? [{ code: 'crit' }] : [])); start.crit = s.crit;
-          } else {
-            // flow split: same water surface as the highest downstream reach
-            let ws = Math.max(...dn.list.map(d => runSub(d)[0].ws));
-            const crit = critWS(last, Qs[N - 1], U);
-            if (ws < crit) { ws = crit; notes.push({ code: 'crit' }); }
-            start = state(last, ws, Qs[N - 1], U, notes); start.crit = crit;
           }
         } else {
           const b = bnd(k, 'dn');
@@ -719,6 +840,27 @@
         sub.set(k, res);
         return res;
       };
+      // Split flow optimization (Optimized Junction in the plan): the flow is moved between the two branches of a split until
+      // the energy lines at their first sections agree. The change goes on to the reaches below, until the branches meet.
+      const shift = (k, d, seen = new Set()) => {
+        if (seen.has(k)) return; seen.add(k);
+        flows.set(k, flows.get(k).map(q => q + d));
+        const dn = dnOf.get(k); if (dn && dn.list.length === 1) shift(dn.list[0], d, seen);
+      };
+      const optJ = regime === 'super' ? [] : wantOpt.filter(j => j.dn.filter(k => byKey.has(k)).length === 2);
+      for (let sweep = 0; sweep < (optJ.length > 1 ? 10 : 1); sweep++) {
+        let moved = 0;
+        for (const j of optJ) {
+          const [a, b] = j.dn, Q0 = flows.get(a)[0], Qt = Q0 + flows.get(b)[0];
+          const f = (q) => { const d = q - flows.get(a)[0]; shift(a, d); shift(b, -d); sub = new Map(); return runSub(a)[0].eg - runSub(b)[0].eg; };
+          const lo = 1e-3 * Qt, hi = Qt - lo, fl = f(lo), fh = f(hi);
+          // one branch takes (nearly) all the flow when its energy line stays below the other's
+          const q = fl >= 0 ? lo : fh <= 0 ? hi : solve(f, lo, fl, hi, fh, 1e-5 * Qt);
+          const left = f(q); moved = Math.max(moved, Math.abs(q - Q0) / Qt);
+          if (Math.abs(left) > 0.02 * (si ? 0.3048 : 1)) warnings.push({ code: 'splitOpt', j: j.name, prof: F.profiles[p] });
+        }
+        if (moved < 1e-4) break;
+      }
       for (const r of reaches) runSub(key(r.river, r.reach));
 
       let fin = sub;
@@ -733,15 +875,11 @@
           const crit = critWS(first, Qs[0], U);
           let ws, notes;
           if (up && up.list.length) {
-            // junction: carry the highest energy line of the incoming reaches, at most supercritical
-            const egs = up.list.map(u => { const a = runSup(u); return a[a.length - 1].eg; });
-            const eg = Math.max(...egs);
-            ws = crit; notes = [{ code: 'junction', j: up.j.name }];
-            // find the supercritical depth with that energy
-            const f = (w) => energy(first, w, Qs[0], U) - eg;
-            const lo = lowEl(first) + 1e-4;
-            if (f(crit) < 0 && f(lo) > 0) ws = solve(f, lo, f(lo), crit, f(crit), U.tol);
-            else notes.push({ code: 'crit' });
+            // junction: standard step downstream over the junction length, from the incoming reach of the greatest specific force
+            const ends = up.list.map(u => { const a = runSup(u); return { u, s: a[a.length - 1] }; }), t = ends.reduce((a, b) => b.s.M > a.s.M ? b : a);
+            const i = up.j.dn.length > 1 ? up.j.dn.indexOf(k) : up.j.up.indexOf(t.u), L = (up.j.len && up.j.len[i]) || 0, ux = byKey.get(t.u).xs;
+            const s = stepSection(first, Qs[0], t.s, Object.assign({}, ux[ux.length - 1], { lenL: L, lenC: L, lenR: L }), -1, U);
+            ws = s.ws; notes = [{ code: 'junction', j: up.j.name }, ...s.notes, ...(s.defaulted ? [{ code: 'crit' }] : [])];
           } else {
             const b = bnd(k, 'up');
             const w = boundWS(first, Qs[0], b, 'up');
@@ -788,5 +926,5 @@
     return out;
   }
 
-  root.MiniRAS = { setDateProfile, rasLabel, readPrj, readPlan, readGeom, writeGeom, readFlow, writeFlow, readUnsteady, compute, sectionProps, critWS, normalWS, minEl, extOf, rsNum, key, xsEdited, snapXS };
+  root.MiniRAS = { ground, setDateProfile, rasLabel, readPrj, readPlan, readGeom, writeGeom, readFlow, writeFlow, readUnsteady, compute, sectionProps, critWS, critAll, normalWS, minEl, extOf, rsNum, key, xsEdited, snapXS };
 })(typeof window !== 'undefined' ? window : globalThis);

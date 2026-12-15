@@ -1,7 +1,7 @@
 # แนวทางพัฒนา HEC-RAS Web Runner
 
-สถานะ ณ 2026-12-14: steady flow ในช่องน้ำเปิดที่ไม่มีโครงสร้าง ระดับน้ำตรงกับ HEC-RAS 7.0.2 ภายใน 1–3 มม.
-(Huai Chan, Khlong Tha, Mae Nam Sai) และ Kraseaw ต่างไม่เกิน 0.016 ม. ยกเว้น RS 50000–52000 Min (ดู README)
+สถานะ ณ 2026-12-15: steady flow ในช่องน้ำเปิดที่ไม่มีโครงสร้าง ระดับน้ำตรงกับ HEC-RAS 7.0.2 ภายใน 1–3 มม.
+(Huai Chan, Khlong Tha, Mae Nam Sai, โมเดลทดสอบระยะที่ 2) และ Kraseaw ต่างไม่เกิน 0.016 ม. ยกเว้น RS 50000–52000 Min (ดู README)
 
 ลำดับ: ทำให้ตรงกับ HEC-RAS ให้ครบ → รองรับโมเดลจริงที่มีโครงสร้าง → ทำให้ใช้งานจริงได้ → unsteady
 
@@ -28,10 +28,14 @@
 
 ## ระยะที่ 2: รูปหน้าตัดแบบที่โมเดลจริงมี
 
-1. Blocked obstruction (ใช้โครงเดียวกับ ineffective flow area)
-2. Levee (น้ำไม่ข้าม levee จนกว่าระดับน้ำจะสูงกว่าสัน)
-3. Multiple critical depth search (แบ่งหน้าตัดเป็น 30 ช่องตามคู่มือ)
-4. Split flow / reach แยกแบบ loop
+เสร็จ 2026-12-15 เทียบกับ HEC-RAS 7.0.2 ด้วยโมเดลทดสอบ `forms` และ `loop` (สร้างด้วย `tools/hecras/make-models.js`)
+
+- [x] Blocked obstruction และ levee: ระดับน้ำต่างไม่เกิน 0.001 ม.
+- [x] Multiple critical depth search: ใช้เมื่อ plan เลือก และใช้เสมอกับหน้าตัดที่มี levee หรือ ineffective flow area แบบ HEC-RAS
+- [x] Flow split / loop และ split flow optimization ที่ junction (2 สาย): ต่างไม่เกิน 0.002 ม. ใน subcritical
+- [ ] เกณฑ์ที่ HEC-RAS เลือก critical depth ตรงสัน levee ยังเป็นค่าประมาณจากการทดลอง (ตรง 374 จาก 380 กรณี)
+- [ ] Mixed flow ใน reach ที่ความชันใกล้ critical slope ยังต่างได้หลายสิบเซนติเมตร (ดู README)
+- [ ] Split flow optimization ที่จุดแยกเกิน 2 สาย
 
 ## ระยะที่ 3: โครงสร้างชลศาสตร์
 

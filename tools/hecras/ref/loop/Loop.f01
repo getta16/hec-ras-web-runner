@@ -1,0 +1,41 @@
+Flow Title=Given split
+Program Version=7.02
+Number of Profiles= 3 
+Profile Names=PF 1,PF 2,PF 3
+River Rch & RM=Main            ,Upper           ,600     
+      60     120     200
+River Rch & RM=Main            ,North           ,600     
+      36      80     120
+River Rch & RM=South           ,Branch          ,600     
+      24      40      80
+River Rch & RM=Main            ,Lower           ,600     
+      60     120     200
+Boundary for River Rch & Prof#=Main            ,Upper           , 1 
+Up Type= 2 
+Dn Type= 0 
+Boundary for River Rch & Prof#=Main            ,Upper           , 2 
+Up Type= 2 
+Dn Type= 0 
+Boundary for River Rch & Prof#=Main            ,Upper           , 3 
+Up Type= 2 
+Dn Type= 0 
+Boundary for River Rch & Prof#=Main            ,Lower           , 1 
+Up Type= 0 
+Dn Type= 3 
+Dn Slope=0.0006
+Boundary for River Rch & Prof#=Main            ,Lower           , 2 
+Up Type= 0 
+Dn Type= 3 
+Dn Slope=0.0006
+Boundary for River Rch & Prof#=Main            ,Lower           , 3 
+Up Type= 0 
+Dn Type= 3 
+Dn Slope=0.0006
+DSS Import StartDate=
+DSS Import StartTime=
+DSS Import EndDate=
+DSS Import EndTime=
+DSS Import GetInterval= 0 
+DSS Import Interval=
+DSS Import GetPeak= 0 
+DSS Import FillOption= 0 

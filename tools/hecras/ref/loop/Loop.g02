@@ -1,0 +1,338 @@
+Geom Title=Split and loop, steep
+Program Version=7.02
+Viewing Rectangle= 0 , 1 , 1 , 0 
+
+Junct Name=Split           
+Junct Desc=, 0 , 0 ,-1 ,0
+Junct X Y & Text X Y=1000,0,1000,0
+Up River,Reach=Main            ,Upper           
+Dn River,Reach=Main            ,North           
+Dn River,Reach=South           ,Branch          
+Junc L&A=60,0
+Junc L&A=80,0
+Junc Method= 0 ,0 ,0
+
+Junct Name=Join            
+Junct Desc=, 0 , 0 ,-1 ,0
+Junct X Y & Text X Y=2000,0,2000,0
+Up River,Reach=Main            ,North           
+Up River,Reach=South           ,Branch          
+Dn River,Reach=Main            ,Lower           
+Junc L&A=50,0
+Junc L&A=70,0
+Junc Method= 0 ,0 ,0
+
+River Reach=Main            ,Upper           
+Reach XY= 2 
+               0               0            1000               0
+Rch Text X Y=0,0
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,600     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0    55.8      10    50.8      40    50.8      50    55.8
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=51.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0    53.4      10    48.4      40    48.4      50    53.4
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=48.70,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,400     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0      51      10      46      40      46      50      51
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=46.30,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0    48.6      10    43.6      40    43.6      50    48.6
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=43.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0    46.2      10    41.2      40    41.2      50    46.2
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=41.50,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0    43.8      10    38.8      40    38.8      50    43.8
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=39.10,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Main            ,North           
+Reach XY= 3 
+            1000               0            1500             300
+            2000               0
+Rch Text X Y=1000,0
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,600     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   43.08      10   38.08      30   38.08      40   43.08
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,40
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=38.38,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   40.68      10   35.68      30   35.68      40   40.68
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,40
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=35.98,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,400     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   38.28      10   33.28      30   33.28      40   38.28
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,40
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=33.58,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   35.88      10   30.88      30   30.88      40   35.88
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,40
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=31.18,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   33.48      10   28.48      30   28.48      40   33.48
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,40
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=28.78,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   31.08      10   26.08      30   26.08      40   31.08
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,40
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=26.38,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=South           ,Branch          
+Reach XY= 3 
+            1000               0            1500            -300
+            2000               0
+Rch Text X Y=1000,0
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,600     ,240,240,240
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   42.94      10   37.94      22   37.94      32   42.94
+#Mann= 1 , 0 , 0 
+       0   0.022       0
+Bank Sta=0,32
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=38.24,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,240,240,240
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0  40.492      10  35.492      22  35.492      32  40.492
+#Mann= 1 , 0 , 0 
+       0   0.022       0
+Bank Sta=0,32
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=35.79,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,400     ,240,240,240
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0  38.044      10  33.044      22  33.044      32  38.044
+#Mann= 1 , 0 , 0 
+       0   0.022       0
+Bank Sta=0,32
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=33.34,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,240,240,240
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0  35.596      10  30.596      22  30.596      32  35.596
+#Mann= 1 , 0 , 0 
+       0   0.022       0
+Bank Sta=0,32
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=30.90,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,240,240,240
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0  33.148      10  28.148      22  28.148      32  33.148
+#Mann= 1 , 0 , 0 
+       0   0.022       0
+Bank Sta=0,32
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=28.45,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0    30.7      10    25.7      22    25.7      32    30.7
+#Mann= 1 , 0 , 0 
+       0   0.022       0
+Bank Sta=0,32
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=26.00,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+River Reach=Main            ,Lower           
+Reach XY= 2 
+            2000               0            3000               0
+Rch Text X Y=2000,0
+Reverse River Text= 0 
+
+Type RM Length L Ch R = 1 ,600     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   30.48      10   25.48      40   25.48      50   30.48
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=25.78,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,500     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   28.08      10   23.08      40   23.08      50   28.08
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=23.38,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,400     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   25.68      10   20.68      40   20.68      50   25.68
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=20.98,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,300     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   23.28      10   18.28      40   18.28      50   23.28
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=18.58,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,200     ,200,200,200
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   20.88      10   15.88      40   15.88      50   20.88
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=16.18,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,100     ,0,0,0
+Node Last Edited Time=Dec/15/2026 09:00:00
+#Sta/Elev= 4 
+       0   18.48      10   13.48      40   13.48      50   18.48
+#Mann= 1 , 0 , 0 
+       0    0.03       0
+Bank Sta=0,50
+XS Rating Curve= 0 ,0
+XS HTab Starting El and Incr=13.78,0.3, 100 
+XS HTab Horizontal Distribution= 0 , 0 , 0 
+Exp/Cntr=0.3,0.1
+

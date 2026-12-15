@@ -13,7 +13,7 @@
     th: {
       darkMode: 'โหมดมืด',
       lede: 'อ่านไฟล์โปรเจกต์ HEC-RAS แบบข้อความ (.prj, geometry .g01, steady flow .f01 หรือ unsteady flow .u01, plan .p01) แล้วคำนวณระดับน้ำการไหลคงที่ 1 มิติ (steady flow) ด้วยวิธี standard step ในเบราว์เซอร์ ไฟล์ทั้งหมดอ่านในเครื่องของคุณ ไม่มีการส่งขึ้นเซิร์ฟเวอร์ เลือกโปรเจกต์ตัวอย่างจากเมนูด้านล่าง หรืออัปโหลดโปรเจกต์ของคุณเองทั้งโฟลเดอร์ หรือลากไฟล์มาวางในหน้านี้',
-      notice: '<b>ผลคำนวณด้วยตัวคำนวณของเว็บนี้ ไม่ใช่ HEC-RAS ตัวจริง</b> ตัวคำนวณเขียนขึ้นใหม่ด้วย JavaScript ตาม HEC-RAS Hydraulic Reference Manual และตรวจกับผลของ HEC-RAS 7.0.2 แล้ว: steady flow ในช่องน้ำเปิด (รวม junction และ ineffective flow area) ระดับน้ำตรงกันภายในราว 1–2 มม. ยกเว้นบางหน้าตัดที่การไหลอยู่ที่ critical depth ซึ่งอาจต่างได้หลายเซนติเมตร ยังไม่รองรับสะพาน ท่อลอด ฝาย levee และ blocked obstruction (ส่วนเหล่านี้จะถูกข้ามและแจ้งเตือน) และโพรไฟล์ที่แปลงจาก unsteady flow เป็นการคำนวณแบบ steady ไม่ใช่ผล unsteady ควรตรวจผลกับ HEC-RAS ก่อนใช้งานจริง (ดู tools/verify.js)',
+      notice: '<b>ผลคำนวณด้วยตัวคำนวณของเว็บนี้ ไม่ใช่ HEC-RAS ตัวจริง</b> ตัวคำนวณเขียนขึ้นใหม่ด้วย JavaScript ตาม HEC-RAS Hydraulic Reference Manual และตรวจกับผลของ HEC-RAS 7.0.2 แล้ว: steady flow ในช่องน้ำเปิด (รวม junction, flow split, ineffective flow area, levee และ blocked obstruction) ระดับน้ำตรงกันภายในราว 1–2 มม. ยกเว้นบางหน้าตัดที่การไหลอยู่ที่ critical depth ซึ่งอาจต่างได้หลายเซนติเมตร ยังไม่รองรับสะพาน ท่อลอด และฝาย (ส่วนเหล่านี้จะถูกข้ามและแจ้งเตือน) และโพรไฟล์ที่แปลงจาก unsteady flow เป็นการคำนวณแบบ steady ไม่ใช่ผล unsteady ควรตรวจผลกับ HEC-RAS ก่อนใช้งานจริง (ดู tools/verify.js)',
       upFiles: '⭱ อัปโหลดไฟล์', upFilesTip: 'เลือกไฟล์ .prj .g01 .f01 .p01',
       upFolder: '⭱ อัปโหลดโฟลเดอร์', upFolderTip: 'เลือกโฟลเดอร์โปรเจกต์ HEC-RAS ทั้งโฟลเดอร์',
       run: '▶ คำนวณ', reset: 'คืนค่าตามไฟล์',
@@ -54,9 +54,9 @@
       methods: `<div><b>Energy equation (standard step)</b>WS₂ + α₂V₂²/2g = WS₁ + α₁V₁²/2g + hₑ คำนวณทีละหน้าตัด หาคำตอบด้วย secant/regula falsi จนคลาดเคลื่อนน้อยกว่า 0.0003 m (0.001 ft)</div>
         <div><b>Energy loss</b>hₑ = L·S̄f + C·|α₂V₂²/2g − α₁V₁²/2g| · L ถ่วงน้ำหนักด้วยอัตราการไหลใน LOB/Channel/ROB · S̄f = ((Q₁+Q₂)/(K₁+K₂))² (average conveyance)</div>
         <div><b>Conveyance</b>K = (1/n)·A·R^⅔ (SI) หรือ 1.486/n (English) · แบ่ง overbank ตามจุดเปลี่ยนค่า n · channel ใช้ composite n = (ΣPᵢnᵢ^1.5/P)^⅔ · α จาก ΣKᵢ³/Aᵢ²</div>
-        <div><b>Critical depth</b>หาจุดต่ำสุดของ specific energy (scan + golden section) ถ้าหาคำตอบ subcritical ไม่ได้จะใช้ critical depth และแจ้งเตือน เหมือน HEC-RAS</div>
+        <div><b>Critical depth</b>หาจุดต่ำสุดของ specific energy ด้วยวิธี parabolic ของ HEC-RAS · หน้าตัดที่มี levee หรือ ineffective flow area (หรือเมื่อ plan เลือก multiple critical depth search) จะค้นหาจุดต่ำสุดทุกจุดแล้วเลือก · ถ้าหาคำตอบ subcritical ไม่ได้จะใช้ critical depth และแจ้งเตือน เหมือน HEC-RAS</div>
         <div><b>Mixed flow</b>คำนวณ subcritical จากท้ายน้ำ และ supercritical จากต้นน้ำ ที่หน้าตัดที่ supercritical มี specific force มากกว่า จะใช้ผล supercritical ตำแหน่งที่เปลี่ยนกลับเป็น subcritical คือ hydraulic jump</div>
-        <div><b>Junction</b>Subcritical: reach ต้นน้ำใช้ระดับน้ำเท่ากับหน้าตัดแรกของ reach ท้ายน้ำ (ไม่คิด energy loss ที่ junction) · reach ที่ไม่มีข้อมูลการไหลจะใช้ผลรวมจาก reach ต้นน้ำ</div>`,
+        <div><b>Junction</b>สมดุล energy ข้าม junction ตามความยาว junction · จุดที่ลำน้ำแยก ใช้สายที่มี specific force มากกว่า · split flow optimization ปรับอัตราการไหลจน energy ต้นสายทั้งสองเท่ากัน · reach ที่ไม่มีข้อมูลการไหลจะใช้ผลรวมจาก reach ต้นน้ำ</div>`,
       emptyRun: 'กด “คำนวณ” เพื่อดูผล', pending: 'มีค่าที่แก้ไข กด “คำนวณ” เพื่ออัปเดตผล',
       running: 'กำลังคำนวณ…', done: (ms, p, n) => `✓ คำนวณเสร็จใน ${ms} ms · ${p} profile · ${n} หน้าตัด`, failed: '✕ คำนวณไม่สำเร็จ',
       errTitle: 'เกิดข้อผิดพลาด:', noProject: 'ไม่พบไฟล์ geometry (.g##) ในไฟล์ที่เลือก', unsteady: (p) => `Plan ${p} เป็น unsteady flow ซึ่งยังไม่รองรับ จะใช้ steady flow file แรกแทน`, noFlow: 'ไม่พบไฟล์ steady flow (.f##)', noXS: (f) => `ไฟล์ ${f} ไม่มีหน้าตัด (cross section)`,
@@ -67,7 +67,10 @@
       kOver: 'น้ำล้นตลิ่ง', kOverS: (n, all) => `${n} จาก ${all} หน้าตัด ระดับน้ำสูงกว่าตลิ่ง`,
       notes: { crit: 'ใช้ critical depth', jump: 'hydraulic jump', superCtl: 'supercritical', junction: (j) => `junction ${j}`, noBC: 'ไม่มี BC ท้ายน้ำ ใช้ critical', bc: (h) => `BC: ${h}`, noBal: 'energy ไม่สมดุลภายในจำนวนรอบ ใช้ค่าที่คลาดน้อยที่สุด', noBalCrit: 'energy ไม่สมดุล ใช้ critical depth' },
       warnSkipped: (n, k) => `ข้ามโครงสร้าง ${n} รายการ (${k}) ซึ่งยังไม่รองรับ ผลบริเวณโครงสร้างจะต่างจาก HEC-RAS`,
-      warnIneff: 'บางหน้าตัดมี levee หรือ blocked obstruction ซึ่งยังไม่รองรับ (คำนวณเหมือนไม่มี)',
+      warnSplit: (j, p) => `Junction ${j} (${p}): ปรับอัตราการไหลแล้ว energy ของสองสายยังไม่เท่ากัน ผลที่ได้คือค่าที่ใกล้ที่สุด`,
+      warnSplitSkip: (n) => `Junction ${n}: ปรับ split flow ไม่ได้ (รองรับเฉพาะจุดที่แยกเป็น 2 สาย และ flow regime แบบ subcritical หรือ mixed) จึงใช้อัตราการไหลตามไฟล์`,
+      split: (n) => `Split flow · ${n}`, splitFile: 'ตามไฟล์ flow', splitOpt: 'ปรับให้ energy เท่ากัน',
+      block: 'Blocked obstruction', levee: 'Levee', leveeOver: 'น้ำล้นแล้ว',
       warnJunc: (n) => `Junction ${n} ตั้งให้ใช้วิธี momentum ซึ่งยังไม่รองรับ จึงคำนวณด้วยวิธี energy แทน`,
       detail: 'ผลที่หน้าตัด', dQ: 'Q (LOB / Ch / ROB)', dA: 'Flow area (LOB / Ch / ROB)', dAlpha: 'Alpha', dHv: 'Vel head', dSf: 'E.G. slope', dTw: 'Top width', dVavg: 'Vel total', dK: 'Conveyance',
       projTip: 'เลือกโปรเจกต์ตัวอย่าง', uploaded: (n) => `${n} (อัปโหลด)`, resetDone: 'คืนค่าตามไฟล์แล้ว', loadFail: (e) => `อ่านไฟล์ไม่ได้: ${e}`,
@@ -75,7 +78,7 @@
     en: {
       darkMode: 'Dark mode',
       lede: 'Reads HEC-RAS text project files (.prj, geometry .g01, steady flow .f01 or unsteady flow .u01, plan .p01) and computes 1D steady water surface profiles with the standard step method, in the browser. Files are read on your computer and never uploaded. Pick a sample project from the menu below, or upload your own project folder or drag its files onto this page.',
-      notice: '<b>Computed by this page\'s own engine, not by HEC-RAS.</b> The engine is a JavaScript re-implementation of the HEC-RAS Hydraulic Reference Manual, checked against HEC-RAS 7.0.2: for steady flow in open channels (junctions and ineffective flow areas included) water surfaces agree to about 1–2 mm, except at some sections at critical depth, which can differ by a few centimetres. Bridges, culverts, weirs, levees and blocked obstructions are not supported yet (they are skipped with a warning), and profiles made from an unsteady flow file are steady computations, not unsteady results. Check results against HEC-RAS before relying on them (see tools/verify.js).',
+      notice: '<b>Computed by this page\'s own engine, not by HEC-RAS.</b> The engine is a JavaScript re-implementation of the HEC-RAS Hydraulic Reference Manual, checked against HEC-RAS 7.0.2: for steady flow in open channels (junctions, flow splits, ineffective flow areas, levees and blocked obstructions included) water surfaces agree to about 1–2 mm, except at some sections at critical depth, which can differ by a few centimetres. Bridges, culverts and weirs are not supported yet (they are skipped with a warning), and profiles made from an unsteady flow file are steady computations, not unsteady results. Check results against HEC-RAS before relying on them (see tools/verify.js).',
       upFiles: '⭱ Upload files', upFilesTip: 'Choose .prj .g01 .f01 .p01 files',
       upFolder: '⭱ Upload folder', upFolderTip: 'Choose a whole HEC-RAS project folder',
       run: '▶ Compute', reset: 'Reset to files',
@@ -116,9 +119,9 @@
       methods: `<div><b>Energy equation (standard step)</b>WS₂ + α₂V₂²/2g = WS₁ + α₁V₁²/2g + hₑ, section by section, solved with secant/regula falsi to 0.0003 m (0.001 ft).</div>
         <div><b>Energy loss</b>hₑ = L·S̄f + C·|α₂V₂²/2g − α₁V₁²/2g| · L weighted by the LOB/channel/ROB flows · S̄f = ((Q₁+Q₂)/(K₁+K₂))² (average conveyance).</div>
         <div><b>Conveyance</b>K = (1/n)·A·R^⅔ (SI) or 1.486/n (English) · overbanks split at n-value breaks · channel uses composite n = (ΣPᵢnᵢ^1.5/P)^⅔ · α from ΣKᵢ³/Aᵢ².</div>
-        <div><b>Critical depth</b>Minimum specific energy (scan + golden section). When no subcritical answer exists the section defaults to critical depth with a warning, as HEC-RAS does.</div>
+        <div><b>Critical depth</b>Minimum specific energy by HEC-RAS's parabolic method; sections with levees or ineffective flow areas (or a plan with the multiple critical depth search) are searched for every minimum. When no subcritical answer exists the section defaults to critical depth with a warning, as HEC-RAS does.</div>
         <div><b>Mixed flow</b>Subcritical from downstream and supercritical from upstream; where the supercritical solution carries more specific force it controls. The section where it turns subcritical again marks a hydraulic jump.</div>
-        <div><b>Junctions</b>Subcritical: upstream reaches start at the water surface of the first section of the downstream reach (no junction loss). Reaches without flow data take the sum of the reaches flowing in.</div>`,
+        <div><b>Junctions</b>Energy balance across the junction over its length; at a flow split, with the branch of the greater specific force. Split flow optimization moves flow between the branches until their energies agree. Reaches without flow data take the sum of the reaches flowing in.</div>`,
       emptyRun: 'Press “Compute” to see results', pending: 'Inputs changed. Press “Compute” to update',
       running: 'Computing…', done: (ms, p, n) => `✓ Computed in ${ms} ms · ${p} profile${p > 1 ? 's' : ''} · ${n} sections`, failed: '✕ Computation failed',
       errTitle: 'Error:', noProject: 'No geometry file (.g##) among the chosen files', unsteady: (p) => `Plan ${p} is an unsteady flow plan, which is not supported; the first steady flow file is used instead`, noFlow: 'No steady flow file (.f##) found', noXS: (f) => `${f} has no cross sections`,
@@ -129,7 +132,10 @@
       kOver: 'Overbank flow', kOverS: (n, all) => `${n} of ${all} sections above a bank`,
       notes: { crit: 'critical depth', jump: 'hydraulic jump', superCtl: 'supercritical', junction: (j) => `junction ${j}`, noBC: 'no downstream BC, critical used', bc: (h) => `BC: ${h}`, noBal: 'no energy balance within the trials, minimum-error WS used', noBalCrit: 'no energy balance, critical depth used' },
       warnSkipped: (n, k) => `${n} structure${n > 1 ? 's' : ''} skipped (${k}), not supported yet; results near them will differ from HEC-RAS`,
-      warnIneff: 'Some sections have levees or blocked obstructions, which are not supported yet (computed as if absent)',
+      warnSplit: (j, p) => `Junction ${j} (${p}): the energies of the two branches still differ after the flow optimization; the closest split is shown`,
+      warnSplitSkip: (n) => `Junction ${n}: split flow not optimized (needs two branches and the subcritical or mixed regime); the flows of the file are used`,
+      split: (n) => `Split flow · ${n}`, splitFile: 'As in the flow file', splitOpt: 'Optimize to equal energy',
+      block: 'Blocked obstruction', levee: 'Levee', leveeOver: 'overtopped',
       warnJunc: (n) => `Junction ${n} is set to the momentum method, which is not supported yet; it is computed with the energy method`,
       detail: 'Section output', dQ: 'Q (LOB / Ch / ROB)', dA: 'Flow area (LOB / Ch / ROB)', dAlpha: 'Alpha', dHv: 'Vel head', dSf: 'E.G. slope', dTw: 'Top width', dVavg: 'Vel total', dK: 'Conveyance',
       projTip: 'Choose a sample project', uploaded: (n) => `${n} (uploaded)`, resetDone: 'Reset to files', loadFail: (e) => `Could not read files: ${e}`,
@@ -220,7 +226,7 @@
     let flowExt = pl.flow;
     if (!P.flows.some(f => f.ext === flowExt)) flowExt = P.flows[0].ext;
     const geomExt = P.geoms.some(g => g.ext === pl.geom) ? pl.geom : P.geoms[0].ext;
-    S = { plan: pl.ext, start: pl.start, regime: pl.regime || 'sub', prof: S ? S.prof : 0, scale: 1, geomExt: null, flowExt: null };
+    S = { plan: pl.ext, start: pl.start, regime: pl.regime || 'sub', prof: S ? S.prof : 0, scale: 1, optJunc: (pl.optJunc || []).slice(), geomExt: null, flowExt: null };
     setGeom(geomExt); setFlow(flowExt);
   }
   // setGeom and setFlow read the file first and change the state only when it reads; they throw otherwise
@@ -261,7 +267,7 @@
     const t0 = performance.now();
     try {
       const pl = P.plans.find(p => p.ext === S.plan) || {};
-      OUT = R.compute(S.G, S.F, { units: P.prj.units, regime: S.regime, flowScale: S.scale, maxTrials: pl.maxTrials, maxErr: pl.maxErr });
+      OUT = R.compute(S.G, S.F, { units: P.prj.units, regime: S.regime, flowScale: S.scale, maxTrials: pl.maxTrials, maxErr: pl.maxErr, critMulti: pl.critMulti, optJunc: S.optJunc });
       runInfo = { ms: Math.max(1, Math.round(performance.now() - t0)), n: OUT.reaches.reduce((a, r) => a + r.res.length, 0) };
       status = 'ok'; runError = null;
     } catch (e) { console.error(e); OUT = null; status = 'fail'; runError = e.message; }
@@ -281,7 +287,7 @@
   $('reset').addEventListener('click', () => {
     if (!P) return;
     const keep = sel; setGeom(S.geomExt); setFlow(S.flowExt); S.scale = 1; $('q-scale').value = '100';
-    const pl = P.plans.find(p => p.ext === S.plan); S.regime = pl ? pl.regime : 'sub';
+    const pl = P.plans.find(p => p.ext === S.plan); S.regime = pl ? pl.regime : 'sub'; S.optJunc = (pl && pl.optJunc || []).slice();
     if (keep && reachOf(keep.k)) sel = keep;
     needRun(false); $('runlog').innerHTML += ` · ${esc(t('resetDone'))}`;
   });
@@ -294,6 +300,7 @@
     opts($('sel-geom'), P.geoms.map(g => [g.ext, `${g.ext} · ${g.title}`]), S.geomExt);
     opts($('sel-flow'), P.flows.map(f => [f.ext, `${f.ext} · ${f.title}`]), S.flowExt);
     opts($('sel-regime'), ['sub', 'super', 'mixed'].map(r => [r, t('regimes')[r]]), S.regime);
+    $('split-fields').innerHTML = S.G.junctions.filter(j => j.dn.length > 1).map((j, i) => `<div class="field"><label for="split-${i}">${esc(t('split', j.name))}</label><select id="split-${i}" data-j="${esc(j.name)}"><option value="">${esc(t('splitFile'))}</option><option value="1"${S.optJunc.includes(j.name) ? ' selected' : ''}>${esc(t('splitOpt'))}</option></select></div>`).join('');
     opts($('sel-prof'), S.F.profiles.map((p, i) => [String(i), p]), String(S.prof));
     $('q-scale').value = String(+(S.scale * 100).toFixed(6)); // setPlan resets the scale to 100%
     $('q-scale').classList.toggle('changed', S.scale !== 1);
@@ -333,6 +340,7 @@
   $('sel-plan').addEventListener('change', (e) => guarded(() => setPlan(e.target.value)));
   $('sel-geom').addEventListener('change', (e) => guarded(() => setGeom(e.target.value)));
   $('sel-flow').addEventListener('change', (e) => guarded(() => setFlow(e.target.value)));
+  $('split-fields').addEventListener('change', (e) => { const j = e.target.dataset.j; S.optJunc = S.optJunc.filter(n => n !== j); if (e.target.value) S.optJunc.push(j); needRun(false); });
   $('sel-regime').addEventListener('change', (e) => { S.regime = e.target.value; needRun(false); });
   $('sel-prof').addEventListener('change', (e) => { S.prof = +e.target.value; renderAll(); });
   $('q-scale').addEventListener('change', (e) => {
@@ -492,7 +500,7 @@
       <div class="kpi"><span class="eyebrow">${esc(t('kFr'))}</span><span class="v num">${fx(Math.max(...frs), 2)}<small>max</small></span><span class="s">${esc(t('kFrS', fx(Math.min(...frs), 2), fx(Math.max(...frs), 2)))}</span></div>
       <div class="kpi"><span class="eyebrow">${esc(t('kOver'))}</span><span class="v num">${over}<small>/ ${all.length}</small></span><span class="s">${esc(t('kOverS', over, all.length))}</span></div>
       <div class="kpi"><span class="eyebrow">${esc(t('kWarn'))}</span><span class="v num${nCrit ? ' up' : ''}">${nCrit + nJump + OUT.warnings.length}</span><span class="s">${esc(nCrit || nJump ? t('kWarnS', nCrit, nJump) : t('kWarnNone'))}</span></div>`;
-    if (OUT.warnings.length) h += `<div class="empty" style="text-align:left"><ul class="warns">${OUT.warnings.map(w => `<li>${esc(w.code === 'skipped' ? t('warnSkipped', w.n, w.kinds) : w.code === 'juncMomentum' ? t('warnJunc', w.names) : t('warnIneff'))}</li>`).join('')}</ul></div>`;
+    if (OUT.warnings.length) h += `<div class="empty" style="text-align:left"><ul class="warns">${OUT.warnings.map(w => `<li>${esc(w.code === 'skipped' ? t('warnSkipped', w.n, w.kinds) : w.code === 'juncMomentum' ? t('warnJunc', w.names) : w.code === 'splitOpt' ? t('warnSplit', w.j, w.prof) : w.code === 'splitSkip' ? t('warnSplitSkip', w.names) : w.code)}</li>`).join('')}</ul></div>`;
     if (status === 'pending') h += `<div class="empty">${esc(t('pending'))}</div>`;
     box.innerHTML = h;
   }
@@ -740,15 +748,29 @@
     X.ticks = niceTicks(sx0, sx1, Math.max(3, Math.floor(W / 90))); Y.ticks = niceTicks(z0, z1, 5);
     X.ticks = X.ticks.filter(v => v >= sx0 && v <= sx1); Y.ticks = Y.ticks.filter(v => v >= z0 && v <= z1);
     let h = axes(W, H, m, X, Y, `${t('tipSta')} (${u.len})`, `Elevation (${u.len})`);
-    const gpath = x.sta.map((s, i) => `${X(s)},${Y(x.elev[i])}`).join('L');
+    const gr = R.ground(x), gpath = gr.sta.map((s, i) => `${X(s)},${Y(gr.elev[i])}`).join('L');
+    // a levee keeps the land behind it dry until the water is above it
+    const lvs = x.levee ? [x.levee.l, x.levee.r].map((l, i) => l && { ...l, right: i === 1, over: !!st && st.ws > l.el }).filter(Boolean) : [];
     if (st) {
-      h += `<rect class="water" x="${X(sx0)}" y="${Y(st.ws)}" width="${X(sx1) - X(sx0)}" height="${Math.max(0, Y(z0) - Y(st.ws))}"/>`;
+      const wl = lvs.filter(l => !l.right && !l.over).reduce((a, l) => Math.max(a, l.sta), sx0), wr = lvs.filter(l => l.right && !l.over).reduce((a, l) => Math.min(a, l.sta), sx1);
+      h += `<rect class="water" x="${X(wl)}" y="${Y(st.ws)}" width="${Math.max(0, X(wr) - X(wl))}" height="${Math.max(0, Y(z0) - Y(st.ws))}"/>`;
       res.p.forEach((o, q) => { if (q !== p) h += `<line class="ws other" x1="${X(sx0)}" x2="${X(sx1)}" y1="${Y(o.ws)}" y2="${Y(o.ws)}" style="stroke:${profColors[q % profColors.length]}"/>`; });
       h += `<line class="eg" x1="${X(sx0)}" x2="${X(sx1)}" y1="${Y(st.eg)}" y2="${Y(st.eg)}"/>`;
       h += `<line class="crit" x1="${X(sx0)}" x2="${X(sx1)}" y1="${Y(st.crit)}" y2="${Y(st.crit)}"/>`;
-      h += `<line class="ws" x1="${X(sx0)}" x2="${X(sx1)}" y1="${Y(st.ws)}" y2="${Y(st.ws)}"/>`;
+      h += `<line class="ws" x1="${X(wl)}" x2="${X(Math.max(wl, wr))}" y1="${Y(st.ws)}" y2="${Y(st.ws)}"/>`;
     }
     h += `<path class="ground" d="M${X(sx0)},${Y(z0)}L${gpath}L${X(sx1)},${Y(z0)}Z"/>`;
+    // blocked obstructions: the part above the natural ground, over the raised ground line
+    if (x.block.length) {
+      const np = x.sta.map((s, i) => `${X(s)},${Y(x.elev[i])}`).join('L');
+      h += `<defs><clipPath id="xs-above"><path d="M${X(sx0)},${m.t}L${np}L${X(sx1)},${m.t}Z"/></clipPath></defs><g clip-path="url(#xs-above)">`;
+      for (const b of x.block) {
+        const a = Math.max(sx0, b.a), e = Math.min(sx1, b.b), top = Math.min(z1, b.el); if (!(e > a) || !(top > z0)) continue;
+        h += `<rect class="block" x="${X(a)}" y="${Y(top)}" width="${X(e) - X(a)}" height="${Y(z0) - Y(top)}"><title>${esc(t('block'))} ${b.a}–${b.b} · el ${b.el}</title></rect>`;
+      }
+      h += '</g>';
+    }
+    for (const l of lvs) h += `<g class="levee${l.over ? ' off' : ''}"><line x1="${X(l.sta)}" x2="${X(l.sta)}" y1="${Y(Math.min(groundAt(x, l.sta), z1))}" y2="${Y(Math.min(l.el, z1))}"/><path d="M${X(l.sta) - 4},${Y(Math.min(l.el, z1))}h8"/><title>${esc(t('levee'))} ${l.sta} · el ${l.el}${l.over ? ' · ' + esc(t('leveeOver')) : ''}</title></g>`;
     // ineffective flow areas: hatched from the ground up to their elevation; faded once the water surface is above them (no longer ineffective)
     if (x.ineff.length) {
       h += `<defs><clipPath id="xs-air"><path d="M${X(sx0)},${m.t}L${gpath}L${X(sx1)},${m.t}Z"/></clipPath><pattern id="ineff-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="ineff-line"/></pattern></defs><g clip-path="url(#xs-air)">`;
@@ -775,6 +797,8 @@
     if (res && res.p.length > 1) lg += `<span><span class="lkey dash" style="border-color:var(--muted)"></span>${esc(t('otherWs'))}</span>`;
     lg += `<span><span class="swatch" style="background:var(--bank);border-radius:50%"></span>${esc(t('bank'))}</span>`;
     if (x.ineff.length) lg += `<span><span class="swatch ineff-key"></span>${esc(t('ineff'))}</span>`;
+    if (x.block.length) lg += `<span><span class="swatch block-key"></span>${esc(t('block'))}</span>`;
+    if (lvs.length) lg += `<span><span class="lkey" style="border-color:var(--levee)"></span>${esc(t('levee'))}</span>`;
     $('xs-legend').innerHTML = lg;
     // detail grid
     if (st) {
