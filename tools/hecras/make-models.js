@@ -271,3 +271,21 @@ if (require.main !== module) return; // only the writers above are wanted
     'Laterals.p01': plan('Lateral weirs, optimized', 'Laterals', 'g01', 'f01', { optLat: opt }),
   });
 }
+
+// ---------- edited: geometry changed with the page's section editor (geomedit.js) and written back ----------
+{
+  const L = require('../lib/project'), R = L.R, E = R.edit, read = (d) => L.project(L.readFolder(d));
+  // Huai Chan: two sections deleted, ground points moved, added and removed, then sections every 40 m at most
+  const A = read(path.join(__dirname, '..', '..', 'data', 'huai_chan')), G = R.readGeom(A.files[A.byExt.g01]), F = R.readFlow(A.files[A.byExt.f01]), r = G.reaches[0], x = r.xs[5];
+  E.removeXS(G, F, r, 3); E.removeXS(G, F, r, 10);
+  const low = x.elev.indexOf(Math.min(...x.elev)); E.movePoint(x, low, x.sta[low] + 0.2, x.elev[low] - 0.4); E.addPoint(x, (x.sta[0] + x.sta[1]) / 2, x.elev[1] + 0.8); E.removePoint(x, x.sta.findIndex((s, i) => i > 0 && i + 1 < x.sta.length && s !== x.bankL && s !== x.bankR && i !== x.elev.indexOf(Math.min(...x.elev))));
+  E.fillReach(r, 40);
+  // levees and obstructions between two sections that have them
+  const B = read(path.join(__dirname, 'ref', 'forms')), file = (e) => B.files[B.byExt[e]], geo = (e, f) => { const g = R.readGeom(file(e)); for (const q of g.reaches) f(q); return R.writeGeom(g); };
+  write('edited', {
+    'Edited.prj': prj('Edited sections', ['g01', 'g02', 'g03'], ['f01', 'f02'], ['p01', 'p02', 'p03', 'p04']),
+    'Edited.g01': R.writeGeom(G), 'Edited.f01': R.writeFlow(F), 'Edited.p01': plan('Edited, subcritical', 'Sub', 'g01', 'f01'), 'Edited.p02': plan('Edited, mixed', 'Mixed', 'g01', 'f01', { regime: 'Mixed Flow' }),
+    'Edited.g02': geo('g01', q => E.insertXS(q, 1, 2)), 'Edited.g03': geo('g02', q => E.insertXS(q, 1, 2)), 'Edited.f02': file('f01'),
+    'Edited.p03': plan('Obstructions, sections added', 'Obst', 'g02', 'f02'), 'Edited.p04': plan('Levees, sections added', 'Levee', 'g03', 'f02'),
+  });
+}

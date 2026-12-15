@@ -1,19 +1,21 @@
 # Compute a HEC-RAS project with the installed HEC-RAS and save its profile tables for tools/verify.js.
 #
-#   powershell -ExecutionPolicy Bypass -File tools\hecras\run-hecras.ps1 <project folder> [-Plans p01,p02] [-Out <folder>] [-Overlay <folder>] [-Log]
+#   powershell -ExecutionPolicy Bypass -File tools\hecras\run-hecras.ps1 <project folder> [-Plans p01,p02] [-Out <folder>] [-Overlay <folder>] [-Log] [-Hdf]
 #
 # The project is copied to a temporary folder first (HEC-RAS writes output and may upgrade files), so the given
 # folder is never changed. Files in -Overlay (for example an extra steady plan) are copied over the project.
 # Results go to <Out>\pNN.csv (default <project folder>\ref), one HEC-RAS session per plan.
 # -Log computes at Log Output Level 5 and saves HEC-RAS's detailed log as <Out>\pNN.log: every standard-step trial
 # (assumed / computed WS, error) and every critical-depth iteration, in feet and cfs whatever the project units.
+# -Hdf also keeps HEC-RAS's result file as <Out>\<project>.pNN.hdf.
 # Then:  node tools/verify.js <project folder>   (or --ref <Out>\p01.csv)
 param(
   [Parameter(Mandatory = $true)][string]$Project,
   [string[]]$Plans,
   [string]$Out,
   [string]$Overlay,
-  [switch]$Log
+  [switch]$Log,
+  [switch]$Hdf
 )
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -56,6 +58,8 @@ foreach ($p in $Plans) {
   if ($LASTEXITCODE -eq 0 -and (Test-Path $csv)) { Copy-Item $csv (Join-Path $Out "$p.csv") -Force; Write-Host "saved $(Join-Path $Out "$p.csv")"
     $st = Join-Path $work "ref\$p.struct.csv"
     if (Test-Path $st) { Copy-Item $st (Join-Path $Out "$p.struct.csv") -Force }
+    $h = $planFile + '.hdf'
+    if ($Hdf -and (Test-Path $h)) { Copy-Item $h $Out -Force; Write-Host "saved $(Join-Path $Out (Split-Path -Leaf $h))" }
     $logFile = Get-ChildItem $work -Filter '*.LOG' | Select-Object -First 1
     if ($Log -and $logFile) { Copy-Item $logFile.FullName (Join-Path $Out "$p.log") -Force; Write-Host "saved $(Join-Path $Out "$p.log")" }
   }

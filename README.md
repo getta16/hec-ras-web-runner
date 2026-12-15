@@ -6,12 +6,13 @@ Static web page that reads HEC-RAS text project files (`.prj`, `.g##`, `.f##`, `
 - Open `index.html` directly, or run `node tools/serve.js` and visit http://127.0.0.1:8642/
 - `engine.js` parser + solver (`window.MiniRAS`), `app.js` UI, `app.css` styles
 - Built-in project: Kraseaw (`data/kraseaw`, real HEC-RAS model: .prj/.g01/.p01/.u01; the unsteady inflow hydrograph is reduced to Peak/Mean/Min steady profiles)
+- Built-in project: Kraseaw1 (`data/kraseaw1`, the version of 14 Dec 2026: RS 285, 235, 185 and 0 deepened to 4.7–4.8 m, otherwise the same model)
 - Sample projects: `data/<id>/` (real HEC-RAS text files); rebuild them and the `data/samples.js` bundle with `node tools/make-samples.js`
 
 Supported: subcritical / supercritical / mixed regime, flow change locations, known WS / critical / normal depth
 boundaries, junctions (dendritic; energy balance across the junction with its lengths, as HEC-RAS's default energy
-method), flow splits and loops (with HEC-RAS's split flow optimization for two branches), ineffective flow areas (normal, multiple blocks, permanent), blocked obstructions, levees, multiple critical depth search, editing of Manning's n, bank stations, reach lengths, coefficients, flows and BCs,
-download of edited files and profile-table CSV.
+method), flow splits and loops (with HEC-RAS's split flow optimization for two branches), ineffective flow areas (normal, multiple blocks, permanent), blocked obstructions, levees, multiple critical depth search, editing of section points, adding, interpolating and deleting sections, editing of Manning's n, bank stations, reach lengths, coefficients, flows and BCs,
+download of edited files, results as CSV, Excel and PDF.
 Structures: inline weirs, culverts (circular and box), bridges (energy, momentum, Yarnell, pressure and weir flow) and lateral
 weirs (see "Structures" below). Not yet: unsteady flow, and the parts of structures listed there; they are skipped with a warning.
 
@@ -32,12 +33,12 @@ Trials and Max Error Tol.
   lists the worst sections, and exits
   with code 1 when any |ΔWS| is above the tolerance. HEC-RAS must run the same steady flow data (an unsteady plan's
   results are not comparable with the Peak/Mean/Min profiles made here).
-- `powershell -ExecutionPolicy Bypass -File tools\hecras\run-hecras.ps1 <project folder> [-Plans p01] [-Out dir] [-Overlay dir] [-Log]`:
+- `powershell -ExecutionPolicy Bypass -File tools\hecras\run-hecras.ps1 <project folder> [-Plans p01] [-Out dir] [-Overlay dir] [-Log] [-Hdf]`:
   computes the project with the HEC-RAS installed on this machine (COM controller, HEC-RAS 7.0.2 by default; set
   `RAS_PROGID` for another version) on a temporary copy, and writes `<project folder>/ref/pNN.csv` for `verify.js`.
   `-Log` also saves HEC-RAS's detailed computation log (Log Output Level 5) as `pNN.log`: every standard-step trial
   and critical-depth iteration, in feet and cfs whatever the project units. It shows why HEC-RAS defaulted to critical
-  depth at a section.
+  depth at a section. `-Hdf` also saves HEC-RAS's results file, `<project>.pNN.hdf`.
 
 ## Agreement with HEC-RAS 7.0.2
 
@@ -60,7 +61,9 @@ Max |ΔWS| over every section and profile of the samples (from `npm test`):
 | Culverts, steep, mixed · `culverts` p02 | 120 | 0.015 m |
 | Bridges · `bridges` p01 | 1584 | 0.007 m |
 | Lateral weirs · `laterals` p01 | 340 | 0.003 m |
+| Sections edited, added and deleted on this page · `edited` p01–p04 | 606 | 0.007 m |
 | Kraseaw · steady Peak/Mean/Min (`tools/hecras/ref/kraseaw`) | 240 | 0.016 m, except RS 50000–52000 Min |
+| Kraseaw1 · the same flows (`tools/hecras/ref/kraseaw1`) | 240 | 0.016 m, except RS 50000–52000 Min |
 
 Critical depth follows HEC-RAS's parabolic method as its Log Output Level 5 log shows it (`critParabolic` in
 engine.js): it stops at the first minimum it reaches, which on a sharply kinked energy curve is not quite the lowest
@@ -71,6 +74,23 @@ Known difference: Kraseaw RS 50000, Min. The first trial lies below critical dep
 from critical depth, uses all 20 and defaults to critical depth (39.620 m), although the energy balance has a
 subcritical root (39.845 m) that this engine finds. RS 51000–52000 follow (up to 0.11 m). About 70% of HEC-RAS's trial
 steps are plain secant steps; the limits it applies to the rest are not reproduced yet.
+
+## Comparing, editing and exporting
+
+- **HEC-RAS results**: the button of that name reads a `.p##.hdf` file (`rasresults.js`, with the HDF5 reader `hdf5.js`) or a Profile
+  Output Table saved as text. Files named after a plan (`Model.p01.hdf`, `p01.csv`) in an uploaded folder are taken by themselves. The
+  water surface is drawn in both charts and compared in the table, in the Excel file and in the report. Profiles are matched by name, or
+  by order when no name fits (the page says so). Steady results only: an unsteady HDF file is refused with a message. Only
+  HDF files of HEC-RAS 7.0.2 were tested.
+- **Map**: drawn from the cut lines and the river line of the geometry file. The water extent joins the outermost water edges of the sections
+  by straight lines; it is not a flood map from terrain. Without cut lines, sections are placed by their distances and no extent is drawn.
+- **Editing sections** (`geomedit.js`): an interpolated section joins the two sections in four parts (left end, left bank, invert, right bank,
+  right end), each by proportional distance. It was not compared with HEC-RAS's own XS Interpolation tool; its results are only as good as
+  straight lines between surveyed sections. Sections next to a structure cannot be added or deleted. Ineffective areas, obstructions and levees are
+  interpolated only when both sections have the same kind and number; otherwise the page says what was left out.
+- **Warnings by section**: critical depth, hydraulic jump, no balance, divided flow, conveyance ratio outside 0.7–1.4, and change of velocity head or
+  energy loss above HEC-RAS's limits, plus water above a bank.
+- **Excel** is written by `xlsx.js`; **PDF** is the browser's own print dialog on a report of charts, results and warnings.
 
 ## Structures
 
@@ -95,7 +115,7 @@ Only one structure between two sections is computed. What the models showed abou
 `RAS_STRUCT_VARS` ("Q Weir;Energy EG") adds a table of output variables at structures, `pNN.struct.csv`, to `run-hecras.ps1`;
 `RAS_STRUCT_SIDES` is "0", or "1,2" for the two sides of bridges. HEC-RAS stops at a message box for a variable it does not know.
 
-`forms`, `loop`, `weirs`, `culverts`, `bridges` and `laterals` are test models written by `node tools/hecras/make-models.js` into `tools/hecras/ref/`; compute them again
+`forms`, `loop`, `weirs`, `culverts`, `bridges`, `laterals` and `edited` are test models written by `node tools/hecras/make-models.js` into `tools/hecras/ref/`; compute them again
 with `run-hecras.ps1 tools\hecras\ref\forms -Out tools\hecras\ref\forms`. `RAS_EXTRA_VARS` ("W.P. Total;Conv. Total;Crit Num")
 adds output variables to the tables. What they showed about HEC-RAS 7.0.2 beyond the manual:
 

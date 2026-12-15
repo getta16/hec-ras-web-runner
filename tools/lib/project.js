@@ -5,6 +5,9 @@ const fs = require('fs');
 const path = require('path');
 
 require(path.join(__dirname, '..', '..', 'engine.js'));
+require(path.join(__dirname, '..', '..', 'geomedit.js'));
+for (const n of ['hdf5.js', 'rasresults.js', 'xlsx.js']) require(path.join(__dirname, '..', '..', n));
+const { RasResults } = globalThis;
 const R = globalThis.MiniRAS;
 
 // read every HEC-RAS text file of a project folder
@@ -55,34 +58,8 @@ function rows(out) {
   return L;
 }
 
-// ---------- HEC-RAS profile tables ----------
-// column name → field
-const COLS = [
-  [/^river$/, 'river'], [/^reach$/, 'reach'], [/^riversta(tion)?$|^rs$/, 'rs'], [/^profile$|^prof$/, 'profile'],
-  [/^qtotal$/, 'Q'], [/^minchel$/, 'minEl'], [/^wselev$/, 'ws'], [/^critws$/, 'crit'], [/^egelev$/, 'eg'],
-  [/^egslope$/, 'sf'], [/^velchnl$/, 'vch'], [/^flowarea$/, 'A'], [/^topwidth$/, 'T'], [/^froudechl$/, 'fr'],
-  [/^qleft$/, 'qL'], [/^qchannel$/, 'qC'], [/^qright$/, 'qR'],
-];
-const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-function readRef(file) {
-  const text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
-  const lines = text.split(/\r?\n/).filter(l => l.trim());
-  // the separator is sniffed on the header line, since a title line may come first
-  const hi = lines.findIndex(l => /(^|[\t;,"])\s*w\.?s\.? ?elev|\s{2}w\.?s\.? ?elev/i.test(l));
-  const sep = ['\t', ';', ','].find(c => hi >= 0 && lines[hi].includes(c)) || /\s{2,}/;
-  const split = (l) => l.split(sep).map(s => s.trim().replace(/^"|"$/g, ''));
-  if (hi < 0) throw new Error(`${file}: no "W.S. Elev" column header`);
-  const head = split(lines[hi]).map(h => (COLS.find(([re]) => re.test(norm(h))) || [])[1] || null);
-  const out = [];
-  for (const l of lines.slice(hi + 1)) {
-    const c = split(l), r = {};
-    // HEC-RAS writes 3.4E+38 (or leaves a blank) for values it did not compute, such as Crit W.S. on most sections
-    head.forEach((f, i) => { if (!f) return; if (['river', 'reach', 'rs', 'profile'].includes(f)) r[f] = c[i]; else { const v = parseFloat(c[i]); r[f] = Math.abs(v) < 1e30 ? v : NaN; } });
-    if (r.rs == null || !Number.isFinite(r.ws)) continue; // units row, structures, blank results
-    out.push(r);
-  }
-  return out;
-}
+// HEC-RAS profile table of a file (see rasresults.js)
+function readRef(file) { try { return RasResults.parseTable(fs.readFileSync(file, 'utf8')); } catch (e) { throw new Error(`${file}: ${e.message}`); } }
 
 const rsKey = (rs) => { const v = R.rsNum(rs); return Number.isFinite(v) ? String(+v.toFixed(4)) : String(rs).trim(); };
 

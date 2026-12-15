@@ -209,7 +209,7 @@
         const n = parseInt(v, 10) || 0;
         const r = readVals(i, n * 2, 8);
         for (let q = 0; q + 1 < r.vals.length; q += 2) { xs.sta.push(r.vals[q]); xs.elev.push(r.vals[q + 1]); }
-        xs.ref.staEnd = r.end;
+        xs.ref.se = i; xs.ref.staEnd = r.end;
         i = r.end - 1;
       } else if (k === '#Mann') {
         const f = v.split(',');
@@ -224,6 +224,7 @@
       } else if (k === 'Exp/Cntr') {
         const f = v.split(','); xs.exp = num(f[0]); xs.cnt = num(f[1]); xs.ref.exp = i;
         if (!Number.isFinite(xs.exp)) xs.exp = 0.3; if (!Number.isFinite(xs.cnt)) xs.cnt = 0.1;
+      } else if (k.startsWith('XS HTab Starting El')) { xs.ref.htab = i;
       } else if (k === '#XS Ineff') {
         // ineffective flow areas: triplets (start station, end station, elevation).
         // Normal (left/right) areas and multiple blocks are stored alike and behave alike in a steady run.
@@ -261,25 +262,67 @@
         if (!Number.isFinite(x.bankR)) x.bankR = x.sta[x.sta.length - 1];
         if (!x.mann.length) x.mann = [[x.sta[0], 0.035]];
         x.orig = snapXS(x);
+        x.ref.end = blockEnd(lines, x.ref.type);
       }
+      r.n0 = r.xs.length;
     }
+    G.removed = []; // line ranges of deleted sections
     return G;
   }
   const snapXS = (x) => JSON.stringify([x.lenL, x.lenC, x.lenR, x.mann, x.bankL, x.bankR, x.exp, x.cnt, x.sta, x.elev]);
-  const xsEdited = (x) => snapXS(x) !== x.orig;
+  const xsEdited = (x) => !!x.added || snapXS(x) !== x.orig;
+  const geomEdited = (G) => G.removed.length > 0 || G.reaches.some(r => r.xs.some(xsEdited));
+  // end of the records of the section that starts at line i: the next node or other block, or the blank line after them
+  function blockEnd(lines, i) {
+    for (let j = i + 1; j < lines.length; j++) {
+      if (lines[j].startsWith('BEGIN DESCRIPTION:')) { while (j < lines.length && !lines[j].startsWith('END DESCRIPTION:')) j++; continue; }
+      if (!lines[j].trim()) return j + 1;
+      if (/^(Type RM Length|River Reach=|Junct Name=|Storage Area=|Connection=|LCMann|Chan Stop Cuts|BreakLine|IC Point|Pump Station)/.test(lines[j])) return j;
+    }
+    return lines.length;
+  }
+  // records of a section made on this page
+  function xsLines(x) {
+    const s = (v) => String(+(+v).toFixed(6)), L = [`Type RM Length L Ch R = 1 ,${x.rs.padEnd(8)},${s(x.lenL)},${s(x.lenC)},${s(x.lenR)}`];
+    if (x.desc) L.push('BEGIN DESCRIPTION:', ...x.desc.split('\n'), 'END DESCRIPTION:');
+    if (x.cut.length > 1) L.push(`XS GIS Cut Line=${x.cut.length}`, ...fixedLines(x.cut.flat(), 4, 16));
+    L.push(`#Sta/Elev= ${x.sta.length} `, ...fixedLines(x.sta.flatMap((v, i) => [v, x.elev[i]]), 10), `#Mann= ${x.mann.length} , 0 , 0 `, ...fixedLines(x.mann.flatMap(([a, n]) => [a, n, 0]), 9));
+    if (x.ineff.length) L.push(`#XS Ineff= ${x.ineff.length} ,-1 `, ...fixedLines(x.ineff.flatMap(b => [b.a, b.b, b.el]), 9), 'Permanent Ineff=', ...Array.from({ length: Math.ceil(x.ineff.length / 10) }, (_, i) => x.ineff.slice(i * 10, i * 10 + 10).map(b => (b.perm ? 'T' : 'F').padStart(8)).join('')));
+    if (x.block.length) L.push(`#Block Obstruct= ${x.block.length} ,-1 `, ...fixedLines(x.block.flatMap(b => [b.a, b.b, b.el]), 9));
+    L.push(`Bank Sta=${s(x.bankL)},${s(x.bankR)}`);
+    if (x.levee) { const f = (l) => l ? `-1,${s(l.sta)},${s(l.el)}` : '0,,'; L.push(`Levee=${f(x.levee.l)},${f(x.levee.r)},,`); }
+    L.push('XS Rating Curve= 0 ,0', `XS HTab Starting El and Incr=${(Math.min(...x.elev) + 0.3).toFixed(2)},0.3, 100 `, 'XS HTab Horizontal Distribution= 0 , 0 , 0 ', `Exp/Cntr=${s(x.exp)},${s(x.cnt)}`, '');
+    return L;
+  }
 
-  // write the geometry back, replacing only the records this page can edit; an edited value whose record is not in
+  // write the geometry back, replacing only the records this page can edit (and adding or leaving out whole sections); an edited value whose record is not in
   // the file (#Mann, Bank Sta, Exp/Cntr left at their defaults) gets a new record after #Sta/Elev
   function writeGeom(G) {
     const out = G.lines.slice();
     const repl = []; // [start, end, newLines]
     const fmt = (v) => String(+(+v).toFixed(6));
+    for (const [a, b] of G.removed) repl.push([a, b, []]);
+    for (const r of G.reaches) {
+      // added sections go before the next section of the file, at the end of the reach after the last one
+      let fresh = [], last = null;
+      for (const x of r.xs) {
+        if (x.added) { fresh.push(...xsLines(x)); continue; }
+        if (fresh.length) repl.push([x.ref.type, x.ref.type, fresh]); fresh = []; last = x;
+      }
+      if (fresh.length) repl.push([last.ref.end, last.ref.end, fresh]);
+    }
     for (const r of G.reaches) for (const x of r.xs) {
-      if (!xsEdited(x)) continue;
+      if (x.added || !xsEdited(x)) continue;
       const o = JSON.parse(x.orig), add = [];
       const tl = out[x.ref.type]; const f = splitKV(tl)[1].split(',');
       f[2] = fmt(x.lenL); f[3] = fmt(x.lenC); f[4] = fmt(x.lenR);
       repl.push([x.ref.type, x.ref.type + 1, [splitKV(tl)[0] + '=' + f.join(',')]]);
+      if (x.ref.se != null && (JSON.stringify(x.sta) !== JSON.stringify(o[8]) || JSON.stringify(x.elev) !== JSON.stringify(o[9]))) {
+        repl.push([x.ref.se, x.ref.staEnd, [`#Sta/Elev= ${x.sta.length} `, ...fixedLines(x.sta.flatMap((v, i) => [v, x.elev[i]]), 10)]]);
+        // the hydraulic table starts as far above the new lowest point as it did above the old one
+        const d = Math.min(...x.elev) - Math.min(...o[9]);
+        if (d && x.ref.htab != null) { const [hk, hv] = splitKV(out[x.ref.htab]), h = hv.split(','); if (Number.isFinite(num(h[0]))) { h[0] = fmt((num(h[0]) + d).toFixed(3)); repl.push([x.ref.htab, x.ref.htab + 1, [hk + '=' + h.join(',')]]); } }
+      }
       if (x.ref.mann) {
         const vals = []; x.mann.forEach(([s, n]) => vals.push(s, n, 0));
         repl.push([x.ref.mann[0], x.ref.mann[1], [`#Mann= ${x.mann.length} , ${x.mannFlag || 0} , 0 `, ...fixedLines(vals, 9)]]);
@@ -1437,5 +1480,30 @@
     return out;
   }
 
-  root.MiniRAS = { ground, bridgeSections, setDateProfile, rasLabel, readPrj, readPlan, readGeom, writeGeom, readFlow, writeFlow, readUnsteady, compute, sectionProps, critWS, critAll, normalWS, minEl, extOf, rsNum, key, xsEdited, snapXS };
+  // ---------- reading the results ----------
+  // parts of a section under water, as [left, right] stations; land behind a levee that is not overtopped stays dry
+  function wetParts(x, ws) {
+    const { sta: S, elev: Z } = ground(x), lv = x.levee || {}, lo = lv.l && ws <= lv.l.el ? lv.l.sta : -Infinity, hi = lv.r && ws <= lv.r.el ? lv.r.sta : Infinity, out = [];
+    for (let i = 0; i + 1 < S.length; i++) {
+      const d0 = ws - Z[i], d1 = ws - Z[i + 1]; if (d0 <= 0 && d1 <= 0) { continue; }
+      const at = S[i] + (S[i + 1] - S[i]) * d0 / ((d0 - d1) || 1), a = Math.max(lo, d0 > 0 ? S[i] : at), b = Math.min(hi, d1 > 0 ? S[i + 1] : at); if (!(b >= a)) continue;
+      const l = out[out.length - 1]; if (l && a - l[1] <= 1e-9) l[1] = Math.max(l[1], b); else if (b > a) out.push([a, b]);
+    }
+    return out;
+  }
+  // The checks HEC-RAS reports for a section, besides those the computation itself notes: divided flow; towards the next
+  // section downstream a conveyance ratio outside 0.7–1.4, a velocity head that changes by more than 0.5 ft (0.15 m) and an
+  // energy loss above 1.0 ft (0.3 m). Not between sections with a structure between them. → codes with the value
+  function sectionChecks(out, reach, i, p, hasStruct) {
+    const a = reach.res[i].p[p], n = reach.res[i + 1], m = out.units === 'SI' ? 1 : 1 / 0.3048, L = [];
+    const parts = wetParts(reach.res[i].x, a.ws).length; if (parts > 1) L.push({ code: 'divided', v: parts });
+    if (n && !hasStruct) {
+      const b = n.p[p], k = a.K / b.K; if (k < 0.7 || k > 1.4) L.push({ code: 'kRatio', v: k });
+      if (Math.abs(a.hv - b.hv) > 0.15 * m) L.push({ code: 'dHv', v: Math.abs(a.hv - b.hv) });
+      if (a.eg - b.eg > 0.3 * m) L.push({ code: 'eLoss', v: a.eg - b.eg });
+    }
+    return L;
+  }
+
+  root.MiniRAS = { wetParts, sectionChecks, structAt, ground, bridgeSections, geomEdited, f8, setDateProfile, rasLabel, readPrj, readPlan, readGeom, writeGeom, readFlow, writeFlow, readUnsteady, compute, sectionProps, critWS, critAll, normalWS, minEl, extOf, rsNum, key, xsEdited, snapXS };
 })(typeof window !== 'undefined' ? window : globalThis);

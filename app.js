@@ -6,7 +6,8 @@
   const base = (p) => p.split(/[\\/]/).pop();
   const store = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
   const SVGNS = 'http://www.w3.org/2000/svg';
-  const RAS_EXT = /\.(prj|[gfpu]\d\d)$/i;
+  const RAS_EXT = /\.(prj|[gfpu]\d\d)$/i, HEC_EXT = /\.(p\d\d\.hdf|csv|txt|tsv)$/i;
+  const E = R.edit, HEC = window.RasResults;
 
   // ---------- language ----------
   const I18N = {
@@ -161,6 +162,48 @@
       projTip: 'Choose a sample project', uploaded: (n) => `${n} (uploaded)`, resetDone: 'Reset to files', loadFail: (e) => `Could not read files: ${e}`,
     },
   };
+  Object.assign(I18N.th, {
+    hecBtn: '⭱ ผล HEC-RAS', hecTip: 'โหลดผลที่ HEC-RAS คำนวณไว้ มาเทียบกับผลของหน้านี้: ไฟล์ .p##.hdf หรือตาราง Profile Output Table (.csv .txt)',
+    hecLbl: 'ผล HEC-RAS ที่ใช้เทียบ', hecNone: 'ยังไม่ได้โหลด', hecOff: 'เอาออก', hecRun: 'กด “คำนวณ” เพื่อเทียบ',
+    hecInfo: (n, N, f) => `${f} · ตรงกัน ${n} จาก ${N} แถว`, hecOrder: 'ชื่อ profile ไม่ตรงกัน จึงจับคู่ตามลำดับ', hecMiss: (l) => `ไม่มี profile นี้ที่นี่: ${l}`,
+    hecStale: 'มีค่าที่แก้ในหน้านี้ ผล HEC-RAS เป็นของโมเดลก่อนแก้', hecNoMatch: 'ไม่มีหน้าตัดและ profile ที่ตรงกับโมเดลนี้',
+    hecErr: { hdfUnsteady: 'ไฟล์ HDF นี้เป็นผล unsteady ตอนนี้อ่านได้เฉพาะผล steady', hdfNoSteady: 'ไม่พบผล steady ในไฟล์ HDF นี้ (ให้ HEC-RAS คำนวณ plan นี้ก่อน)', units: 'หน่วยของผล HEC-RAS ไม่ตรงกับโปรเจกต์' },
+    kHec: 'ต่างจาก HEC-RAS สูงสุด', kHecS: (rs, p, n) => `W.S. ที่ RS ${rs} · ${p} · เทียบ ${n} ค่า`,
+    showHint: 'กดชื่อ profile เพื่อแสดงหรือซ่อนในกราฟ', cmpWith: 'เทียบกับ profile', cmpNone: '— ไม่เทียบ —',
+    edit: 'แก้จุดหน้าตัด', editHint: 'ลากจุดเพื่อย้าย · ดับเบิลคลิกเพื่อเพิ่มจุด · เลือกจุดแล้วกด Delete เพื่อลบ', undo: '↶ ย้อนกลับ', delXs: 'ลบหน้าตัดนี้', insXs: 'แทรกถัดไปทางท้ายน้ำ (จำนวน)', insGo: 'แทรก',
+    fillXs: 'แทรกทั้ง reach ให้ห่างไม่เกิน', secTools: 'เพิ่ม / ลบหน้าตัด', delPt: 'ลบจุด', addPt: 'เพิ่มจุดถัดไป',
+    madeXs: (n) => `เพิ่ม ${n} หน้าตัด (ชื่อลงท้ายด้วย *)`, fillNone: 'ทุกช่วงห่างไม่เกินค่านี้อยู่แล้ว', fillSkip: (n) => `ข้าม ${n} ช่วงที่มีโครงสร้าง`, goneXs: (rs) => `ลบ RS ${rs} แล้ว`,
+    lost: (l) => `ไม่ได้แทรก ${l.map(k => ({ ineff: 'ineffective flow area', block: 'blocked obstruction', levee: 'levee' }[k])).join(', ')} เพราะสองหน้าตัดมีไม่เหมือนกัน ควรตรวจและเพิ่มใน HEC-RAS`,
+    editErr: { fewPoints: () => 'หน้าตัดต้องมีอย่างน้อย 3 จุด', manyPoints: () => 'หน้าตัดมีได้ไม่เกิน 500 จุด', badPoint: () => 'ค่าจุดต้องเป็นตัวเลข', order: () => 'station ต้องเรียงจากซ้ายไปขวา', bankPoint: (b) => `จุดที่ station ${b} เป็นตลิ่ง ย้ายตลิ่งไปจุดอื่นก่อนแล้วจึงลบ`,
+      banks: () => 'ตลิ่งซ้ายต้องอยู่ซ้ายของตลิ่งขวา', outside: () => 'จุดใหม่ต้องอยู่ระหว่างปลายหน้าตัด', lastTwo: () => 'reach ต้องมีอย่างน้อย 2 หน้าตัด', struct: (rs) => `มีโครงสร้าง RS ${rs} อยู่ติดกัน จึงเพิ่มหรือลบหน้าตัดตรงนี้ไม่ได้`,
+      noNext: () => 'ไม่มีหน้าตัดถัดไปทางท้ายน้ำ', noLength: () => 'ระยะถึงหน้าตัดถัดไปเป็น 0', rs: () => 'ตั้งชื่อ River Station ระหว่างสองหน้าตัดนี้ไม่ได้', badDist: () => 'ระยะห่างต้องมากกว่า 0', tooMany: (n) => `จะได้หน้าตัดใหม่ ${n} หน้าตัด มากเกินไป ใช้ระยะที่ห่างขึ้น`, badCount: () => 'จำนวนต้องเป็น 1–50' },
+    lyFlood: 'ขอบเขตน้ำ', lyBank: 'แนวตลิ่ง', noCut: 'ไฟล์ไม่มีพิกัดหน้าตัด (GIS cut line) ตำแหน่งหน้าตัดเป็นค่าประมาณตามระยะ', floodTip: 'ขอบนอกสุดของน้ำที่แต่ละหน้าตัด ลากเส้นตรงถึงกัน ไม่ใช่แผนที่น้ำท่วมจากภูมิประเทศ',
+    wTitle: 'คำเตือนรายหน้าตัด', wHint: (n, m) => `${n} จาก ${m} หน้าตัด`, wNone: 'ไม่มีคำเตือน', wWhat: 'คำเตือน', wAll: 'ทุก profile',
+    checks: { divided: (v) => `น้ำแยกเป็น ${v} ส่วน (divided flow)`, kRatio: (v) => `อัตราส่วน conveyance กับหน้าตัดถัดไป ${fx(v, 2)} อยู่นอกช่วง 0.7–1.4 อาจต้องแทรกหน้าตัด`, dHv: (v) => `velocity head เปลี่ยน ${fx(v, 2)} ${UNITS[OUT.units].len} ถึงหน้าตัดถัดไป อาจต้องแทรกหน้าตัด`, eLoss: (v) => `energy loss ${fx(v, 2)} ${UNITS[OUT.units].len} ถึงหน้าตัดถัดไป อาจต้องแทรกหน้าตัด`, over: (v) => `น้ำสูงกว่าตลิ่ง ${fx(v, 2)} ${UNITS[OUT.units].len}` },
+    xlsx: '⭳ Excel', pdf: '⭳ PDF', pdfXs: 'PDF รวมกราฟทุกหน้าตัด', pdfTip: 'เปิดหน้าต่างพิมพ์ของเบราว์เซอร์ เลือก “Save as PDF”', repTitle: 'รายงานผลการคำนวณ steady flow', repBy: 'คำนวณด้วย HEC-RAS Web Runner ซึ่งไม่ใช่ HEC-RAS ควรตรวจผลกับ HEC-RAS ก่อนใช้งานจริง', repAt: 'วันที่', repEdited: 'มีค่าที่แก้จากไฟล์เดิม', repPend: 'ผลนี้คำนวณก่อนการแก้ไขล่าสุด',
+    shInfo: 'ข้อมูลโมเดล', shRes: 'ผลการคำนวณ', shWarn: 'คำเตือน', shHec: 'เทียบ HEC-RAS',
+  });
+  Object.assign(I18N.en, {
+    hecBtn: '⭱ HEC-RAS results', hecTip: 'Load results computed by HEC-RAS to compare with this page: a .p##.hdf file or a Profile Output Table (.csv .txt)',
+    hecLbl: 'HEC-RAS results to compare', hecNone: 'none loaded', hecOff: 'Remove', hecRun: 'press “Compute” to compare',
+    hecInfo: (n, N, f) => `${f} · ${n} of ${N} rows matched`, hecOrder: 'profile names differ, matched by order', hecMiss: (l) => `profiles not here: ${l}`,
+    hecStale: 'values were edited on this page; the HEC-RAS results are for the model before the edits', hecNoMatch: 'no section and profile matches this model',
+    hecErr: { hdfUnsteady: 'This HDF file holds unsteady results; only steady results can be read for now', hdfNoSteady: 'No steady results in this HDF file (compute the plan in HEC-RAS first)', units: 'The HEC-RAS results use other units than the project' },
+    kHec: 'Largest difference to HEC-RAS', kHecS: (rs, p, n) => `W.S. at RS ${rs} · ${p} · ${n} values compared`,
+    showHint: 'click a profile name to show or hide it', cmpWith: 'Compare with profile', cmpNone: '— none —',
+    edit: 'Edit points', editHint: 'Drag a point to move it · double-click to add one · select one and press Delete to remove it', undo: '↶ Undo', delXs: 'Delete this section', insXs: 'Insert downstream of it (number)', insGo: 'Insert',
+    fillXs: 'Insert along the reach, at most', secTools: 'Add / delete sections', delPt: 'Delete point', addPt: 'Add a point after it',
+    madeXs: (n) => `${n} section${n > 1 ? 's' : ''} added (names end in *)`, fillNone: 'All sections are already within this distance', fillSkip: (n) => `${n} gap${n > 1 ? 's' : ''} with a structure skipped`, goneXs: (rs) => `RS ${rs} deleted`,
+    lost: (l) => `Not interpolated: ${l.map(k => ({ ineff: 'ineffective flow areas', block: 'blocked obstructions', levee: 'levees' }[k])).join(', ')}, since the two sections differ in them. Check and add them in HEC-RAS`,
+    editErr: { fewPoints: () => 'A section needs at least 3 points', manyPoints: () => 'A section holds at most 500 points', badPoint: () => 'Points must be numbers', order: () => 'Stations must increase from left to right', bankPoint: (b) => `The point at station ${b} is a bank station; move the bank to another point before deleting it`,
+      banks: () => 'The left bank must be left of the right bank', outside: () => 'A new point must lie between the ends of the section', lastTwo: () => 'A reach needs at least 2 sections', struct: (rs) => `Structure RS ${rs} is next to it; sections cannot be added or deleted here`,
+      noNext: () => 'There is no section downstream', noLength: () => 'The length to the next section is 0', rs: () => 'No river station name fits between these two sections', badDist: () => 'The distance must be above 0', tooMany: (n) => `This would make ${n} new sections, too many; use a larger distance`, badCount: () => 'The number must be 1–50' },
+    lyFlood: 'Water extent', lyBank: 'Bank lines', noCut: 'The file has no section coordinates (GIS cut lines); sections are placed by their distances', floodTip: 'Outermost water edge at each section, joined by straight lines; not a flood map from terrain',
+    wTitle: 'Warnings by section', wHint: (n, m) => `${n} of ${m} sections`, wNone: 'No warnings', wWhat: 'Warning', wAll: 'all profiles',
+    checks: { divided: (v) => `divided flow (${v} parts)`, kRatio: (v) => `conveyance ratio to the next section ${fx(v, 2)}, outside 0.7–1.4; more sections may be needed`, dHv: (v) => `velocity head changes by ${fx(v, 2)} ${UNITS[OUT.units].len} to the next section; more sections may be needed`, eLoss: (v) => `energy loss of ${fx(v, 2)} ${UNITS[OUT.units].len} to the next section; more sections may be needed`, over: (v) => `water ${fx(v, 2)} ${UNITS[OUT.units].len} above a bank` },
+    xlsx: '⭳ Excel', pdf: '⭳ PDF', pdfXs: 'PDF with every section chart', pdfTip: 'Opens the print dialog of the browser; choose “Save as PDF”', repTitle: 'Steady flow results', repBy: 'Computed with HEC-RAS Web Runner, which is not HEC-RAS. Check results against HEC-RAS before relying on them.', repAt: 'Date', repEdited: 'values edited from the files', repPend: 'computed before the latest edits',
+    shInfo: 'Model', shRes: 'Results', shWarn: 'Warnings', shHec: 'HEC-RAS',
+  });
   const BR_METHOD = { energy: 'energy', momentum: 'momentum', yarnell: 'Yarnell', pressure: 'pressure flow', pressureWeir: 'pressure + weir' };
   let LANG = store.get('ras-lang') === 'en' ? 'en' : 'th';
   const t = (k, ...a) => { const v = I18N[LANG][k] ?? I18N.en[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
@@ -190,6 +233,7 @@
   // ---------- number formatting ----------
   const fx = (v, d = 2) => Number.isFinite(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
   const fAuto = (v) => !Number.isFinite(v) ? '—' : v === 0 ? '0' : Math.abs(v) >= 1000 ? fx(v, 0) : Math.abs(v) >= 100 ? fx(v, 1) : Math.abs(v) >= 1 ? fx(v, 2) : fx(v, 3);
+  const fSign = (v) => !Number.isFinite(v) ? '—' : Math.abs(v) < 0.0005 ? fx(0, 3) : (v > 0 ? '+' : '−') + fx(Math.abs(v), 3);
   const fSlope = (v) => Number.isFinite(v) ? v.toExponential(2).replace('e', 'E') : '—';
   const UNITS = { SI: { len: 'm', q: 'm³/s', v: 'm/s', a: 'm²', k: 'm³/s' }, EN: { len: 'ft', q: 'cfs', v: 'ft/s', a: 'ft²', k: 'cfs' } };
 
@@ -200,6 +244,10 @@
   let status = 'idle', runInfo = null, runError = null;
   let sel = null;        // { k: reach key, i: section index }
   let curFile = null;
+  let HRES = {};         // HEC-RAS results by plan: { rows, file }
+  let HM = null;         // HRES of the plan matched with OUT
+  let UNDO = [];         // geometry before each edit
+  const ED = { on: false, pt: -1, view: null, msg: '' }; // point editor
 
   function showError(msg) { const e = $('err'); if (!msg) { e.hidden = true; return; } e.innerHTML = `<span>✕</span><span><b>${esc(t('errTitle'))}</b> ${esc(msg)}</span>`; e.hidden = false; }
 
@@ -230,12 +278,13 @@
   function guessUnits(text) { const m = /^Type RM Length L Ch R = 1 ,[^,]*,([^,]*),([^,]*)/m.exec(text); return m && +m[2] > 1500 ? 'EN' : 'SI'; }
 
   function openProject(files, name) {
-    const keepP = P, keepS = S, keepSel = sel;
+    const keepP = P, keepS = S, keepSel = sel, keepH = HRES;
     try {
+      HRES = {};
       P = buildProject(files, name);
       const cur = P.plans.find(p => p.ext === P.prj.currentPlan) || P.plans[0];
       setPlan(cur.ext);
-    } catch (e) { P = keepP; S = keepS; sel = keepSel; showError(e.message); return false; }
+    } catch (e) { P = keepP; S = keepS; sel = keepSel; HRES = keepH; showError(e.message); return false; }
     showError('');
     curFile = P.plans.find(p => p.ext === S.plan)?.file || Object.keys(P.files)[0];
     renderFilesList();
@@ -255,14 +304,15 @@
     const gf = P.geoms.find(g => g.ext === ext), G = R.readGeom(P.files[gf.file]);
     const r = G.reaches.find(r => r.xs.length);
     if (!r) throw new Error(t('noXS', gf.file));
-    S.geomExt = ext; S.G = G;
+    S.geomExt = ext; S.G = G; UNDO = []; ED.pt = -1; ED.msg = '';
     sel = { k: R.key(r.river, r.reach), i: 0 };
     NV.fit = true;
   }
   function setFlow(ext) {
     const fl = P.flows.find(f => f.ext === ext), text = P.files[fl.file];
     const F = fl.unsteady ? R.readUnsteady(text, S.start) : R.readFlow(text);
-    S.flowExt = ext; S.F = F; S.F0 = JSON.stringify(S.F);
+    S.flowExt = ext; S.F = F; S.F0 = JSON.stringify(S.F); S.cmp = -1;
+    S.show = new Set(F.profiles.map((_, i) => i).slice(0, 6)); // profiles drawn in the charts (the current one always is)
     S.prof = Math.min(S.prof || 0, Math.max(0, S.F.profiles.length - 1));
   }
   const reachOf = (k) => S.G.reaches.find(r => R.key(r.river, r.reach) === k);
@@ -270,14 +320,17 @@
   const resOf = (k, i) => { if (!OUT) return null; const o = OUT.reaches.find(o => o.key === k); return o && o.res[i] ? o.res[i] : null; };
   const geomFile = () => P.geoms.find(g => g.ext === S.geomExt).file;
   const flowFile = () => P.flows.find(f => f.ext === S.flowExt).file;
-  const geomEdited = () => S.G.reaches.some(r => r.xs.some(R.xsEdited));
+  const geomEdited = () => R.geomEdited(S.G);
+  const shown = (p) => p === S.prof || S.show.has(p);
+  const hecAt = (k, i, p = S.prof) => HM ? HM.get(k, i, p) : null;
+  const hecStale = () => geomEdited() || flowEdited() || S.scale !== 1;
   const flowEdited = () => JSON.stringify(S.F) !== S.F0;
 
   function markChanged() { if (status !== 'pending') { status = 'pending'; renderStatus(); } renderKpis(); renderFile(); renderTabs(); }
 
   // inputs changed without computing: drop old results when they no longer match (clear), otherwise keep them greyed out
   function needRun(clear) {
-    if (clear) { OUT = null; runInfo = null; }
+    if (clear) { OUT = null; HM = null; runInfo = null; }
     status = 'pending'; runError = null; showError('');
     renderSetup(); renderAll(); renderStatus();
   }
@@ -290,8 +343,8 @@
       const pl = P.plans.find(p => p.ext === S.plan) || {};
       OUT = R.compute(S.G, S.F, { units: P.prj.units, regime: S.regime, flowScale: S.scale, maxTrials: pl.maxTrials, maxErr: pl.maxErr, critMulti: pl.critMulti, optJunc: S.optJunc, optLat: pl.optLat });
       runInfo = { ms: Math.max(1, Math.round(performance.now() - t0)), n: OUT.reaches.reduce((a, r) => a + r.res.length, 0) };
-      status = 'ok'; runError = null;
-    } catch (e) { console.error(e); OUT = null; status = 'fail'; runError = e.message; }
+      status = 'ok'; runError = null; matchHec();
+    } catch (e) { console.error(e); OUT = null; HM = null; status = 'fail'; runError = e.message; }
     showError(runError || '');
     renderSetup(); renderAll(); renderStatus();
   }
@@ -304,6 +357,7 @@
     else el.textContent = '';
     $('run').classList.toggle('attn', status === 'pending');
   }
+  function matchHec() { const h = HRES[S.plan]; HM = OUT && h ? HEC.match(h.rows, OUT) : null; }
   $('run').addEventListener('click', () => { if (P) runModel(); });
   $('reset').addEventListener('click', () => {
     if (!P) return;
@@ -328,8 +382,19 @@
     const nxs = S.G.reaches.reduce((a, r) => a + r.xs.length, 0);
     $('units-info').textContent = t('unitsInfo', P.prj.units, nxs, S.G.reaches.filter(r => r.xs.length).length) + (S.F.fromUnsteady ? ' · ' + t('fromU', flowFile()) : '');
     $('s-hint').textContent = P.name;
-    renderDate(); renderFlows(); renderBCs();
+    renderHec(); renderDate(); renderFlows(); renderBCs();
   }
+  function renderHec() {
+    const hr = HRES[S.plan], l = [];
+    if (hr) {
+      l.push(!HM ? `${hr.file} · ${t('hecRun')}` : HM.n ? t('hecInfo', HM.n, HM.total, hr.file) : `${hr.file} · ${t('hecNoMatch')}`);
+      if (HM && HM.byOrder) l.push(t('hecOrder'));
+      if (HM && HM.n && HM.missing.length) l.push(t('hecMiss', HM.missing.slice(0, 4).join(', ') + (HM.missing.length > 4 ? '…' : '')));
+      if (hecStale()) l.push(t('hecStale'));
+    }
+    $('hec-info').textContent = hr ? l.join(' · ') : t('hecNone'); $('hec-off').hidden = !hr;
+  }
+  $('hec-off').addEventListener('click', () => { delete HRES[S.plan]; HM = null; renderSetup(); renderAll(); });
   // date picker for unsteady flow: a profile read from the hydrographs at the chosen day (or hour)
   const ivLabel = (ms) => ms % 86400e3 === 0 ? `${ms / 86400e3}DAY` : ms % 3600e3 === 0 ? `${ms / 3600e3}HOUR` : ms % 60e3 === 0 ? `${ms / 60e3}MIN` : `${ms / 1e3}SEC`;
   function dateRange(H) { return { a: H.t0, b: H.t1 != null ? Math.min(H.t1 - 1, H.tEnd) : H.tEnd }; }
@@ -454,11 +519,31 @@
   async function loadUploads(list, name) {
     try {
       const files = await readList(list);
-      if (!Object.keys(files).length) { showError(t('noProject')); return; }
+      const hec = list.filter(f => HEC_EXT.test(f.name));
+      if (!Object.keys(files).length) { if (hec.length && P) await loadHec(hec, true); else showError(t('noProject')); return; }
       const nm = name || (Object.keys(files).find(n => /\.prj$/i.test(n)) || Object.keys(files)[0]).replace(/\.[^.]+$/, '');
-      if (openProject(files, nm)) { UPLOADED = t('uploaded', P.name); renderProjects('__up'); }
+      if (openProject(files, nm)) { UPLOADED = t('uploaded', P.name); renderProjects('__up'); if (hec.length) await loadHec(hec, false); }
     } catch (e) { showError(t('loadFail', e.message)); }
   }
+  // Results computed by HEC-RAS. asked: the user chose these files, so one that cannot be used is an error; from a project
+  // folder only files named after a plan are taken. A file goes with the plan in its name, or with the current plan.
+  async function loadHec(list, asked) {
+    const errs = [];
+    for (const f of list) {
+      const m = /(?:^|\.)(p\d\d)\.(hdf|csv|txt|tsv)$/i.exec(f.name); let ext = m ? m[1].toLowerCase() : null;
+      if (!asked && !ext) continue;
+      try {
+        let h;
+        if (/\.hdf$/i.test(f.name)) { h = await HEC.fromHdf(await f.arrayBuffer()); if (h.units !== P.prj.units) { const e = new Error('units'); e.code = 'units'; throw e; } }
+        else h = { rows: HEC.parseTable(await f.text()) };
+        if (!P.plans.some(p => p.ext === ext) || (asked && list.length === 1)) ext = S.plan;
+        HRES[ext] = { rows: h.rows, file: f.name };
+      } catch (e) { errs.push(`${f.name}: ${t('hecErr')[e.code] || e.message}`); }
+    }
+    matchHec(); showError(errs.join(' · ')); renderSetup(); renderAll();
+  }
+  $('up-hec').addEventListener('click', () => $('in-hec').click());
+  $('in-hec').addEventListener('change', (e) => { const l = [...e.target.files]; e.target.value = ''; if (P && l.length) loadHec(l, true); });
   $('up-files').addEventListener('click', () => $('in-files').click());
   $('up-folder').addEventListener('click', () => $('in-folder').click());
   $('in-files').addEventListener('change', (e) => { loadUploads([...e.target.files]); e.target.value = ''; });
@@ -503,6 +588,7 @@
   });
 
   // ---------- KPIs ----------
+  const planWarning = (w) => w.code === 'skipped' ? t('warnSkipped', w.n, w.kinds) : w.code === 'juncMomentum' ? t('warnJunc', w.names) : w.code === 'splitOpt' ? t('warnSplit', w.j, w.prof) : w.code === 'splitSkip' ? t('warnSplitSkip', w.names) : w.code === 'latIdle' ? t('warnLatIdle', w.rs) : w.code === 'latOpt' ? t('warnLatOpt', w.prof) : w.code === 'bridgeSuper' ? t('warnBridgeSuper', w.rs) : w.code;
   function renderKpis() {
     const box = $('kpis');
     box.classList.toggle('stale', !!OUT && status === 'pending');
@@ -521,7 +607,11 @@
       <div class="kpi"><span class="eyebrow">${esc(t('kFr'))}</span><span class="v num">${fx(Math.max(...frs), 2)}<small>max</small></span><span class="s">${esc(t('kFrS', fx(Math.min(...frs), 2), fx(Math.max(...frs), 2)))}</span></div>
       <div class="kpi"><span class="eyebrow">${esc(t('kOver'))}</span><span class="v num">${over}<small>/ ${all.length}</small></span><span class="s">${esc(t('kOverS', over, all.length))}</span></div>
       <div class="kpi"><span class="eyebrow">${esc(t('kWarn'))}</span><span class="v num${nCrit ? ' up' : ''}">${nCrit + nJump + OUT.warnings.length}</span><span class="s">${esc(nCrit || nJump ? t('kWarnS', nCrit, nJump) : t('kWarnNone'))}</span></div>`;
-    if (OUT.warnings.length) h += `<div class="empty" style="text-align:left"><ul class="warns">${OUT.warnings.map(w => `<li>${esc(w.code === 'skipped' ? t('warnSkipped', w.n, w.kinds) : w.code === 'juncMomentum' ? t('warnJunc', w.names) : w.code === 'splitOpt' ? t('warnSplit', w.j, w.prof) : w.code === 'splitSkip' ? t('warnSplitSkip', w.names) : w.code === 'latIdle' ? t('warnLatIdle', w.rs) : w.code === 'latOpt' ? t('warnLatOpt', w.prof) : w.code === 'bridgeSuper' ? t('warnBridgeSuper', w.rs) : w.code)}</li>`).join('')}</ul></div>`;
+    if (HM && HM.n) {
+      let w = null, n = 0; for (const o of OUT.reaches) o.res.forEach((r, i) => r.p.forEach((s, q) => { const x = hecAt(o.key, i, q); if (!x) return; n++; const d = Math.abs(s.ws - x.ws); if (!w || d > w.d) w = { d, rs: r.rs, p: OUT.profiles[q] }; }));
+      h += `<div class="kpi"><span class="eyebrow">${esc(t('kHec'))}</span><span class="v num">${fx(w.d, 3)}<small>${u.len}</small></span><span class="s">${esc(hecStale() ? t('hecStale') : t('kHecS', w.rs, w.p, n))}</span></div>`;
+    }
+    if (OUT.warnings.length) h += `<div class="empty" style="text-align:left"><ul class="warns">${OUT.warnings.map(w => `<li>${esc(planWarning(w))}</li>`).join('')}</ul></div>`;
     if (status === 'pending') h += `<div class="empty">${esc(t('pending'))}</div>`;
     box.innerHTML = h;
   }
@@ -532,10 +622,11 @@
     return Z[Z.length - 1];
   }
 
-  function renderAll() { renderKpis(); renderNet(); renderList(); renderXS(); renderProfile(); renderParams(); renderTable(); renderTabs(); renderFile(); }
-  function select(k, i) { sel = { k, i }; renderNet(); renderList(); renderXS(); renderProfile(); renderParams(); renderTable(); }
+  function renderAll() { renderKpis(); renderNet(); renderList(); renderXS(); renderProfile(); renderParams(); renderTable(); renderWarns(); renderTabs(); renderFile(); }
+  function select(k, i) { if (!sel || sel.k !== k || sel.i !== i) { ED.pt = -1; ED.msg = ''; } sel = { k, i }; renderNet(); renderList(); renderXS(); renderProfile(); renderParams(); renderTable(); }
 
   // ---------- schematic ----------
+  const LY = { flood: true, bank: true }; // map layers
   const NV = { k: 1, cx: 0, cy: 0, fit: true, W: 400, H: 340, world: null };
   function worldGeom() {
     // reach polylines and section lines in map coordinates
@@ -558,7 +649,7 @@
         let i = 1; while (i < cum.length - 1 && cum[i] < s) i++;
         const f = (s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1);
         const px = w.xy[i - 1][0] + f * (w.xy[i][0] - w.xy[i - 1][0]), py = w.xy[i - 1][1] + f * (w.xy[i][1] - w.xy[i - 1][1]);
-        if (x.cut.length >= 2) return { a: x.cut[0], b: x.cut[x.cut.length - 1], c: [px, py] };
+        if (x.cut.length >= 2) return { a: x.cut[0], b: x.cut[x.cut.length - 1], c: [px, py], cut: x.cut };
         const L = Math.hypot(w.xy[i][0] - w.xy[i - 1][0], w.xy[i][1] - w.xy[i - 1][1]) || 1;
         const nx = -(w.xy[i][1] - w.xy[i - 1][1]) / L, ny = (w.xy[i][0] - w.xy[i - 1][0]) / L, h = (x.sta[x.sta.length - 1] - x.sta[0]) / 2 || tot * 0.03;
         return { a: [px + nx * h, py + ny * h], b: [px - nx * h, py - ny * h], c: [px, py] };
@@ -583,8 +674,25 @@
     svg.setAttribute('viewBox', `0 0 ${NV.W} ${NV.H}`);
     NV.world = worldGeom();
     if (NV.fit) { fitView(); NV.fit = false; }
-    const p = S.prof;
+    const p = S.prof, hasCut = NV.world.reaches.some(w => w.lines.some(l => l.cut)), P2 = (q) => toScr(q).map(v => v.toFixed(1)).join(',');
     let h = '';
+    if (hasCut) {
+      const at = (w, i, s) => { const x = w.r.xs[i], a = x.sta[0], b = x.sta[x.sta.length - 1]; return E.cutAt(w.lines[i].cut, Math.max(0, Math.min(1, (s - a) / ((b - a) || 1)))); };
+      for (const w of NV.world.reaches) {
+        if (LY.flood && OUT) {
+          // water edges at each section; the quadrilaterals between them all turn the same way, so that overlaps stay filled
+          const edge = w.lines.map((l, i) => { const r = resOf(w.k, i), g = l.cut && r ? R.wetParts(r.x, r.p[p].ws) : []; return g.length ? [at(w, i, g[0][0]), at(w, i, g[g.length - 1][1])] : null; });
+          let d = '';
+          for (let i = 0; i + 1 < edge.length; i++) {
+            if (!edge[i] || !edge[i + 1]) continue;
+            const q = [edge[i][0], edge[i + 1][0], edge[i + 1][1], edge[i][1]]; if (q.reduce((s, a, j) => { const b = q[(j + 1) % 4]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) < 0) q.reverse();
+            d += `M${q.map(P2).join('L')}Z`;
+          }
+          if (d) h += `<path class="flood" d="${d}"><title>${esc(t('floodTip'))}</title></path>`;
+        }
+        if (LY.bank) for (const f of ['bankL', 'bankR']) { const q = w.lines.map((l, i) => l.cut ? at(w, i, w.r.xs[i][f]) : null).filter(Boolean); if (q.length > 1) h += `<path class="bankline" d="M${q.map(P2).join('L')}"/>`; }
+      }
+    }
     for (const w of NV.world.reaches) {
       const pts = w.xy.map(toScr);
       h += `<path class="reach" d="M${pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join('L')}"/>`;
@@ -605,19 +713,32 @@
         const cls = ['xs'];
         if (st && st.notes.some(n => n.code === 'crit')) cls.push('crit'); else if (st && st.fr > 1) cls.push('super');
         const isSel = sel && sel.k === w.k && sel.i === i; if (isSel) cls.push('sel');
-        const d = `M${a[0].toFixed(1)},${a[1].toFixed(1)}L${b[0].toFixed(1)},${b[1].toFixed(1)}`;
+        const d = `M${(l.cut || [l.a, l.b]).map(P2).join('L')}`;
         h += `<g data-k="${esc(w.k)}" data-i="${i}"><path class="${cls.join(' ')}" d="${d}"/><path class="xs-hit" d="${d}"><title>RS ${esc(w.r.xs[i].rs)}${st ? ` · WS ${fx(st.ws, 2)}` : ''}</title></path></g>`;
         // labels where there is room
         const lp = a[1] < b[1] ? a : b;
         if (isSel || lastLbl.every(q => Math.hypot(q[0] - lp[0], q[1] - lp[1]) > 46)) { lastLbl.push(lp); h += `<text class="xlbl" x="${(lp[0] + 4).toFixed(1)}" y="${(lp[1] - 4).toFixed(1)}">${esc(w.r.xs[i].rs)}</text>`; }
       });
+      for (const s of [...(w.r.structs || []), ...(w.r.lats || [])]) {
+        const i = w.r.xs.findIndex((x, i) => x.rsN > s.rsN && i + 1 < w.r.xs.length && w.r.xs[i + 1].rsN <= s.rsN); if (i < 0) continue;
+        const q = toScr([0, 1].map(j => (w.lines[i].c[j] + w.lines[i + 1].c[j]) / 2));
+        h += `<rect class="st" x="${(q[0] - 5).toFixed(1)}" y="${(q[1] - 5).toFixed(1)}" width="10" height="10"><title>${esc(t('structKind')[s.type])} RS ${esc(s.rs)}</title></rect>`;
+      }
       const mid = toScr(w.xy[Math.floor(w.xy.length / 2)]);
       h += `<text class="rlbl" x="${(mid[0] + 10).toFixed(1)}" y="${(mid[1] + 18).toFixed(1)}">${esc(w.r.river)} · ${esc(w.r.reach)}</text>`;
     }
+    // scale bar and north arrow where the file has coordinates
+    if (hasCut || S.G.reaches.some(r => r.xs.length && r.xy.length > 1)) {
+      const want = NV.W * 0.22 / NV.k, m10 = 10 ** Math.floor(Math.log10(want)), L = [5, 2, 1].map(v => v * m10).find(v => v <= want) || m10, bw = L * NV.k, x0 = NV.W - 14 - bw, y0 = NV.H - 12;
+      h += `<g class="sbar"><path d="M${x0.toFixed(1)},${y0 - 5}v5h${bw.toFixed(1)}v-5"/><text x="${(x0 + bw / 2).toFixed(1)}" y="${y0 - 5}" text-anchor="middle">${P.prj.units === 'SI' && L >= 1000 ? L / 1000 + ' km' : +L.toPrecision(3) + ' ' + UNITS[P.prj.units].len}</text><path class="n" d="M18,12l5,14l-5,-4l-5,4z"/><text x="18" y="38" text-anchor="middle">N</text></g>`;
+    }
     svg.innerHTML = h;
+    $('net-layers').hidden = !hasCut; $('net-nocut').hidden = hasCut; $('net-nocut').textContent = t('noCut');
     $('z-lvl').textContent = NV.k0 ? `${Math.round(NV.k / NV.k0 * 100)}%` : '';
     $('net-hint').textContent = netList ? t('listHint') : t('netHint');
   }
+  for (const k of ['flood', 'bank']) { $('ly-' + k).checked = LY[k]; $('ly-' + k).addEventListener('change', (e) => { LY[k] = e.target.checked; renderNet(); }); }
+  $('net').addEventListener('pointermove', (e) => { if (!NV.world || !S || NV.dragged || !S.G.reaches.some(r => r.xy.length > 1)) return; const q = svgPt(e); $('z-lvl').textContent = `${fx(NV.cx + (q[0] - NV.W / 2) / NV.k, 1)}, ${fx(NV.cy - (q[1] - NV.H / 2) / NV.k, 1)}`; });
   $('net').addEventListener('click', (e) => {
     if (NV.dragged) return;
     const g = e.target.closest('g[data-k]'); if (g) select(g.dataset.k, +g.dataset.i);
@@ -759,13 +880,42 @@
       ...st.notes.filter(n => n.code === 'crit' || n.code === 'jump').map(n => `<span class="chip bad">${esc(noteText(n))}</span>`),
     ].join('') : '';
     const W = Math.max(320, $('xs-box').clientWidth), H = Math.round(Math.min(380, Math.max(260, W * 0.46)));
-    const m = { l: 56, r: 14, t: 22, b: 36 };
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const hr = hecAt(sel.k, sel.i), dr = drawXS(x, res, W, H, { hec: hr, edit: ED.on, view: ED.view }), { X, Y, m, lvs } = dr;
+    svg.innerHTML = dr.h + `<line class="hair" id="xs-hair" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`;
+    svg.classList.toggle('editing', ED.on);
+    XSC = { X, Y, x, st, m, W, H, hr };
+    // legend
+    let lg = `<span><span class="swatch" style="background:var(--ground-fill);border:1px solid var(--ground)"></span>${esc(t('ground'))}</span>`;
+    if (st) lg += `<span><span class="lkey" style="border-color:var(--s-ws)"></span>${esc(t('ws'))} ${esc(OUT.profiles[p])}</span><span><span class="lkey dash" style="border-color:var(--s-eg)"></span>${esc(t('eg'))}</span><span><span class="lkey dash" style="border-color:var(--s-crit)"></span>${esc(t('crit'))}</span>`;
+    if (hr) lg += `<span><span class="lkey dot" style="border-color:var(--s-hec)"></span>HEC-RAS</span>`;
+    if (res && res.p.some((_, q) => q !== p && shown(q))) lg += `<span><span class="lkey dash" style="border-color:var(--muted)"></span>${esc(t('otherWs'))}</span>`;
+    lg += `<span><span class="swatch" style="background:var(--bank);border-radius:50%"></span>${esc(t('bank'))}</span>`;
+    if (x.ineff.length) lg += `<span><span class="swatch ineff-key"></span>${esc(t('ineff'))}</span>`;
+    if (x.block.length) lg += `<span><span class="swatch block-key"></span>${esc(t('block'))}</span>`;
+    if (lvs.length) lg += `<span><span class="lkey" style="border-color:var(--levee)"></span>${esc(t('levee'))}</span>`;
+    $('xs-legend').innerHTML = lg;
+    $('xs-edit').setAttribute('aria-checked', ED.on); $('xs-edit-hint').hidden = !ED.on;
+    // detail grid
+    if (st) {
+      const g = (k, v, un) => `<div><span class="k">${esc(k)}</span><span class="v">${v}${un ? `<small>${un}</small>` : ''}</span></div>`;
+      $('xs-fit').innerHTML = `<div class="fit-head"><h3>${esc(t('detail'))}</h3><span class="hint">${esc(st.notes.map(noteText).join(' · '))}</span></div><div class="fit-grid">` +
+        g('E.G. Elev', fx(st.eg, 3), u.len) + g('W.S. Elev', fx(st.ws, 3), u.len) + (hr ? g('W.S. HEC-RAS', fx(hr.ws, 3), `${u.len} · Δ ${fSign(st.ws - hr.ws)}`) : '') + g('Crit W.S.', fx(st.crit, 3), u.len) + g(t('dHv'), fx(st.hv, 3), u.len) +
+        g(t('dSf'), fSlope(st.sf)) + g(t('dTw'), fAuto(st.T), u.len) + g(t('dVavg'), fx(st.vavg, 2), u.v) + g(t('dAlpha'), fx(st.alpha, 3)) +
+        g(t('dQ'), st.q.map(fAuto).join(' / '), u.q) + g(t('dA'), st.Az.map(fAuto).join(' / '), u.a) + g('Max Chl Dpth', fx(st.ws - st.minEl, 2), u.len) + g(t('dK'), fAuto(st.K), u.k) +
+        '</div>';
+      $('xs-fit').hidden = false;
+    } else $('xs-fit').hidden = true;
+  }
+  // chart of one section as SVG content; o: { hec: HEC-RAS row, edit: draw the points, view: fixed axes while dragging, uid: prefix of the ids in it }
+  function drawXS(x, res, W, H, o = {}) {
+    const u = UNITS[P.prj.units], p = S.prof, st = res && res.p[p], uid = o.uid || 'xs', m = { l: 56, r: 14, t: 22, b: 36 };
     const sx0 = x.sta[0], sx1 = x.sta[x.sta.length - 1];
     let z0 = Math.min(...x.elev), z1 = Math.max(...x.elev);
-    if (res) for (const s of res.p) z1 = Math.max(z1, s.eg);
+    if (res) res.p.forEach((s, q) => { if (shown(q)) z1 = Math.max(z1, s.eg); });
     const padz = (z1 - z0) * 0.08 || 1; z0 -= padz; z1 += padz;
-    const X = scale(sx0, sx1, m.l, W - m.r), Y = scale(z0, z1, H - m.b, m.t);
+    if (o.view) [z0, z1] = o.view.z;
+    const X = o.view ? scale(...o.view.s, m.l, W - m.r) : scale(sx0, sx1, m.l, W - m.r), Y = scale(z0, z1, H - m.b, m.t);
     X.ticks = niceTicks(sx0, sx1, Math.max(3, Math.floor(W / 90))); Y.ticks = niceTicks(z0, z1, 5);
     X.ticks = X.ticks.filter(v => v >= sx0 && v <= sx1); Y.ticks = Y.ticks.filter(v => v >= z0 && v <= z1);
     let h = axes(W, H, m, X, Y, `${t('tipSta')} (${u.len})`, `Elevation (${u.len})`);
@@ -775,16 +925,17 @@
     if (st) {
       const wl = lvs.filter(l => !l.right && !l.over).reduce((a, l) => Math.max(a, l.sta), sx0), wr = lvs.filter(l => l.right && !l.over).reduce((a, l) => Math.min(a, l.sta), sx1);
       h += `<rect class="water" x="${X(wl)}" y="${Y(st.ws)}" width="${Math.max(0, X(wr) - X(wl))}" height="${Math.max(0, Y(z0) - Y(st.ws))}"/>`;
-      res.p.forEach((o, q) => { if (q !== p) h += `<line class="ws other" x1="${X(sx0)}" x2="${X(sx1)}" y1="${Y(o.ws)}" y2="${Y(o.ws)}" style="stroke:${profColors[q % profColors.length]}"/>`; });
+      res.p.forEach((o, q) => { if (q !== p && shown(q)) h += `<line class="ws other" x1="${X(sx0)}" x2="${X(sx1)}" y1="${Y(o.ws)}" y2="${Y(o.ws)}" style="stroke:${profColors[q % profColors.length]}"/>`; });
       h += `<line class="eg" x1="${X(sx0)}" x2="${X(sx1)}" y1="${Y(st.eg)}" y2="${Y(st.eg)}"/>`;
       h += `<line class="crit" x1="${X(sx0)}" x2="${X(sx1)}" y1="${Y(st.crit)}" y2="${Y(st.crit)}"/>`;
       h += `<line class="ws" x1="${X(wl)}" x2="${X(Math.max(wl, wr))}" y1="${Y(st.ws)}" y2="${Y(st.ws)}"/>`;
+      if (o.hec) h += `<line class="hec" x1="${X(sx0)}" x2="${X(sx1)}" y1="${Y(o.hec.ws)}" y2="${Y(o.hec.ws)}"><title>HEC-RAS ${fx(o.hec.ws, 3)}</title></line>`;
     }
     h += `<path class="ground" d="M${X(sx0)},${Y(z0)}L${gpath}L${X(sx1)},${Y(z0)}Z"/>`;
     // blocked obstructions: the part above the natural ground, over the raised ground line
     if (x.block.length) {
       const np = x.sta.map((s, i) => `${X(s)},${Y(x.elev[i])}`).join('L');
-      h += `<defs><clipPath id="xs-above"><path d="M${X(sx0)},${m.t}L${np}L${X(sx1)},${m.t}Z"/></clipPath></defs><g clip-path="url(#xs-above)">`;
+      h += `<defs><clipPath id="${uid}-above"><path d="M${X(sx0)},${m.t}L${np}L${X(sx1)},${m.t}Z"/></clipPath></defs><g clip-path="url(#${uid}-above)">`;
       for (const b of x.block) {
         const a = Math.max(sx0, b.a), e = Math.min(sx1, b.b), top = Math.min(z1, b.el); if (!(e > a) || !(top > z0)) continue;
         h += `<rect class="block" x="${X(a)}" y="${Y(top)}" width="${X(e) - X(a)}" height="${Y(z0) - Y(top)}"><title>${esc(t('block'))} ${b.a}–${b.b} · el ${b.el}</title></rect>`;
@@ -794,11 +945,11 @@
     for (const l of lvs) h += `<g class="levee${l.over ? ' off' : ''}"><line x1="${X(l.sta)}" x2="${X(l.sta)}" y1="${Y(Math.min(groundAt(x, l.sta), z1))}" y2="${Y(Math.min(l.el, z1))}"/><path d="M${X(l.sta) - 4},${Y(Math.min(l.el, z1))}h8"/><title>${esc(t('levee'))} ${l.sta} · el ${l.el}${l.over ? ' · ' + esc(t('leveeOver')) : ''}</title></g>`;
     // ineffective flow areas: hatched from the ground up to their elevation; faded once the water surface is above them (no longer ineffective)
     if (x.ineff.length) {
-      h += `<defs><clipPath id="xs-air"><path d="M${X(sx0)},${m.t}L${gpath}L${X(sx1)},${m.t}Z"/></clipPath><pattern id="ineff-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="ineff-line"/></pattern></defs><g clip-path="url(#xs-air)">`;
+      h += `<defs><clipPath id="${uid}-air"><path d="M${X(sx0)},${m.t}L${gpath}L${X(sx1)},${m.t}Z"/></clipPath><pattern id="${uid}-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="ineff-line"/></pattern></defs><g clip-path="url(#${uid}-air)">`;
       for (const b of x.ineff) {
         const a = Math.max(sx0, b.a), e = Math.min(sx1, b.b); if (!(e > a)) continue;
         const on = !st || b.perm || st.ws < b.el, top = Math.max(z0, Math.min(z1, b.el));
-        h += `<g class="ineff${on ? '' : ' off'}"><rect x="${X(a)}" y="${Y(top)}" width="${X(e) - X(a)}" height="${Math.max(0, Y(z0) - Y(top))}"/><line x1="${X(a)}" x2="${X(e)}" y1="${Y(top)}" y2="${Y(top)}"/><title>${esc(t('ineff'))} ${b.a}–${b.b} · el ${b.el}${b.perm ? ' · ' + esc(t('ineffPerm')) : ''}${on ? '' : ' · ' + esc(t('ineffOff'))}</title></g>`;
+        h += `<g class="ineff${on ? '' : ' off'}"><rect style="fill:url(#${uid}-hatch)" x="${X(a)}" y="${Y(top)}" width="${X(e) - X(a)}" height="${Math.max(0, Y(z0) - Y(top))}"/><line x1="${X(a)}" x2="${X(e)}" y1="${Y(top)}" y2="${Y(top)}"/><title>${esc(t('ineff'))} ${b.a}–${b.b} · el ${b.el}${b.perm ? ' · ' + esc(t('ineffPerm')) : ''}${on ? '' : ' · ' + esc(t('ineffOff'))}</title></g>`;
       }
       h += '</g>';
     }
@@ -809,29 +960,55 @@
       if (X(e) - X(s) > 34) h += `<text class="nlbl" x="${(X(s) + X(e)) / 2}" y="${m.t - 8}" text-anchor="middle">n ${n}</text>`;
     });
     for (const b of [x.bankL, x.bankR]) h += `<circle class="bankm" cx="${X(b)}" cy="${Y(groundAt(x, b))}" r="4.5"><title>${esc(t('bank'))} ${b}</title></circle>`;
-    h += `<line class="hair" id="xs-hair" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`;
-    svg.innerHTML = h;
-    XSC = { X, Y, x, st, m, W, H };
-    // legend
-    let lg = `<span><span class="swatch" style="background:var(--ground-fill);border:1px solid var(--ground)"></span>${esc(t('ground'))}</span>`;
-    if (st) lg += `<span><span class="lkey" style="border-color:var(--s-ws)"></span>${esc(t('ws'))} ${esc(OUT.profiles[p])}</span><span><span class="lkey dash" style="border-color:var(--s-eg)"></span>${esc(t('eg'))}</span><span><span class="lkey dash" style="border-color:var(--s-crit)"></span>${esc(t('crit'))}</span>`;
-    if (res && res.p.length > 1) lg += `<span><span class="lkey dash" style="border-color:var(--muted)"></span>${esc(t('otherWs'))}</span>`;
-    lg += `<span><span class="swatch" style="background:var(--bank);border-radius:50%"></span>${esc(t('bank'))}</span>`;
-    if (x.ineff.length) lg += `<span><span class="swatch ineff-key"></span>${esc(t('ineff'))}</span>`;
-    if (x.block.length) lg += `<span><span class="swatch block-key"></span>${esc(t('block'))}</span>`;
-    if (lvs.length) lg += `<span><span class="lkey" style="border-color:var(--levee)"></span>${esc(t('levee'))}</span>`;
-    $('xs-legend').innerHTML = lg;
-    // detail grid
-    if (st) {
-      const g = (k, v, un) => `<div><span class="k">${esc(k)}</span><span class="v">${v}${un ? `<small>${un}</small>` : ''}</span></div>`;
-      $('xs-fit').innerHTML = `<div class="fit-head"><h3>${esc(t('detail'))}</h3><span class="hint">${esc(st.notes.map(noteText).join(' · '))}</span></div><div class="fit-grid">` +
-        g('E.G. Elev', fx(st.eg, 3), u.len) + g('W.S. Elev', fx(st.ws, 3), u.len) + g('Crit W.S.', fx(st.crit, 3), u.len) + g(t('dHv'), fx(st.hv, 3), u.len) +
-        g(t('dSf'), fSlope(st.sf)) + g(t('dTw'), fAuto(st.T), u.len) + g(t('dVavg'), fx(st.vavg, 2), u.v) + g(t('dAlpha'), fx(st.alpha, 3)) +
-        g(t('dQ'), st.q.map(fAuto).join(' / '), u.q) + g(t('dA'), st.Az.map(fAuto).join(' / '), u.a) + g('Max Chl Dpth', fx(st.ws - st.minEl, 2), u.len) + g(t('dK'), fAuto(st.K), u.k) +
-        '</div>';
-      $('xs-fit').hidden = false;
-    } else $('xs-fit').hidden = true;
+    if (o.edit) x.sta.forEach((s, i) => { h += `<circle class="ept${i === ED.pt ? ' sel' : ''}" data-i="${i}" cx="${X(s)}" cy="${Y(x.elev[i])}" r="${i === ED.pt ? 6 : 4.5}"/>`; });
+    return { h, X, Y, m, lvs, z: [z0, z1], s: o.view ? o.view.s : [sx0, sx1] };
   }
+
+  // ---------- point editor ----------
+  function keepUndo(flow) { UNDO.push({ G: structuredClone(S.G), F: flow ? structuredClone(S.F) : null, sel: Object.assign({}, sel) }); if (UNDO.length > 20) UNDO.shift(); }
+  const editFail = (e) => { if (!e.code || !I18N.en.editErr[e.code]) throw e; showError(t('editErr')[e.code](e.data)); };
+  // fn changes the geometry; structure: sections were added or deleted, so the results no longer fit
+  function geoEdit(fn, structure) {
+    keepUndo(structure);
+    try { fn(); } catch (e) { UNDO.pop(); editFail(e); renderParams(); return false; }
+    showError('');
+    if (structure) needRun(true); else { renderParams(); renderXS(); renderProfile(); renderNet(); markChanged(); }
+    return true;
+  }
+  $('xs-edit').addEventListener('click', () => { ED.on = !ED.on; ED.pt = -1; renderXS(); renderParams(); });
+  const xsPt = (e) => { const r = $('xs-chart').getBoundingClientRect(); return [(e.clientX - r.left) * XSC.W / (r.width || 1), (e.clientY - r.top) * XSC.H / (r.height || 1)]; };
+  const snap = (v) => +v.toFixed(2);
+  $('xs-chart').addEventListener('pointerdown', (e) => {
+    if (!ED.on || !XSC || e.button !== 0) return;
+    const c = e.target.closest('.ept'), x = XSC.x; if (!c) { if (ED.pt >= 0) { ED.pt = -1; renderXS(); renderParams(); } return; }
+    e.preventDefault(); if (document.activeElement) document.activeElement.blur();
+    const i = ED.pt = +c.dataset.i, from = Object.fromEntries(['sta', 'elev', 'mann', 'bankL', 'bankR'].map(k => [k, x[k]])), start = xsPt(e), s0 = x.sta[i], z0 = x.elev[i], { X, Y } = XSC;
+    let moved = false; { const d = drawXS(x, resOf(sel.k, sel.i), XSC.W, XSC.H); ED.view = { z: d.z, s: d.s }; }
+    const mv = (ev) => {
+      const q = xsPt(ev); if (!moved && Math.hypot(q[0] - start[0], q[1] - start[1]) < 3) return;
+      if (!moved) { moved = true; keepUndo(false); $('xs-tip').hidden = true; }
+      Object.assign(x, from);
+      try { E.movePoint(x, i, snap(s0 + X.inv(q[0]) - X.inv(start[0])), snap(z0 + Y.inv(q[1]) - Y.inv(start[1]))); showError(''); } catch (er) { editFail(er); }
+      renderXS();
+    };
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); ED.view = null; renderXS(); renderParams(); if (moved) { renderProfile(); renderNet(); markChanged(); } };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    renderXS(); renderParams();
+  });
+  $('xs-chart').addEventListener('dblclick', (e) => {
+    if (!ED.on || !XSC || e.target.closest('.ept')) return;
+    const q = xsPt(e), s = snap(XSC.X.inv(q[0])), z = snap(XSC.Y.inv(q[1])); geoEdit(() => { ED.pt = E.addPoint(selXS(), s, z); });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!ED.on || ED.pt < 0 || !selXS() || (e.key !== 'Delete' && e.key !== 'Backspace') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) return;
+    e.preventDefault(); const i = ED.pt; geoEdit(() => { E.removePoint(selXS(), i); ED.pt = -1; });
+  });
+  function undo() {
+    const b = UNDO.pop(); if (!b) return;
+    const same = b.G.reaches.every((r, i) => r.xs.length === S.G.reaches[i].xs.length);
+    S.G = b.G; if (b.F) S.F = b.F; sel = b.sel; ED.pt = -1; ED.msg = ''; needRun(!same);
+  }
+
   $('xs-chart').addEventListener('pointermove', (e) => {
     if (!XSC) return;
     const r = $('xs-chart').getBoundingClientRect(), px = (e.clientX - r.left) * XSC.W / r.width;
@@ -841,7 +1018,7 @@
     const z = groundAt(x, s), u = UNITS[P.prj.units];
     hair.setAttribute('x1', XSC.X(s)); hair.setAttribute('x2', XSC.X(s)); hair.setAttribute('visibility', 'visible');
     tip.innerHTML = `<span class="t">${esc(t('tipSta'))} ${fx(s, 1)} ${u.len}</span><span class="r">${esc(t('tipGround'))}<b>${fx(z, 2)}</b></span>` +
-      (XSC.st ? `<span class="r">${esc(t('ws'))}<b>${fx(XSC.st.ws, 2)}</b></span><span class="r">${esc(t('tipDepth'))}<b>${fx(Math.max(0, XSC.st.ws - z), 2)}</b></span>` : '');
+      (XSC.st ? `<span class="r">${esc(t('ws'))}<b>${fx(XSC.st.ws, 2)}</b></span>${XSC.hr ? `<span class="r">HEC-RAS<b>${fx(XSC.hr.ws, 2)}</b></span>` : ''}<span class="r">${esc(t('tipDepth'))}<b>${fx(Math.max(0, XSC.st.ws - z), 2)}</b></span>` : '');
     tip.hidden = false;
     const bx = (e.clientX - r.left) + 14, w = tip.offsetWidth;
     tip.style.left = (bx + w > r.width ? bx - w - 28 : bx) + 'px'; tip.style.top = Math.max(0, e.clientY - r.top - 20) + 'px';
@@ -878,30 +1055,50 @@
     $('pf-reach').innerHTML = reaches.map(r => { const kk = R.key(r.river, r.reach); return `<option value="${esc(kk)}"${kk === k ? ' selected' : ''}>${esc(r.river)} · ${esc(r.reach)}</option>`; }).join('');
     $('pf-reach').hidden = reaches.length < 2;
     $('pf-hint').textContent = t('pfHint');
+    if (PV.k !== k || PV.g !== S.G) { PV.k = k; PV.g = S.G; PV.x0 = 0; PV.x1 = 0; PV.z = null; } // another reach or geometry
+    const W = Math.max(320, $('pf-box').clientWidth), H = Math.round(Math.min(380, Math.max(240, W * 0.3)));
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const d = drawPF(k, W, H, PV), { m, o, p, marks } = d;
+    svg.innerHTML = d.h + `<line class="hair" id="pf-hair" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>` +
+      `<rect class="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/>`;
+    PFC = d;
+    $('pz-lvl').textContent = d.whole && !PV.z ? '' : `${Math.round(d.dmax / (d.x1 - d.x0) * 100)}%`;
+    let lg = `<span><span class="swatch" style="background:var(--ground-fill);border:1px solid var(--ground)"></span>${esc(t('bed'))}</span><span><span class="lkey dash" style="border-color:var(--ground)"></span>${esc(t('lob'))} / ${esc(t('rob'))}</span>`;
+    if (marks.length) lg += `<span><span class="swatch" style="background:var(--struct)"></span>${esc(t('structs'))}</span>`;
+    if (o) {
+      lg += `<span><span class="lkey dash" style="border-color:var(--s-eg)"></span>EG ${esc(OUT.profiles[p])}</span><span><span class="lkey dash" style="border-color:var(--s-crit)"></span>Crit ${esc(OUT.profiles[p])}</span>`;
+      if (d.hec) lg += '<span><span class="lkey dot" style="border-color:var(--s-hec)"></span>WS HEC-RAS</span>';
+      if (o.res.some(s => s.p[p].notes.some(n => n.code === 'jump'))) lg += `<span><span style="color:var(--fill)">▼</span>${esc(t('jump'))}</span>`;
+      // water surfaces: a button per profile shows or hides it
+      lg += `<span class="profs">${OUT.profiles.map((pn, q) => `<button type="button" class="pbtn" data-q="${q}" aria-pressed="${shown(q)}"${q === p ? ' disabled' : ''}><span class="lkey" style="border-color:${profColors[q % profColors.length]};${q === p ? 'border-top-width:3px' : ''}"></span>WS ${esc(pn)}</button>`).join('')}${OUT.profiles.length > 1 ? `<small>${esc(t('showHint'))}</small>` : ''}</span>`;
+    }
+    $('pf-legend').innerHTML = lg;
+  }
+  $('pf-legend').addEventListener('click', (e) => { const b = e.target.closest('.pbtn'); if (!b) return; const q = +b.dataset.q; if (S.show.has(q)) S.show.delete(q); else S.show.add(q); renderProfile(); renderXS(); const n = $('pf-legend').querySelector(`[data-q="${q}"]`); if (n) n.focus(); });
+  // v: the visible window { x0, x1, z }, x1 <= x0 for the whole reach
+  function drawPF(k, W, H, v, uid = 'pf') {
     const r = reachOf(k), o = OUT && OUT.reaches.find(o => o.key === k), u = UNITS[P.prj.units], p = S.prof;
     // distances from the downstream end
     const N = r.xs.length, dist = new Array(N); let d = 0;
     for (let i = N - 1; i >= 0; i--) { dist[i] = d; if (i > 0) d += r.xs[i - 1].lenC; }
     const bed = r.xs.map(R.minEl), lb = r.xs.map(x => groundAt(x, x.bankL)), rb = r.xs.map(x => groundAt(x, x.bankR));
     const dmax = d || 1;
-    if (PV.k !== k || PV.g !== S.G) { PV.k = k; PV.g = S.G; PV.x0 = 0; PV.x1 = 0; PV.z = null; } // another reach or geometry
-    const whole = !(PV.x1 > PV.x0), x0 = whole ? 0 : PV.x0, x1 = whole ? dmax : PV.x1;
+    const whole = !(v.x1 > v.x0), x0 = whole ? 0 : v.x0, x1 = whole ? dmax : v.x1;
     // elevation range of the sections in view (and the next one on each side, whose lines cross the edges)
     const vis = []; for (let i = 0; i < N; i++) if ((dist[i] >= x0 && dist[i] <= x1) || (i > 0 && dist[i - 1] >= x0 && dist[i] < x0) || (i + 1 < N && dist[i + 1] <= x1 && dist[i] > x1)) vis.push(i);
     let z0 = Math.min(...vis.map(i => bed[i])), z1 = Math.max(...vis.map(i => Math.max(lb[i], rb[i])));
-    if (o) for (const i of vis) for (const q of o.res[i].p) z1 = Math.max(z1, q.eg);
+    if (o) for (const i of vis) o.res[i].p.forEach((s, q) => { if (shown(q)) z1 = Math.max(z1, s.eg); });
     // structures in view, up to half the height again (a road far above the water is cut off)
     const marks = structMarks(r, dist), zTop = z1 + (z1 - z0) / 2; for (const s of marks) if (s.x >= x0 && s.x - s.w <= x1) z1 = Math.max(z1, Math.min(zTop, Math.max(...s.boxes.map(b => b[1]))));
     const padz = (z1 - z0) * 0.06 || 1; z0 -= padz; z1 += padz;
-    if (PV.z) [z0, z1] = PV.z;
-    const W = Math.max(320, $('pf-box').clientWidth), H = Math.round(Math.min(380, Math.max(240, W * 0.3)));
+    if (v.z) [z0, z1] = v.z;
     const m = { l: 56, r: 34, t: 14, b: 36 };
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const X = scale(x0, x1, m.l, W - m.r), Y = scale(z0, z1, H - m.b, m.t);
     X.ticks = niceTicks(x0, x1, Math.max(3, Math.floor(W / 100))).filter(v => v >= x0 && v <= x1); Y.ticks = niceTicks(z0, z1, 5).filter(v => v >= z0 && v <= z1);
     let h = axes(W, H, m, X, Y, `Main channel distance (${u.len})`, `Elevation (${u.len})`);
     // everything drawn from the data stays inside the plot area when zoomed
-    h += `<defs><clipPath id="pf-clip"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/></clipPath></defs><g clip-path="url(#pf-clip)">`;
+    h += `<defs><clipPath id="${uid}-clip"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/></clipPath></defs><g clip-path="url(#${uid}-clip)">`;
+    let hec = false;
     const line = (arr) => arr.map((v, i) => `${X(dist[i])},${Y(v)}`).join('L');
     if (o) {
       const ws = o.res.map(s => s.p[p].ws);
@@ -917,26 +1114,17 @@
     for (let i = 0; i < N; i++) h += `<line class="xsm${sel && sel.k === k && sel.i === i ? ' sel' : ''}" x1="${X(dist[i])}" x2="${X(dist[i])}" y1="${Y(bed[i])}" y2="${m.t}"/>`;
     if (o) {
       o.profiles = OUT.profiles;
-      OUT.profiles.forEach((_, q) => { if (q !== p) h += `<path class="ws other" d="M${line(o.res.map(s => s.p[q].ws))}" style="stroke:${profColors[q % profColors.length]}"/>`; });
+      OUT.profiles.forEach((_, q) => { if (q !== p && shown(q)) h += `<path class="ws other" d="M${line(o.res.map(s => s.p[q].ws))}" style="stroke:${profColors[q % profColors.length]}"/>`; });
       h += `<path class="crit" d="M${line(o.res.map(s => s.p[p].crit))}"/>`;
       h += `<path class="eg" d="M${line(o.res.map(s => s.p[p].eg))}"/>`;
       h += `<path class="ws" d="M${line(o.res.map(s => s.p[p].ws))}" style="stroke:${profColors[p % profColors.length]}"/>`;
+      // HEC-RAS's water surface of this profile: a dashed line with a mark at every section it has
+      const hp = o.res.map((_, i) => hecAt(k, i)).map((x, i) => x && [X(dist[i]), Y(x.ws)]).filter(Boolean); hec = hp.length > 0;
+      if (hec) h += `<path class="hec" d="M${hp.map(q => q.join(',')).join('L')}"/>` + hp.map(q => `<circle class="hecm" cx="${q[0]}" cy="${q[1]}" r="2.6"/>`).join('');
       o.res.forEach((s, i) => { if (s.p[p].notes.some(n => n.code === 'jump')) h += `<path class="jump" d="M${X(dist[i])},${Y(s.p[p].ws) - 12}l-5,-8h10z"><title>${esc(t('jump'))}</title></path>`; });
     }
     h += '</g>';
-    h += `<line class="hair" id="pf-hair" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`;
-    h += `<rect class="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/>`;
-    svg.innerHTML = h;
-    PFC = { X, Y, W, H, m, dist, k, o, r, dmax, x0, x1, z0, z1 };
-    $('pz-lvl').textContent = whole && !PV.z ? '' : `${Math.round(dmax / (x1 - x0) * 100)}%`;
-    let lg = `<span><span class="swatch" style="background:var(--ground-fill);border:1px solid var(--ground)"></span>${esc(t('bed'))}</span><span><span class="lkey dash" style="border-color:var(--ground)"></span>${esc(t('lob'))} / ${esc(t('rob'))}</span>`;
-    if (marks.length) lg += `<span><span class="swatch" style="background:var(--struct)"></span>${esc(t('structs'))}</span>`;
-    if (o) {
-      OUT.profiles.forEach((pn, q) => { lg += `<span><span class="lkey" style="border-color:${profColors[q % profColors.length]};${q === p ? 'border-top-width:3px' : 'opacity:.6'}"></span>WS ${esc(pn)}</span>`; });
-      lg += `<span><span class="lkey dash" style="border-color:var(--s-eg)"></span>EG ${esc(OUT.profiles[p])}</span><span><span class="lkey dash" style="border-color:var(--s-crit)"></span>Crit ${esc(OUT.profiles[p])}</span>`;
-      if (o.res.some(s => s.p[p].notes.some(n => n.code === 'jump'))) lg += `<span><span style="color:var(--fill)">▼</span>${esc(t('jump'))}</span>`;
-    }
-    $('pf-legend').innerHTML = lg;
+    return { h, X, Y, W, H, m, dist, k, o, r, p, dmax, x0, x1, z0, z1, whole, marks, hec };
   }
   $('pf-reach').addEventListener('change', (e) => select(e.target.value, 0));
   function pfNearest(e) {
@@ -950,7 +1138,7 @@
     const s = PFC.o && PFC.o.res[i].p[S.prof];
     hair.setAttribute('x1', PFC.X(PFC.dist[i])); hair.setAttribute('x2', PFC.X(PFC.dist[i])); hair.setAttribute('visibility', 'visible');
     tip.innerHTML = `<span class="t">RS ${esc(x.rs)} · ${esc(t('tipDist'))} ${fAuto(PFC.dist[i])} ${u.len}</span><span class="r">Min Ch El<b>${fx(R.minEl(x), 2)}</b></span>` +
-      (s ? `<span class="r">W.S. Elev<b>${fx(s.ws, 2)}</b></span><span class="r">E.G. Elev<b>${fx(s.eg, 2)}</b></span><span class="r">Crit W.S.<b>${fx(s.crit, 2)}</b></span><span class="r">Vel Chnl<b>${fx(s.vch, 2)} ${u.v}</b></span><span class="r">Froude<b>${fx(s.fr, 2)}</b></span>` : '');
+      (s ? `<span class="r">W.S. Elev<b>${fx(s.ws, 2)}</b></span>${hecAt(PFC.k, i) ? `<span class="r">HEC-RAS<b>${fx(hecAt(PFC.k, i).ws, 2)}</b></span>` : ''}<span class="r">E.G. Elev<b>${fx(s.eg, 2)}</b></span><span class="r">Crit W.S.<b>${fx(s.crit, 2)}</b></span><span class="r">Vel Chnl<b>${fx(s.vch, 2)} ${u.v}</b></span><span class="r">Froude<b>${fx(s.fr, 2)}</b></span>` : '');
     tip.hidden = false;
     const bx = (e.clientX - r.left) + 14, w = tip.offsetWidth;
     tip.style.left = (bx + w > r.width ? bx - w - 28 : bx) + 'px'; tip.style.top = Math.max(0, e.clientY - r.top - 40) + 'px';
@@ -1016,16 +1204,45 @@
       const n0 = o[3][i] ? o[3][i][1] : null;
       return `<div class="field"><label for="xp-n${i}">${esc(t('nAt', s))}</label><input id="xp-n${i}" data-n="${i}" inputmode="decimal" value="${n}" class="${n !== n0 ? 'changed' : ''}" title="${esc(t('fileVal', n0))}"></div>`;
     }).join('') + '</div>';
-    h += `<div class="group-title">${esc(t('seTitle'))} · ${x.sta.length}</div><div class="se"><table><tbody><tr><th>Sta</th>${x.sta.map(s => `<td class="${s === x.bankL || s === x.bankR ? 'bank' : ''}">${s}</td>`).join('')}</tr><tr><th>Elev</th>${x.elev.map(z => `<td>${z}</td>`).join('')}</tr></tbody></table></div>`;
+    const cell = (f, i, v) => ED.on ? `<input data-${f}="${i}" inputmode="decimal" value="${v}" aria-label="${f === 's' ? 'Sta' : 'Elev'} ${i + 1}">` : v, pc = (i) => `${x.sta[i] === x.bankL || x.sta[i] === x.bankR ? 'bank' : ''}${ED.on && i === ED.pt ? ' on' : ''}`;
+    h += `<div class="group-title">${esc(t('seTitle'))} · ${x.sta.length}</div><div class="se"><table><tbody><tr><th>Sta</th>${x.sta.map((s, i) => `<td class="${pc(i)}">${cell('s', i, s)}</td>`).join('')}</tr><tr><th>Elev</th>${x.elev.map((z, i) => `<td class="${pc(i)}">${cell('z', i, z)}</td>`).join('')}</tr></tbody></table></div>`;
+    if (ED.on) h += `<div class="row-actions"><button type="button" class="btn ghost sm" data-act="addpt"${ED.pt < 0 || ED.pt >= x.sta.length - 1 ? ' disabled' : ''}>${esc(t('addPt'))}</button><button type="button" class="btn ghost sm" data-act="delpt"${ED.pt < 0 ? ' disabled' : ''}>${esc(t('delPt'))}</button><span class="hint">${esc(t('editHint'))}</span></div>`;
+    const r = reachOf(sel.k), last = sel.i >= r.xs.length - 1;
+    h += `<div class="group-title">${esc(t('secTools'))}</div><div class="row-actions sectools">
+      <label>${esc(t('insXs'))} <input id="xp-ins" inputmode="numeric" value="1"></label><button type="button" class="btn ghost sm" data-act="ins"${last ? ' disabled' : ''}>${esc(t('insGo'))}</button>
+      <label>${esc(t('fillXs'))} <input id="xp-fill" inputmode="decimal" value="${+(Math.max(...r.xs.slice(0, -1).map(q => q.lenC), 0) / 2).toPrecision(3)}"> ${u.len}</label><button type="button" class="btn ghost sm" data-act="fill">${esc(t('insGo'))}</button>
+      <button type="button" class="btn ghost sm" data-act="del">${esc(t('delXs'))}</button><button type="button" class="btn ghost sm" data-act="undo"${UNDO.length ? '' : ' disabled'}>${esc(t('undo'))}</button>
+      <span class="hint" role="status">${esc(ED.msg)}</span></div>`;
     $('params').innerHTML = h;
   }
+  $('params').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]'); if (!b || !selXS()) return;
+    const x = selXS(), r = reachOf(sel.k), i = sel.i, act = b.dataset.act, bad = (c) => { const e = new Error(c); e.code = c; throw e; };
+    ED.msg = '';
+    if (act === 'undo') { undo(); return; }
+    if (act === 'addpt') { const j = ED.pt; geoEdit(() => { ED.pt = E.addPoint(x, (x.sta[j] + x.sta[j + 1]) / 2, (x.elev[j] + x.elev[j + 1]) / 2); }); return; }
+    if (act === 'delpt') { const j = ED.pt; geoEdit(() => { E.removePoint(x, j); ED.pt = -1; }); return; }
+    const said = [];
+    geoEdit(() => {
+      if (act === 'ins') { const n = +$('xp-ins').value; if (!(Number.isInteger(n) && n >= 1 && n <= 50)) bad('badCount'); const m = E.insertXS(r, i, n); said.push(t('madeXs', n)); if (m.lost.length) said.push(t('lost', m.lost)); }
+      if (act === 'fill') { const m = E.fillReach(r, parseFloat($('xp-fill').value)); said.push(m.n ? t('madeXs', m.n) : t('fillNone')); if (m.skipped) said.push(t('fillSkip', m.skipped)); if (m.lost.length) said.push(t('lost', m.lost)); sel.i = r.xs.indexOf(x); }
+      if (act === 'del') { E.removeXS(S.G, S.F, r, i); sel.i = Math.min(i, r.xs.length - 1); said.push(t('goneXs', x.rs)); }
+      ED.pt = -1; ED.msg = said.join(' · ');
+    }, true);
+  });
+  $('params').addEventListener('focusin', (e) => { const j = e.target.dataset.s ?? e.target.dataset.z; if (j == null || ED.pt === +j) return; ED.pt = +j; renderXS(); $('params').querySelectorAll('.se td').forEach((c, q) => c.classList.toggle('on', q % selXS().sta.length === ED.pt)); $('params').querySelectorAll('[data-act="delpt"]').forEach(b => { b.disabled = false; }); $('params').querySelectorAll('[data-act="addpt"]').forEach(b => { b.disabled = ED.pt >= selXS().sta.length - 1; }); });
   $('params').addEventListener('change', (e) => {
-    const el = e.target, x = selXS(); if (!x) return;
+    const el = e.target, x = selXS(); if (!x || el.closest('.sectools')) return;
     const v = parseFloat(el.value);
+    if (el.dataset.s != null || el.dataset.z != null) {
+      const j = +(el.dataset.s ?? el.dataset.z), isS = el.dataset.s != null;
+      if (!Number.isFinite(v) || (isS && ((j > 0 && v < x.sta[j - 1]) || (j + 1 < x.sta.length && v > x.sta[j + 1])))) { el.setAttribute('aria-invalid', 'true'); showError(t('editErr')[Number.isFinite(v) ? 'order' : 'badPoint']()); return; }
+      ED.pt = j; geoEdit(() => E.movePoint(x, j, isS ? v : x.sta[j], isS ? x.elev[j] : v)); return;
+    }
     const label = el.closest('.field') ? el.closest('.field').querySelector('label').textContent : '';
     const bad = !Number.isFinite(v) || (el.dataset.n != null && !(v > 0)) || (el.dataset.f && el.dataset.f.startsWith('len') && v < 0);
     if (bad) { el.setAttribute('aria-invalid', 'true'); showError(t('badNum', label)); return; }
-    el.removeAttribute('aria-invalid'); showError('');
+    el.removeAttribute('aria-invalid'); showError(''); keepUndo(false);
     if (el.dataset.n != null) x.mann[+el.dataset.n][1] = v; else x[el.dataset.f] = v;
     renderParams(); renderXS(); markChanged();
   });
@@ -1041,14 +1258,103 @@
     if (!OUT) { tb.innerHTML = ''; $('t-hint').textContent = ''; return; }
     const u = UNITS[OUT.units], p = S.prof;
     $('t-hint').textContent = t('tHint', OUT.profiles[p]);
-    let h = `<thead><tr><th>River Sta</th><th>River · Reach</th>${COLS.map(c => `<th>${esc(c[0])}${c[1] ? `<br>(${u[c[1]]})` : ''}</th>`).join('')}<th style="text-align:left">${esc(t('thNotes'))}</th></tr></thead><tbody>`;
+    if (S.cmp >= OUT.profiles.length || S.cmp === p) S.cmp = -1;
+    opts($('t-cmp'), [['-1', t('cmpNone')], ...OUT.profiles.map((n, q) => [String(q), n]).filter((_, q) => q !== p)], String(S.cmp)); $('t-cmp-box').hidden = OUT.profiles.length < 2;
+    const hec = HM && HM.n > 0, cmp = S.cmp >= 0 ? S.cmp : null, tol = OUT.units === 'SI' ? 0.02 : 0.06;
+    const extra = [...(hec ? [`HEC-RAS W.S.<br>(${u.len})`, `Δ W.S.<br>(${u.len})`] : []), ...(cmp != null ? [`W.S. ${esc(OUT.profiles[cmp])}<br>(${u.len})`, `Δ W.S.<br>(${u.len})`] : [])];
+    const more = (o, i, s) => { const x = hec ? hecAt(o.key, i) : null, c = cmp != null ? o.res[i].p[cmp] : null; return (hec ? `<td class="sep">${x ? fx(x.ws, 2) : '—'}</td><td class="${x && Math.abs(s.ws - x.ws) > tol ? 'err-hi' : ''}">${x ? fSign(s.ws - x.ws) : '—'}</td>` : '') + (c ? `<td class="sep">${fx(c.ws, 2)}</td><td>${fSign(s.ws - c.ws)}</td>` : ''); };
+    let h = `<thead><tr><th>River Sta</th><th>River · Reach</th>${COLS.map(c => `<th>${esc(c[0])}${c[1] ? `<br>(${u[c[1]]})` : ''}</th>`).join('')}${extra.map(c => `<th>${c}</th>`).join('')}<th style="text-align:left">${esc(t('thNotes'))}</th></tr></thead><tbody>`;
     for (const o of OUT.reaches) o.res.forEach((r, i) => {
       const s = r.p[p], isSel = sel && sel.k === o.key && sel.i === i;
       const notes = s.notes.filter(n => n.code !== 'superCtl').map(noteText).join(', ');
-      h += `<tr tabindex="0" data-k="${esc(o.key)}" data-i="${i}" class="${isSel ? 'sel' : ''}"><td>${esc(r.rs)}</td><td>${esc(o.river)} · ${esc(o.reach)}</td>${COLS.map(c => `<td${c[0] === 'Froude # Chl' && s.fr > 1 ? ' class="err-mid"' : ''}>${c[2](s)}</td>`).join('')}<td class="flag">${esc(notes)}</td></tr>`;
+      h += `<tr tabindex="0" data-k="${esc(o.key)}" data-i="${i}" class="${isSel ? 'sel' : ''}"><td>${esc(r.rs)}</td><td>${esc(o.river)} · ${esc(o.reach)}</td>${COLS.map(c => `<td${c[0] === 'Froude # Chl' && s.fr > 1 ? ' class="err-mid"' : ''}>${c[2](s)}</td>`).join('')}${more(o, i, s)}<td class="flag">${esc(notes)}</td></tr>`;
     });
     tb.innerHTML = h + '</tbody>';
   }
+  $('t-cmp').addEventListener('change', (e) => { S.cmp = +e.target.value; renderTable(); });
+
+  // ---------- warnings by section ----------
+  // → [{ o, i, rs, list: [{ text, profs }] }] for the sections that have any
+  function sectionWarnings() {
+    const out = [];
+    for (const o of OUT.reaches) {
+      const r = { xs: o.res.map(s => s.x), structs: (reachOf(o.key) || {}).structs };
+      o.res.forEach((s, i) => {
+        const by = new Map(); // the same check in several profiles is one line, with the value farthest off
+        s.p.forEach((st, p) => {
+          const add = (code, text, v) => { const e = by.get(code) || { profs: [], v: -1, text }; e.profs.push(p); if (v == null || v > e.v) { e.v = v == null ? e.v : v; e.text = text; } by.set(code, e); };
+          for (const n of st.notes) if (['crit', 'jump', 'noBC', 'noBal', 'noBalCrit'].includes(n.code) && !(n.code === 'crit' && st.notes.some(q => q.code === 'noBalCrit'))) add(n.code, noteText(n));
+          const struct = i + 1 < o.res.length && (R.structAt(r, i) || (r.structs || []).some(q => q.rsN < r.xs[i].rsN && q.rsN > r.xs[i + 1].rsN));
+          for (const c of R.sectionChecks(OUT, o, i, p, struct)) add(c.code, t('checks')[c.code](c.v), c.code === 'kRatio' ? Math.max(c.v, 1 / c.v) : c.v);
+          const over = st.ws - Math.min(groundAt(s.x, s.x.bankL), groundAt(s.x, s.x.bankR)); if (over > 0) add('over', t('checks').over(over), over);
+        });
+        if (by.size) out.push({ o, i, rs: s.rs, list: [...by.values()] });
+      });
+    }
+    return out;
+  }
+  const profList = (q) => q.length === OUT.profiles.length && q.length > 1 ? t('wAll') : q.map(p => OUT.profiles[p]).join(', ');
+  function renderWarns() {
+    $('w-panel').hidden = !OUT; if (!OUT) return;
+    const W = sectionWarnings(), total = OUT.reaches.reduce((a, o) => a + o.res.length, 0);
+    $('w-hint').textContent = t('wHint', W.length, total);
+    $('warns').innerHTML = W.length ? `<thead><tr><th>River Sta</th><th>River · Reach</th><th>${esc(t('wWhat'))}</th><th>Profile</th></tr></thead><tbody>${W.map(w => w.list.map((l, j) => `<tr tabindex="0" data-k="${esc(w.o.key)}" data-i="${w.i}"><td>${j ? '' : esc(w.rs)}</td><td>${j ? '' : esc(`${w.o.river} · ${w.o.reach}`)}</td><td class="flag">${esc(l.text)}</td><td class="flag pr">${esc(profList(l.profs))}</td></tr>`).join('')).join('')}</tbody>` : `<tbody><tr><td>${esc(t('wNone'))}</td></tr></tbody>`;
+  }
+  const goWarn = (e) => { const r = e.target.closest('tr[data-k]'); if (r) { select(r.dataset.k, +r.dataset.i); $('main').scrollIntoView({ block: 'start', behavior: 'smooth' }); } };
+  $('warns').addEventListener('click', goWarn);
+  $('warns').addEventListener('keydown', (e) => { if (e.key === 'Enter') goWarn(e); });
+
+  // ---------- Excel and PDF ----------
+  const outName = (ext) => `${(P.name || 'ras').replace(/[^\wก-๙\-]+/g, '_')}_${S.plan.replace(/\W/g, '')}.${ext}`;
+  const modelInfo = () => {
+    const pl = P.plans.find(p => p.ext === S.plan) || {}, gf = P.geoms.find(g => g.ext === S.geomExt), ff = P.flows.find(f => f.ext === S.flowExt), ch = [geomEdited() && geomFile(), flowEdited() && flowFile()].filter(Boolean);
+    return [['Project', P.name], ['Plan', `${S.plan} · ${pl.title || ''}`], ['Geometry', `${gf.file} · ${gf.title}`], ['Steady flow', `${ff.file} · ${ff.title}`], [t('regime'), t('regimes')[OUT.regime] || OUT.regime], ['Units', OUT.units === 'SI' ? 'SI' : 'US customary'],
+      ...(S.scale !== 1 ? [[t('qScale'), `${+(S.scale * 100).toFixed(4)}%`]] : []), ...(ch.length ? [[t('repEdited'), ch.join(', ')]] : []), ...(status === 'pending' ? [['!', t('repPend')]] : []), ...(HM && HM.n ? [['HEC-RAS', t('hecInfo', HM.n, HM.total, HRES[S.plan].file) + (hecStale() ? ' · ' + t('hecStale') : '')]] : []), [t('repAt'), new Date().toLocaleString(LANG === 'th' ? 'th-TH' : 'en-GB')]];
+  };
+  $('t-xlsx').addEventListener('click', () => {
+    if (!OUT) return;
+    const u = UNITS[OUT.units], H = (a) => a.map(v => ({ v, s: 'head' })), n = (v, s = 'n3') => ({ v, s }), tol = OUT.units === 'SI' ? 0.02 : 0.06;
+    const keys = [['Q Total', u.q, 'Q'], ['Min Ch El', u.len, 'minEl'], ['W.S. Elev', u.len, 'ws'], ['Crit W.S.', u.len, 'crit'], ['E.G. Elev', u.len, 'eg'], ['E.G. Slope', '', 'sf', 'sci'], ['Vel Chnl', u.v, 'vch'], ['Flow Area', u.a, 'A', 'n2'], ['Top Width', u.len, 'T', 'n2'], ['Froude # Chl', '', 'fr']];
+    const rows = [H(['River', 'Reach', 'River Sta', 'Profile', ...keys.map(k => k[0] + (k[1] ? ` (${k[1]})` : '')), `Q Left (${u.q})`, `Q Channel (${u.q})`, `Q Right (${u.q})`, t('thNotes')])], hec = [H(['River', 'Reach', 'River Sta', 'Profile', ...['W.S. Elev', 'E.G. Elev', 'Crit W.S.', 'Vel Chnl'].flatMap(k => [`${k} HEC-RAS`, k, `Δ ${k}`])])];
+    for (const o of OUT.reaches) o.res.forEach((r, i) => r.p.forEach((s, q) => {
+      const id = [o.river, o.reach, r.rs, OUT.profiles[q]];
+      rows.push([...id, ...keys.map(k => n(s[k[2]], k[3])), ...s.q.map(v => n(v)), s.notes.map(noteText).join('; ')]);
+      const x = hecAt(o.key, i, q); if (x) hec.push([...id, ...['ws', 'eg', 'crit', 'vch'].flatMap(k => [n(x[k]), n(s[k]), n(s[k] - x[k], k === 'ws' && Math.abs(s[k] - x[k]) > tol ? 'n3bad' : 'n3')])]);
+    }));
+    const W = sectionWarnings(), bytes = MiniXlsx.build([
+      { name: t('shInfo'), widths: [24, 70], rows: [[{ v: t('repTitle'), s: 'title' }], [], ...modelInfo(), [], [{ v: t('repBy'), s: 'bad' }], ...OUT.warnings.map(w => ['', { v: planWarning(w), s: 'bad' }])] },
+      { name: t('shRes'), freeze: 1, widths: [16, 16, 11, 16, ...keys.map(() => 12), 12, 12, 12, 50], rows },
+      { name: t('shWarn'), freeze: 1, widths: [16, 16, 11, 70, 50], rows: [H(['River', 'Reach', 'River Sta', t('wWhat'), 'Profile']), ...W.flatMap(w => w.list.map(l => [w.o.river, w.o.reach, w.rs, l.text, profList(l.profs)]))] },
+      ...(hec.length > 1 ? [{ name: t('shHec'), freeze: 1, widths: [16, 16, 11, 16, ...Array(12).fill(13)], rows: hec }] : []),
+    ]);
+    saveAs(outName('xlsx'), bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  });
+  // The report is a separate part of the page that only prints: charts of every reach, the table of the current profile and
+  // the warnings; the browser makes the PDF
+  function buildReport(sections) {
+    const u = UNITS[OUT.units], p = S.prof, svg = (cls, W, H, h) => `<svg class="${cls}" viewBox="0 0 ${W} ${H}">${h}</svg>`;
+    let h = `<h1>${esc(t('repTitle'))}</h1><p class="by">${esc(t('repBy'))}</p><table class="info"><tbody>${modelInfo().map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>`;
+    if (OUT.warnings.length) h += `<ul class="warns">${OUT.warnings.map(w => `<li>${esc(planWarning(w))}</li>`).join('')}</ul>`;
+    h += `<h2>${esc(t('pfTitle'))} · ${esc(OUT.profiles[p])}</h2>`;
+    OUT.reaches.forEach((o, j) => { const d = drawPF(o.key, 1000, 330, {}, 'rp' + j); h += `<figure><figcaption>${esc(o.river)} · ${esc(o.reach)}</figcaption>${svg('pf-svg', 1000, 330, d.h)}</figure>`; });
+    h += `<p class="keys"><span><span class="lkey" style="border-color:${profColors[p % profColors.length]};border-top-width:3px"></span>WS ${esc(OUT.profiles[p])}</span>${OUT.profiles.map((n, q) => q !== p && shown(q) ? `<span><span class="lkey" style="border-color:${profColors[q % profColors.length]}"></span>WS ${esc(n)}</span>` : '').join('')}<span><span class="lkey dash" style="border-color:var(--s-eg)"></span>EG</span><span><span class="lkey dash" style="border-color:var(--s-crit)"></span>Crit</span>${HM && HM.n ? '<span><span class="lkey dot" style="border-color:var(--s-hec)"></span>HEC-RAS</span>' : ''}</p>`;
+    const hec = HM && HM.n > 0;
+    h += `<h2>${esc(t('tblTitle'))} · ${esc(OUT.profiles[p])}</h2><table class="res"><thead><tr><th>River Sta</th><th>River · Reach</th>${COLS.map(c => `<th>${esc(c[0])}${c[1] ? `<br>(${u[c[1]]})` : ''}</th>`).join('')}${hec ? `<th>HEC-RAS W.S.<br>(${u.len})</th><th>Δ W.S.<br>(${u.len})</th>` : ''}</tr></thead><tbody>`;
+    for (const o of OUT.reaches) o.res.forEach((r, i) => { const s = r.p[p], x = hecAt(o.key, i); h += `<tr><td>${esc(r.rs)}</td><td>${esc(o.river)} · ${esc(o.reach)}</td>${COLS.map(c => `<td>${c[2](s)}</td>`).join('')}${hec ? `<td>${x ? fx(x.ws, 2) : '—'}</td><td>${x ? fSign(s.ws - x.ws) : '—'}</td>` : ''}</tr>`; });
+    const W = sectionWarnings();
+    h += `</tbody></table><h2>${esc(t('wTitle'))}</h2>` + (W.length ? `<table class="res"><thead><tr><th>River Sta</th><th>River · Reach</th><th class="tx">${esc(t('wWhat'))}</th><th class="tx">Profile</th></tr></thead><tbody>${W.map(w => w.list.map(l => `<tr><td>${esc(w.rs)}</td><td>${esc(w.o.river)} · ${esc(w.o.reach)}</td><td class="tx">${esc(l.text)}</td><td class="tx">${esc(profList(l.profs))}</td></tr>`).join('')).join('')}</tbody></table>` : `<p>${esc(t('wNone'))}</p>`);
+    if (sections) { h += '<div class="xsgrid">'; OUT.reaches.forEach((o, a) => o.res.forEach((r, i) => { const d = drawXS(r.x, r, 640, 300, { hec: hecAt(o.key, i), uid: `rx${a}-${i}` }); h += `<figure><figcaption>${esc(o.river)} · ${esc(o.reach)} · RS ${esc(r.rs)} · WS ${fx(r.p[p].ws, 2)} ${u.len}</figcaption>${svg('xs-svg', 640, 300, d.h)}</figure>`; })); h += '</div>'; }
+    $('report').innerHTML = h;
+  }
+  $('t-pdf').addEventListener('click', () => {
+    if (!OUT) return;
+    buildReport($('pdf-xs').checked);
+    // printed in the light theme, with the report's name as the suggested file name
+    const root = document.documentElement, theme = root.dataset.theme, title = document.title;
+    const done = () => { window.removeEventListener('afterprint', done); if (theme) root.dataset.theme = theme; else delete root.dataset.theme; document.title = title; document.body.classList.remove('printing'); $('report').innerHTML = ''; };
+    root.dataset.theme = 'light'; document.title = outName('pdf').replace(/\.pdf$/, ''); document.body.classList.add('printing');
+    window.addEventListener('afterprint', done); window.print();
+  });
   $('summary').addEventListener('click', (e) => { const r = e.target.closest('tr[data-k]'); if (r) select(r.dataset.k, +r.dataset.i); });
   $('summary').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const r = e.target.closest('tr[data-k]'); if (r) select(r.dataset.k, +r.dataset.i); } });
   function saveAs(name, text, type = 'text/plain') {

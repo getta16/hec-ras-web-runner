@@ -191,7 +191,7 @@ function emit(id, name, files) {
 }
 
 // ---- real project files copied as they are (text model files only)
-for (const [id, name] of [['kraseaw', 'Kraseaw · HEC-RAS project (SI, unsteady → steady)']]) {
+for (const [id, name] of [['kraseaw', 'Kraseaw · HEC-RAS project (SI, unsteady → steady)'], ['kraseaw1', 'Kraseaw1 · lower sections deepened, 14 Dec 2026 (SI, unsteady → steady)']]) {
   const dir = path.join(ROOT, id), files = {};
   for (const n of fs.readdirSync(dir).sort()) files[n] = fs.readFileSync(path.join(dir, n), 'utf8');
   samples.unshift({ id, name, files });

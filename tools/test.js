@@ -136,6 +136,7 @@ const flowOf = (Q, dn) => R.readFlow([`Flow Title=t`, 'Number of Profiles= 1 ', 
     // HEC-RAS keeps its minimum-error trial, this engine uses critical depth
     'loop.p02': [{ rows: (r) => r.river === 'South' && r.rs === '100' && r.profile !== 'PF 3', max: 0.83 }, { rows: (r) => r.reach === 'Lower' && r.profile === 'PF 1', max: 0.025 }],
   };
+  KNOWN['kraseaw1.p02'] = KNOWN['kraseaw.p02']; // the same model with four lower sections deepened
   const REF = path.join(__dirname, 'hecras', 'ref'), DATA = path.join(__dirname, '..', 'data');
   for (const id of fs.existsSync(REF) ? fs.readdirSync(REF) : []) {
     const files = Object.assign(fs.existsSync(path.join(DATA, id)) ? readFolder(path.join(DATA, id)) : {}, readFolder(path.join(REF, id)));
@@ -290,11 +291,55 @@ const flowOf = (Q, dn) => R.readFlow([`Flow Title=t`, 'Number of Profiles= 1 ', 
   check('second structure between two sections is warned about', /RS 240.*second structure/.test((warn(go(two), 'skipped') || {}).kinds || ''));
 }
 
-// ---------- 11. the page script parses (it needs a browser to run) ----------
+// ---------- 11. section editing, HEC-RAS results, export ----------
+async function phase4() {
+  const E = R.edit, code = (fn) => { try { fn(); } catch (e) { return e.code; } return null; };
+  const read = () => { const P = project(readFolder(path.join(__dirname, '..', 'data', 'khlong_tha'))); return { G: R.readGeom(P.files[P.byExt.g01]), F: R.readFlow(P.files[P.byExt.f01]), text: P.files[P.byExt.g01] }; };
+  {
+    const { G, F, text } = read(), r = G.reaches[0], x = r.xs[3], n = x.sta.length, len = r.xs.reduce((s, q) => s + q.lenC, 0);
+    check('edit: an untouched geometry is written as it was read', !R.geomEdited(G) && R.writeGeom(G).replace(/\s+$/, "") === text.replace(/\s+$/, ""));
+    check('edit: a point needs its place', code(() => E.addPoint(x, x.sta[0] - 10, 0)) === 'outside' && code(() => E.removePoint(x, x.sta.indexOf(x.bankL))) === 'bankPoint' && x.sta.length === n);
+    { const y = structuredClone(x); E.movePoint(y, 1, 1e4, 7); check('edit: a moved point stops at its neighbour', y.sta[1] === x.sta[2] && y.elev[1] === 7); }
+    const i = E.addPoint(x, (x.sta[0] + x.sta[1]) / 2, 5); check('edit: point added', x.sta.length === n + 1 && x.elev[i] === 5);
+    const a = r.xs[5], b = r.xs[6], m0 = Math.min(...a.elev), m1 = Math.min(...b.elev);
+    E.insertXS(r, 5, 1); const c = r.xs[6];
+    near('edit: inserted section lies halfway (invert)', Math.min(...c.elev), (m0 + m1) / 2, 0.01);
+    near('edit: lengths of the reach are kept', r.xs.reduce((s, q) => s + q.lenC, 0), len, 0.05);
+    check('edit: inserted section is named between its neighbours', c.rs.endsWith('*') && c.rsN < a.rsN && c.rsN > b.rsN, c.rs);
+    E.removeXS(G, F, r, 2); const back = R.readGeom(R.writeGeom(G)).reaches[0].xs;
+    check('edit: added and removed sections survive writing and reading', back.length === r.xs.length && back.every((q, j) => q.rs.trim() === r.xs[j].rs.trim() && q.sta.length === r.xs[j].sta.length && q.elev.every((z, k) => Math.abs(z - r.xs[j].elev[k]) < 0.006)));
+  }
+  {
+    const dir = path.join(__dirname, 'hecras', 'ref', 'edited'), b = fs.readFileSync(path.join(dir, 'Edited.p03.hdf'));
+    const h = await RasResults.fromHdf(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), t = RasResults.parseTable(fs.readFileSync(path.join(dir, 'p03.csv'), 'utf8')), out = runPlan(project(readFolder(dir)), 'p03').out;
+    check('HDF: plan, units and rows', h.plan === 'p03' && h.units === 'SI' && h.rows.length === t.length, `${h.plan}, ${h.units}, ${h.rows.length} rows`);
+    const mh = RasResults.match(h.rows, out), mt = RasResults.match(t, out); let d = 0, w = 0, n = 0;
+    for (const o of out.reaches) o.res.forEach((r, i) => r.p.forEach((s, p) => { const u = mh.get(o.key, i, p), v = mt.get(o.key, i, p); n++; d = Math.max(d, Math.abs(u.ws - v.ws), Math.abs(u.Q - v.Q)); w = Math.max(w, Math.abs(u.ws - s.ws)); }));
+    check('HDF: the same values as the table HEC-RAS gives', mh.n === n && d < 1e-3, `${n} rows, max ${d.toExponential(1)}`);
+    check('HDF: compared with this engine', w <= 0.02, `max |ΔWS| ${w.toFixed(4)}`);
+    let c = ''; try { await RasResults.fromHdf(new ArrayBuffer(64)); } catch (e) { c = e.message; } check('HDF: a file of another kind is an error', !!c, c);
+    const r = out.reaches[0], k = R.sectionChecks(out, r, 2, 0, false).map(q => q.code);
+    check('section checks: divided flow and conveyance ratio', k.includes('divided') && k.includes('kRatio') && !R.sectionChecks(out, r, 2, 0, true).some(q => q.code === 'kRatio'), k.join(', '));
+    check('section checks: wet parts agree with divided flow', R.wetParts(r.res[2].x, r.res[2].p[0].ws).length === R.sectionChecks(out, r, 2, 0, false).find(q => q.code === 'divided').v);
+  }
+  {
+    const b = Buffer.from(MiniXlsx.build([{ name: 'a/b', freeze: 1, rows: [['x & <y>', { v: 1.5, s: 'n3' }, NaN, null]] }, { name: 'ก', rows: [[1]] }]));
+    // the parts are stored uncompressed: every CRC must fit its data
+    const crc = (d) => { let c = -1; for (const v of d) { c ^= v; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xEDB88320 : 0); } return (c ^ -1) >>> 0; };
+    let at = 0, ok = true; const parts = {};
+    while (b.readUInt32LE(at) === 0x04034b50) { const size = b.readUInt32LE(at + 18), nl = b.readUInt16LE(at + 26), from = at + 30 + nl + b.readUInt16LE(at + 28), d = b.subarray(from, from + size); parts[b.toString('utf8', at + 30, at + 30 + nl)] = d.toString('utf8'); ok = ok && crc(d) === b.readUInt32LE(at + 14); at = from + size; }
+    const s1 = parts['xl/worksheets/sheet1.xml'] || '';
+    check('Excel: zip parts, escaping, no NaN', ok && Object.keys(parts).length >= 6 && s1.includes('x &amp; &lt;y&gt;') && !s1.includes('NaN') && !/name="a\/b"/.test(parts['xl/workbook.xml']), Object.keys(parts).join(', '));
+  }
+}
+
+// ---------- 12. the page script parses (it needs a browser to run) ----------
 {
   let msg = ''; try { new (require('vm').Script)(fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8')); } catch (e) { msg = e.message; }
   check('app.js parses', !msg, msg);
 }
 
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+phase4().catch(e => check('phase 4 checks', false, e.stack)).then(() => {
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+});

@@ -40,6 +40,8 @@ try { const t = localStorage.getItem('ras-theme'); if (t === 'dark' || t === 'li
       <button class="btn ghost" id="up-folder" data-i18n="upFolder" data-i18n-title="upFolderTip"></button>
       <input type="file" id="in-files" multiple hidden>
       <input type="file" id="in-folder" webkitdirectory multiple hidden>
+      <button class="btn ghost" id="up-hec" data-i18n="hecBtn" data-i18n-title="hecTip"></button>
+      <input type="file" id="in-hec" accept=".hdf,.csv,.txt,.tsv" multiple hidden>
       <button class="btn" id="run" data-i18n="run"></button>
       <button class="btn ghost" id="reset" data-i18n="reset"></button>
       <span class="runlog" id="runlog" aria-live="polite"></span>
@@ -58,6 +60,7 @@ try { const t = localStorage.getItem('ras-theme'); if (t === 'dark' || t === 'li
       <div class="field" id="date-field" hidden><label for="sel-date" data-i18n="dateLbl"></label><input id="sel-date" type="date"><span class="note" id="sim-info"></span></div>
       <div class="field"><label for="q-scale" data-i18n="qScale"></label><input id="q-scale" inputmode="decimal" value="100"></div>
       <div class="field"><span class="note" id="units-info"></span></div>
+      <div class="field hecf"><label data-i18n="hecLbl"></label><span class="note"><span id="hec-info"></span> <button type="button" class="btn ghost sm" id="hec-off" data-i18n="hecOff" hidden></button></span></div>
     </div>
     <div class="bc">
       <div class="panel-head"><h3 data-i18n="flowTitle"></h3><span class="hint" data-i18n="flowHint"></span></div>
@@ -99,7 +102,11 @@ try { const t = localStorage.getItem('ras-theme'); if (t === 'dark' || t === 'li
         <div class="list-box"><div class="nl" id="nl" role="listbox" tabindex="-1"></div></div>
         <span class="hint" id="nl-count"></span>
       </div>
+      <div class="net-foot">
+      <span class="hint" id="net-nocut" hidden></span>
+      <div class="layers" id="net-layers" hidden><label><input type="checkbox" id="ly-flood"><span class="swatch flood-key"></span><span data-i18n="lyFlood"></span></label><label><input type="checkbox" id="ly-bank"><span class="lkey dash" style="border-color:var(--bank)"></span><span data-i18n="lyBank"></span></label></div>
       <div class="legend" id="net-legend"><span><span class="lkey" style="border-color:var(--s-ws);border-top-width:3px"></span>Reach</span><span><span class="lkey" style="border-color:var(--ink-2);width:3px;height:12px;border-top:0;border-left:2px solid var(--ink-2)"></span><span data-i18n="legXs"></span></span><span><span class="lkey" style="width:3px;height:12px;border-top:0;border-left:2px solid var(--fill)"></span><span data-i18n="legSuper"></span></span><span><span class="lkey" style="width:3px;height:12px;border-top:0;border-left:2px solid var(--bad)"></span><span data-i18n="legCrit"></span></span></div>
+      </div>
     </div>
     <div class="panel">
       <div class="panel-head">
@@ -111,6 +118,7 @@ try { const t = localStorage.getItem('ras-theme'); if (t === 'dark' || t === 'li
         <select id="xs-pick" data-i18n-aria="pickXs"></select>
         <button type="button" class="btn ghost sm" id="xs-next" data-i18n-title="nextXsT"><span data-i18n="nextXs"></span> ›</button>
       </div>
+      <div class="xs-tools"><button type="button" class="switch" id="xs-edit" role="switch" aria-checked="false"><span class="track"></span><span data-i18n="edit"></span></button><span class="hint" id="xs-edit-hint" data-i18n="editHint" hidden></span></div>
       <div class="legend" id="xs-legend"></div>
       <div class="chart-box" id="xs-box">
         <svg id="xs-chart" class="xs-svg" aria-label="Cross section"></svg>
@@ -142,8 +150,15 @@ try { const t = localStorage.getItem('ras-theme'); if (t === 'dark' || t === 'li
   </section>
 
   <section class="panel" aria-labelledby="t-title">
-    <div class="panel-head"><h2 id="t-title" data-i18n="tblTitle"></h2><span class="hint" id="t-hint"></span><button class="btn ghost sm" id="t-csv" data-i18n="csv"></button></div>
+    <div class="panel-head"><h2 id="t-title" data-i18n="tblTitle"></h2><span class="hint" id="t-hint"></span>
+      <div class="t-tools"><label id="t-cmp-box"><span data-i18n="cmpWith"></span> <select id="t-cmp"></select></label>
+      <button class="btn ghost sm" id="t-csv" data-i18n="csv"></button><button class="btn ghost sm" id="t-xlsx" data-i18n="xlsx"></button><button class="btn ghost sm" id="t-pdf" data-i18n="pdf" data-i18n-title="pdfTip"></button><label><input type="checkbox" id="pdf-xs"> <span data-i18n="pdfXs"></span></label></div></div>
     <div class="tbl-wrap"><table id="summary"></table></div>
+  </section>
+
+  <section class="panel" id="w-panel" aria-labelledby="w-title" hidden>
+    <div class="panel-head"><h2 id="w-title" data-i18n="wTitle"></h2><span class="hint" id="w-hint"></span></div>
+    <div class="tbl-wrap warnbox"><table id="warns"></table></div>
   </section>
 
   <section class="panel" aria-labelledby="f-title">
@@ -159,7 +174,13 @@ try { const t = localStorage.getItem('ras-theme'); if (t === 'dark' || t === 'li
   </section>
 </div>
 
+<div id="report" aria-hidden="true"></div>
+
 <script src="engine.js"></script>
+<script src="geomedit.js"></script>
+<script src="hdf5.js"></script>
+<script src="rasresults.js"></script>
+<script src="xlsx.js"></script>
 <script src="data/samples.js"></script>
 <script src="app.js"></script>
 </body>
